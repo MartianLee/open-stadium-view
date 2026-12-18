@@ -4,11 +4,11 @@
 
 ## 중단 메모
 
-T01 시작 전 Claude Code 인증 단계에서 중단됐다. 앱 파일 변경 없음. Node와 npm 실행 확인. claude auth status에서 loggedIn이 false였다. 로그인 후 프로젝트 루트에서 node scripts/next.mjs --run으로 T01을 재시도한다. 성공하면 이 메모를 지운다.
+없음.
 
 ## 실행 환경
 
-- [ ] T01 루트 package.json을 만들고 npm으로 react react-dom three를 설치한다. 개발 의존성은 vite @vitejs/plugin-react typescript @types/react @types/react-dom @types/three vitest다. package-lock.json 생성과 npm ls --depth=0 성공을 확인한다.
+- [x] T01 루트 package.json을 만들고 npm으로 react react-dom three를 설치한다. 개발 의존성은 vite @vitejs/plugin-react typescript @types/react @types/react-dom @types/three vitest다. package-lock.json 생성과 npm ls --depth=0 성공을 확인한다.
 - [ ] T02 tsconfig.json에 strict와 React JSX를 설정하고 vite.config.ts에 React 플러그인을 등록한다. package.json에 dev=vite, test=vitest run, build=tsc --noEmit && vite build를 등록한다. npm run과 npx vite --version으로 확인한다.
 - [ ] T03 index.html, src/main.tsx, src/App.tsx로 제목만 있는 페이지를 만든다. npm run build 성공과 npm run dev에서 제목 표시를 확인한다.
 
