@@ -17,6 +17,7 @@ import { createClickTracker } from './clickTracker'
 import { createStadium } from './createStadium'
 import { obstacleName } from './obstacles'
 import { pickSeat } from './pickSeat'
+import { createScoreboard } from './scoreboard'
 import { checkVisibility } from './visibility'
 
 const OVERVIEW_HANGING_OPACITY = 0.3
@@ -42,12 +43,16 @@ export function createViewer(
   const stadium = createStadium(spec, seats)
   scene.add(stadium.group)
   const targets = getTargets(spec)
+  const scoreboard = createScoreboard(renderer, spec)
+  scene.add(scoreboard.group)
 
   // 매달린 전광판은 조감에서 경기 공간을 덮으므로 조감에서만 비쳐 보이게 한다.
   const hanging = spec.obstacles.flatMap(({ kind }, index) =>
     kind === 'scoreboard' ? [stadium.obstacleMeshes[index].material as Material] : [],
   )
   const setHangingOpacity = (opacity: number) => {
+    // 화면은 불투명하므로 전광판이 비치는 조감에서는 숨긴다.
+    scoreboard.group.visible = opacity === 1
     for (const material of hanging) {
       material.transparent = opacity < 1
       material.opacity = opacity
@@ -133,6 +138,7 @@ export function createViewer(
         object.geometry.dispose()
         for (const material of [object.material].flat()) material.dispose()
       })
+      scoreboard.dispose()
       renderer.dispose()
       // 재마운트가 반복돼도 WebGL 컨텍스트가 쌓이지 않게 바로 반납한다.
       renderer.forceContextLoss()
