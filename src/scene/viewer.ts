@@ -14,10 +14,9 @@ import { createCameraRig, fitOverview, OVERVIEW_FOV } from './camera'
 import { createClickTracker } from './clickTracker'
 import { createStadium } from './createStadium'
 import { createEnvironment } from './environment'
-import { obstacleName } from './obstacles'
+import { inspectSeat } from './inspectSeat'
 import { pickSeat } from './pickSeat'
 import { createScoreboard } from './scoreboard'
-import { checkVisibility } from './visibility'
 
 const OVERVIEW_HANGING_OPACITY = 0.3
 
@@ -125,18 +124,7 @@ export function createViewer(
       const screen = viewScreen(spec, seat.position)
       if (screen) rig.lookAt(screen.center)
     },
-    /** 현재 시선과 시야각에 상관없이 눈 위치에서 세 타겟을 검사한다. */
-    checkSightLines(seat: Seat) {
-      const results = checkVisibility(seat.position, targets, stadium.obstacleMeshes)
-      return results.map(({ targetId, obstacleId }, index) => {
-        const obstacle = spec.obstacles.find(({ id }) => id === obstacleId)
-        return {
-          targetId,
-          targetLabel: targets[index].label,
-          obstacleName: obstacle ? obstacleName(obstacle) : null,
-        }
-      })
-    },
+    inspect: (seat: Seat) => inspectSeat(spec, seat, stadium.obstacleMeshes),
     dispose() {
       renderer.setAnimationLoop(null)
       observer.disconnect()

@@ -52,6 +52,7 @@ export const allianzArena: StadiumSpec = {
   id: 'allianz-arena',
   name: '알리안츠 아레나',
   note: '공개 자료와 추정치로 만든 단순 모델입니다. 실제 좌석에서 보는 시야와 다를 수 있습니다.',
+  research: 'docs/venues/allianz-arena.md',
   sport: 'football',
   field: { length: 105, width: 68 }, // 확인
   goalLabels: { plusX: '북쪽 골대', minusX: '남쪽 골대' },

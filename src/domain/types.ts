@@ -76,6 +76,7 @@ export interface StadiumSpec {
   id: string
   name: string
   note: string // 모델의 근거와 한계를 화면에 알리는 문장
+  research: string | null // 값의 근거를 적은 조사 문서의 저장소 경로. 가상 경기장은 null
   sport: 'football' | 'basketball'
   field: { length: number; width: number }
   goalLabels: { plusX: string; minusX: string } // 실제 방위에 맞춘 골대 이름

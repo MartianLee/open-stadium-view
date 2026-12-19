@@ -104,6 +104,11 @@ ul {
   color: #14532d;
 }
 
+.verdict.no-obstacles {
+  background: #e6eaee;
+  color: #35414d;
+}
+
 .looks {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

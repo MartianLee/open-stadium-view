@@ -52,6 +52,7 @@ export const chaseCenter: StadiumSpec = {
   id: 'chase-center',
   name: '체이스 센터',
   note: '공개 자료와 추정치로 만든 단순 모델로 실제 좌석 시야와 다를 수 있습니다. 전광판 하단 높이 12m는 추정값입니다.',
+  research: 'docs/venues/chase-center.md',
   sport: 'basketball',
   field: { length: 28.651, width: 15.24 }, // 확인
   goalLabels: { plusX: '북쪽 골대', minusX: '남쪽 골대' },

@@ -2,22 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { localStadium } from './data/localStadium'
 import { DEFAULT_CONDITIONS } from './domain/environment'
 import type { Framing, ScreenView } from './domain/scoreboard'
+import { announceReport, type SeatReport } from './domain/seatReport'
 import type { Seat, StadiumSpec } from './domain/types'
 import { SEAT_FOV_RANGE } from './scene/camera'
 import { createViewer, type Viewer } from './scene/viewer'
 import { EnvironmentPicker } from './ui/EnvironmentPicker'
-import { SeatPanel, type SightLine } from './ui/SeatPanel'
+import { SeatPanel } from './ui/SeatPanel'
 import { SeatPicker } from './ui/SeatPicker'
 
 const STADIUMS = localStadium.list()
-
-function describeSight(seat: Seat, lines: SightLine[]) {
-  const blocked = lines.filter((line) => line.obstacleName !== null)
-  const name = `${seat.section}구역 ${seat.row}열 ${seat.seat}번`
-  if (!blocked.length) return `${name}, 방해 없음`
-  const details = blocked.map((line) => `${line.targetLabel}: ${line.obstacleName}에 가림`)
-  return `${name}, 일부 시야 방해. ${details.join(', ')}`
-}
 
 export function App() {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -30,8 +23,7 @@ export function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [conditions, setConditions] = useState(DEFAULT_CONDITIONS)
   const [sight, setSight] = useState<{
-    seatId: string
-    lines: SightLine[]
+    report: SeatReport
     screen: ScreenView | null
   } | null>(null)
   const [framing, setFraming] = useState<Framing>('full')
@@ -76,8 +68,7 @@ export function App() {
     }
     viewer.enterSeat(selected)
     setSight({
-      seatId: selected.id,
-      lines: viewer.checkSightLines(selected),
+      report: viewer.inspect(selected),
       screen: viewer.viewScreen(selected),
     })
   }, [selected])
@@ -92,7 +83,7 @@ export function App() {
   }
 
   // 이전 좌석의 판정이 잠깐이라도 보이지 않도록 ID가 맞을 때만 쓴다.
-  const sightLines = selected && sight?.seatId === selected.id ? sight.lines : null
+  const current = selected && sight?.report.seat.id === selected.id ? sight : null
 
   return (
     <main>
@@ -103,7 +94,7 @@ export function App() {
         aria-label="3D 경기장. 좌석 선택 폼으로도 같은 좌석을 고를 수 있습니다."
       />
       <p className="visually-hidden" role="status">
-        {selected && sightLines && describeSight(selected, sightLines)}
+        {current && announceReport(current.report)}
       </p>
       <aside className="sidebar">
         <h1>Open Stadium View</h1>
@@ -142,12 +133,12 @@ export function App() {
             submitRef={pickerButtonRef}
           />
         )}
-        {selected && sightLines && (
+        {selected && current && (
           <SeatPanel
             key={selected.id}
             seat={selected}
-            sightLines={sightLines}
-            screen={sight?.screen ?? null}
+            report={current.report}
+            screen={current.screen}
             framing={framing}
             fovRange={SEAT_FOV_RANGE}
             onLook={(targetId) => viewerRef.current?.lookAt(targetId)}
