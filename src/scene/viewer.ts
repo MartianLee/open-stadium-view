@@ -2,6 +2,7 @@ import {
   Color,
   DirectionalLight,
   HemisphereLight,
+  InstancedMesh,
   type Material,
   Mesh,
   PerspectiveCamera,
@@ -126,9 +127,9 @@ export function createViewer(
       canvas.removeEventListener('pointermove', clicks.move)
       canvas.removeEventListener('pointerup', onPointerUp)
       canvas.removeEventListener('pointercancel', clicks.cancel)
-      stadium.seatMesh.dispose()
       stadium.group.traverse((object) => {
         if (!(object instanceof Mesh)) return
+        if (object instanceof InstancedMesh) object.dispose()
         object.geometry.dispose()
         for (const material of [object.material].flat()) material.dispose()
       })

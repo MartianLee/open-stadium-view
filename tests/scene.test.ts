@@ -128,4 +128,22 @@ describe('선수 모형', () => {
     expect(new Set(colors).size).toBe(2)
     expect(colors.filter((color) => color === colors[0])).toHaveLength(count / 2)
   })
+
+  it('선수 뒤에 있는 좌석도 고를 수 있다', () => {
+    const { group, seatMesh, seatIds, pickOccluders } = createStadium(oval, seats, 1)
+    const seat = seats.find(({ id }) => id === 'oval-E-1-6')!
+    const [x, y, z] = seat.position
+    const camera = new PerspectiveCamera(45, 4 / 3, 0.1, 1000)
+    camera.position.set(x - 30, 1.2, z)
+    camera.lookAt(x, y - 0.8, z)
+    camera.updateMatrixWorld(true)
+    const blocking = createPlayerFigures([{ team: 0, position: [x - 28, 0, z], yaw: 0 }])
+    group.getObjectByName('players')!.add(blocking)
+    group.updateMatrixWorld(true)
+
+    const rect = { left: 0, top: 0, width: 800, height: 600 }
+    const center = { clientX: 400, clientY: 300 }
+    expect(pickSeat(center, rect, camera, seatMesh, seatIds, [blocking])).toBeNull()
+    expect(pickSeat(center, rect, camera, seatMesh, seatIds, pickOccluders)).toBe(seat.id)
+  })
 })

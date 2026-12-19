@@ -1,3 +1,4 @@
+import type { Mesh } from 'three'
 import { describe, expect, it } from 'vitest'
 import { oval } from '../src/data/oval'
 import { generateSeats } from '../src/domain/generateSeats'
@@ -5,6 +6,7 @@ import { getTargets } from '../src/domain/targets'
 import type { Obstacle, Vec3 } from '../src/domain/types'
 import { createStadium } from '../src/scene/createStadium'
 import { createObstacleMeshes } from '../src/scene/obstacles'
+import { createPlayerFigures } from '../src/scene/players'
 import { checkVisibility, findBlocker } from '../src/scene/visibility'
 
 describe('findBlocker', () => {
@@ -60,4 +62,24 @@ describe('checkVisibility (oval)', () => {
     const seat = seats.find((candidate) => candidate.id === id)!
     expect(check(seat.position).map(({ obstacleId }) => obstacleId)).toEqual([null, east, west])
   })
+})
+
+it('선수가 시선 위에 서 있어도 세 타겟의 판정은 같다', () => {
+  const seats = generateSeats(oval)
+  const eye = seats.find(({ id }) => id === 'oval-E-1-6')!.position
+  const targets = getTargets(oval)
+  const { group, obstacleMeshes } = createStadium(oval, seats, 1)
+  // 눈에서 중앙으로 가는 선분 위, 중앙 바로 앞에 선수를 세운다.
+  const players = group.getObjectByName('players')!
+  const blocking = createPlayerFigures([
+    { team: 0, position: [eye[0] * 0.02, 0, eye[2] * 0.02], yaw: 0 },
+  ])
+  players.add(blocking)
+  const parts = blocking.children as Mesh[]
+  expect(findBlocker(eye, targets[0].position, parts)).not.toBeNull()
+  expect(checkVisibility(eye, targets, obstacleMeshes).map((line) => line.obstacleId)).toEqual([
+    null,
+    null,
+    null,
+  ])
 })

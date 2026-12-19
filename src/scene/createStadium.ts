@@ -20,6 +20,7 @@ export function createStadium(
   const standMeshes = spec.tiers.map(createStand)
   const obstacleMeshes = createObstacleMeshes(spec.obstacles)
   // 화면에서 좌석을 가릴 수 있는 물체다. 시야 판정에는 obstacleMeshes만 쓴다.
+  // 선수는 크기를 가늠하는 표시일 뿐이라 두 목록에 모두 넣지 않는다.
   const pickOccluders = [...standMeshes, ...obstacleMeshes, ...goals]
   const players = createPlayerFigures(placePlayers(spec, playerSeed))
   group.add(createGround(spec), surface, players, seatMesh, ...pickOccluders)

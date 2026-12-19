@@ -50,7 +50,8 @@ export function SeatPanel({
         )}
       </div>
       <p className="hint">
-        중앙과 양 골대, 세 지점만 검사한 추정입니다. 관중과 실제 시설물은 반영하지 않습니다.
+        중앙과 양 골대, 세 지점만 검사한 추정입니다. 선수 모형, 관중, 실제 시설물은 반영하지
+        않습니다. 선수 모형의 키는 1.8m로 가정했습니다.
       </p>
 
       <div className="looks" role="group" aria-label="시선">
