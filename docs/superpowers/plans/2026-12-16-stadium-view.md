@@ -38,11 +38,11 @@
 
 ## 시야 방해 판정
 
-- [ ] T19 src/scene/obstacles.ts에서 시드의 박스를 메시로 만들고 ID를 기록한다. createStadium.ts에 붙여 검사에 재사용할 배열을 노출한다. A-1-6에서 P1과 R1이 보이는지 확인한다.
-- [ ] T20 src/domain/targets.ts에 중앙과 양 골대 타겟을 정의한다. tests/targets.test.ts에서 중앙 [0,0,0]과 양 골대 [±52.5,1.22,0]을 npm test -- tests/targets.test.ts로 확인한다.
-- [ ] T21 tests/visibility.test.ts에 선분 앞쪽의 두 박스 중 가까운 것만 반환하고 타겟 뒤 박스만 있으면 null인 테스트를 먼저 쓴다. src/scene/visibility.ts에 단일 타겟 Raycaster 검사를 구현하고 npm test -- tests/visibility.test.ts를 통과시킨다.
-- [ ] T22 tests/visibility.test.ts에 아래 표의 세 좌석을 먼저 추가한다. visibility.ts에 세 타겟별 첫 장애물 ID를 반환하는 함수를 추가한다. 실제 시드 메시를 사용해 npm test -- tests/visibility.test.ts로 검증한다.
-- [ ] T23 viewer.ts에서 선택 시 장면의 장애물로 검사한다. App.tsx와 SeatPanel.tsx에 판정, 가려진 타겟, 장애물명, 세 지점 기준 추정 문구를 표시한다. 아래 표 순서대로 전환해 이전 메모가 남지 않는지 확인한다.
+- [x] T19 src/scene/obstacles.ts에서 시드의 박스를 메시로 만들고 ID를 기록한다. createStadium.ts에 붙여 검사에 재사용할 배열을 노출한다. A-1-6에서 P1과 R1이 보이는지 확인한다.
+- [x] T20 src/domain/targets.ts에 중앙과 양 골대 타겟을 정의한다. tests/targets.test.ts에서 중앙 [0,0,0]과 양 골대 [±52.5,1.22,0]을 npm test -- tests/targets.test.ts로 확인한다.
+- [x] T21 tests/visibility.test.ts에 선분 앞쪽의 두 박스 중 가까운 것만 반환하고 타겟 뒤 박스만 있으면 null인 테스트를 먼저 쓴다. src/scene/visibility.ts에 단일 타겟 Raycaster 검사를 구현하고 npm test -- tests/visibility.test.ts를 통과시킨다.
+- [x] T22 tests/visibility.test.ts에 아래 표의 세 좌석을 먼저 추가한다. visibility.ts에 세 타겟별 첫 장애물 ID를 반환하는 함수를 추가한다. 실제 시드 메시를 사용해 npm test -- tests/visibility.test.ts로 검증한다.
+- [x] T23 viewer.ts에서 선택 시 장면의 장애물로 검사한다. App.tsx와 SeatPanel.tsx에 판정, 가려진 타겟, 장애물명, 세 지점 기준 추정 문구를 표시한다. 아래 표 순서대로 전환해 이전 메모가 남지 않는지 확인한다.
 
 | 좌석 | 중앙 첫 교차 | 양 골대 | 표시 |
 |---|---|---|---|
@@ -52,9 +52,9 @@
 
 ## 시야 조절과 관중석
 
-- [ ] T24 SeatPanel.tsx와 camera.ts를 연결해 중앙·양 골대 시선 버튼을 제공한다. 세 방향에서 위치와 판정은 고정되고 시선만 바뀌는지 확인한다.
-- [ ] T25 SeatPanel.tsx와 camera.ts에 수직 FOV 35~90° 슬라이더와 투영 갱신을 추가한다. 최초 60°, 양 끝에서 판정 유지, 복귀 시 조감 FOV 복원을 확인한다.
-- [ ] T26 src/scene/stands.ts에서 열별 바닥 높이에 맞춰 계단식 관중석을 만들고 createStadium.ts에 연결한다. 앞열과 뒷열에서 바닥이 좌석이나 눈을 덮지 않는지 확인한다.
+- [x] T24 SeatPanel.tsx와 camera.ts를 연결해 중앙·양 골대 시선 버튼을 제공한다. 세 방향에서 위치와 판정은 고정되고 시선만 바뀌는지 확인한다.
+- [x] T25 SeatPanel.tsx와 camera.ts에 수직 FOV 35~90° 슬라이더와 투영 갱신을 추가한다. 최초 60°, 양 끝에서 판정 유지, 복귀 시 조감 FOV 복원을 확인한다.
+- [x] T26 src/scene/stands.ts에서 열별 바닥 높이에 맞춰 계단식 관중석을 만들고 createStadium.ts에 연결한다. 앞열과 뒷열에서 바닥이 좌석이나 눈을 덮지 않는지 확인한다.
 - [ ] T27 viewer.ts에서 렌더 루프, 이벤트, 메시 geometry와 material 해제를 점검하고 누락을 보완한다. 개발 모드 재마운트와 창 크기 변경 후 캔버스 한 개, 클릭 위치 일치, 콘솔 오류 없음을 확인한다.
 
 ## 최종 검증

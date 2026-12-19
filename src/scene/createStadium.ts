@@ -8,12 +8,15 @@ import {
   PlaneGeometry,
   RingGeometry,
 } from 'three'
+import { GOAL_HEIGHT } from '../domain/targets'
 import type { Seat, StadiumSpec } from '../domain/types'
+import { createObstacleMeshes } from './obstacles'
 import { createSeatMesh } from './seats'
+import { createStands } from './stands'
 
 const LINE_WIDTH = 0.2
 const CENTER_CIRCLE_RADIUS = 9.15
-const GOAL = { width: 7.32, height: 2.44, post: 0.12 }
+const GOAL = { width: 7.32, height: GOAL_HEIGHT, post: 0.12 }
 
 export function createStadium(spec: StadiumSpec, seats: Seat[]) {
   const group = new Group()
@@ -22,9 +25,11 @@ export function createStadium(spec: StadiumSpec, seats: Seat[]) {
   group.add(createGoal('goal-west', -spec.field.length / 2))
 
   const { mesh: seatMesh, seatIds } = createSeatMesh(spec, seats)
-  group.add(seatMesh)
+  const standMesh = createStands(spec)
+  const obstacleMeshes = createObstacleMeshes(spec.obstacles)
+  group.add(seatMesh, standMesh, ...obstacleMeshes)
 
-  return { group, seatMesh, seatIds }
+  return { group, seatMesh, seatIds, standMesh, obstacleMeshes }
 }
 
 function createGround({ stands }: StadiumSpec) {

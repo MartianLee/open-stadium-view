@@ -64,4 +64,27 @@ describe('createCameraRig', () => {
     rig.exitSeat()
     expect(camera.position.distanceTo(before)).toBeLessThan(1e-9)
   })
+
+  it('시선과 시야각을 바꿔도 위치는 그대로고 복귀하면 조감 시야각이다', () => {
+    const seat = seatById('oval-A-1-6')
+    rig.enterSeat(seat)
+    rig.lookAt([52.5, 1.22, 0])
+    const expected = new Vector3(52.5, 1.22, 0).sub(camera.position).normalize()
+    expect(camera.getWorldDirection(new Vector3()).distanceTo(expected)).toBeLessThan(1e-6)
+    rig.setFov(35)
+    expect(camera.fov).toBe(35)
+    rig.setFov(120)
+    expect(camera.fov).toBe(90)
+    expect(camera.position.toArray()).toEqual(seat.position)
+    rig.exitSeat()
+    expect(camera.fov).toBe(OVERVIEW_FOV)
+  })
+
+  it('조감에서는 시선과 시야각 변경을 무시한다', () => {
+    const before = camera.quaternion.clone()
+    rig.lookAt([0, 0, 50])
+    rig.setFov(90)
+    expect(camera.quaternion.angleTo(before)).toBeLessThan(1e-9)
+    expect(camera.fov).toBe(OVERVIEW_FOV)
+  })
 })

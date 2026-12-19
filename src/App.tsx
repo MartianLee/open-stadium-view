@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { localStadium } from './data/localStadium'
 import type { Seat, StadiumSpec } from './domain/types'
+import { SEAT_FOV_RANGE } from './scene/camera'
 import { createViewer, type Viewer } from './scene/viewer'
-import { SeatPanel } from './ui/SeatPanel'
+import { SeatPanel, type SightLine } from './ui/SeatPanel'
 import { SeatPicker } from './ui/SeatPicker'
 
 const STADIUM_ID = 'oval'
@@ -14,6 +15,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null)
   // 좌석 ID가 있으면 좌석 시점, 없으면 조감이다.
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [sight, setSight] = useState<{ seatId: string; lines: SightLine[] } | null>(null)
   const selected = stadium?.seats.find((seat) => seat.id === selectedId) ?? null
 
   useEffect(() => {
@@ -42,8 +44,14 @@ export function App() {
   }, [stadium])
 
   useEffect(() => {
-    if (selected) viewerRef.current?.enterSeat(selected)
-    else viewerRef.current?.exitSeat()
+    const viewer = viewerRef.current
+    if (!viewer) return
+    if (!selected) {
+      viewer.exitSeat()
+      return
+    }
+    viewer.enterSeat(selected)
+    setSight({ seatId: selected.id, lines: viewer.checkSightLines(selected) })
   }, [selected])
 
   return (
@@ -55,9 +63,19 @@ export function App() {
         {stadium && (
           <SeatPicker seats={stadium.seats} selected={selected} onSelect={setSelectedId} />
         )}
-        {selected ? (
-          <SeatPanel seat={selected} onExit={() => setSelectedId(null)} />
-        ) : (
+        {/* 이전 좌석의 판정이 잠깐이라도 보이지 않도록 ID가 맞을 때만 표시한다. */}
+        {selected && sight?.seatId === selected.id && (
+          <SeatPanel
+            key={selected.id}
+            seat={selected}
+            sightLines={sight.lines}
+            fovRange={SEAT_FOV_RANGE}
+            onLook={(targetId) => viewerRef.current?.lookAt(targetId)}
+            onFovChange={(fov) => viewerRef.current?.setFov(fov)}
+            onExit={() => setSelectedId(null)}
+          />
+        )}
+        {!selected && (
           <p className="hint">드래그로 회전하고 휠로 확대한 뒤 좌석을 클릭하세요.</p>
         )}
       </aside>

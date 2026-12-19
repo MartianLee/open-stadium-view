@@ -1,7 +1,7 @@
 import { BoxGeometry, InstancedMesh, MeshLambertMaterial, Object3D } from 'three'
 import type { Seat, StadiumSpec } from '../domain/types'
 
-const SEAT_SIZE = { width: 1, height: 0.8, depth: 0.6 }
+const SEAT_SIZE = { width: 0.8, height: 0.8, depth: 0.55 }
 
 /** 좌석을 한 메시로 묶는다. seatIds[instanceId]가 그 인스턴스의 좌석 ID다. */
 export function createSeatMesh(spec: StadiumSpec, seats: Seat[]) {

@@ -71,6 +71,39 @@ h2 {
   grid-column: 1 / -1;
 }
 
+ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.verdict {
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+}
+
+.verdict.blocked {
+  background: #fdebd3;
+  color: #7a3e00;
+}
+
+.verdict.clear {
+  background: #ddf3e2;
+  color: #14532d;
+}
+
+.looks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  font-size: 0.8125rem;
+}
+
+.looks button[aria-pressed='true'] {
+  border-color: #1f5fae;
+  background: #e3eefb;
+}
+
 label {
   display: grid;
   gap: 4px;

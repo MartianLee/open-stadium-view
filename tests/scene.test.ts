@@ -56,4 +56,15 @@ describe('pickSeat', () => {
     const pointer = { clientX: 101, clientY: 51 }
     expect(pickSeat(pointer, rect, camera, stadium.seatMesh, stadium.seatIds)).toBeNull()
   })
+
+  it('관중석 뒷벽에 가린 좌석은 고르지 않는다', () => {
+    const outside = new PerspectiveCamera(45, rect.width / rect.height, 0.1, 1000)
+    outside.position.set(0, 2, 120)
+    outside.lookAt(0, 1.8, 54)
+    outside.updateMatrixWorld(true)
+    const center = { clientX: 500, clientY: 350 }
+    const { seatMesh, seatIds, standMesh } = stadium
+    expect(pickSeat(center, rect, outside, seatMesh, seatIds)).not.toBeNull()
+    expect(pickSeat(center, rect, outside, seatMesh, seatIds, [standMesh])).toBeNull()
+  })
 })

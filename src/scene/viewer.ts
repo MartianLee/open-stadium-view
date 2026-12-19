@@ -8,10 +8,13 @@ import {
   WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { getTargets, type TargetId } from '../domain/targets'
 import type { Seat, StadiumSpec } from '../domain/types'
 import { createCameraRig, fitOverview, OVERVIEW_FOV } from './camera'
 import { createStadium } from './createStadium'
+import { obstacleName } from './obstacles'
 import { pickSeat } from './pickSeat'
+import { checkVisibility } from './visibility'
 
 // 이보다 많이 움직인 포인터는 클릭이 아니라 드래그로 본다.
 const DRAG_THRESHOLD_PX = 5
@@ -36,6 +39,7 @@ export function createViewer(
 
   const stadium = createStadium(spec, seats)
   scene.add(stadium.group)
+  const targets = getTargets(spec)
 
   const camera = new PerspectiveCamera(OVERVIEW_FOV, 1, 0.1, 2000)
   const resize = () => {
@@ -77,7 +81,8 @@ export function createViewer(
     // 좌석 시점에서는 컨트롤이 꺼져 있고, 캔버스로 좌석을 고르지 않는다.
     if (!isClick || !controls.enabled) return
     const rect = canvas.getBoundingClientRect()
-    const id = pickSeat(event, rect, camera, stadium.seatMesh, stadium.seatIds)
+    const { seatMesh, seatIds, standMesh } = stadium
+    const id = pickSeat(event, rect, camera, seatMesh, seatIds, [standMesh])
     if (id) onPickSeat(id)
   }
   const onPointerCancel = () => {
@@ -93,6 +98,23 @@ export function createViewer(
   return {
     enterSeat: rig.enterSeat,
     exitSeat: rig.exitSeat,
+    setFov: rig.setFov,
+    lookAt(targetId: TargetId) {
+      const target = targets.find(({ id }) => id === targetId)
+      if (target) rig.lookAt(target.position)
+    },
+    /** 현재 시선과 시야각에 상관없이 눈 위치에서 세 타겟을 검사한다. */
+    checkSightLines(seat: Seat) {
+      const results = checkVisibility(seat.position, targets, stadium.obstacleMeshes)
+      return results.map(({ targetId, obstacleId }, index) => {
+        const obstacle = spec.obstacles.find(({ id }) => id === obstacleId)
+        return {
+          targetId,
+          targetLabel: targets[index].label,
+          obstacleName: obstacle ? obstacleName(obstacle) : null,
+        }
+      })
+    },
     dispose() {
       renderer.setAnimationLoop(null)
       observer.disconnect()
@@ -108,6 +130,8 @@ export function createViewer(
         for (const material of [object.material].flat()) material.dispose()
       })
       renderer.dispose()
+      // 재마운트가 반복돼도 WebGL 컨텍스트가 쌓이지 않게 바로 반납한다.
+      renderer.forceContextLoss()
       canvas.remove()
     },
   }

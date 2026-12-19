@@ -1,8 +1,9 @@
 import { MathUtils, type PerspectiveCamera, Vector3 } from 'three'
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import type { Seat, StadiumSpec } from '../domain/types'
+import type { Seat, StadiumSpec, Vec3 } from '../domain/types'
 
 export const OVERVIEW_FOV = 45
+export const SEAT_FOV_RANGE = { min: 35, max: 90 }
 const OVERVIEW_DIRECTION = new Vector3(0, 0.8, 1).normalize()
 const OVERVIEW_MARGIN = 1.05
 
@@ -21,7 +22,7 @@ export function fitOverview(camera: PerspectiveCamera, { stands }: StadiumSpec) 
 export function createCameraRig(camera: PerspectiveCamera, controls: OrbitControls) {
   let overview: { position: Vector3; target: Vector3; fov: number } | null = null
 
-  const setFov = (fov: number) => {
+  const applyFov = (fov: number) => {
     camera.fov = fov
     camera.updateProjectionMatrix()
   }
@@ -37,14 +38,22 @@ export function createCameraRig(camera: PerspectiveCamera, controls: OrbitContro
       controls.enabled = false
       camera.position.set(...seat.position)
       camera.lookAt(...seat.lookAt)
-      setFov(seat.fov)
+      applyFov(seat.fov)
+    },
+
+    lookAt(target: Vec3) {
+      if (overview) camera.lookAt(...target)
+    },
+
+    setFov(fov: number) {
+      if (overview) applyFov(MathUtils.clamp(fov, SEAT_FOV_RANGE.min, SEAT_FOV_RANGE.max))
     },
 
     exitSeat() {
       if (!overview) return
       camera.position.copy(overview.position)
       controls.target.copy(overview.target)
-      setFov(overview.fov)
+      applyFov(overview.fov)
       controls.enabled = true
       controls.update()
       overview = null
