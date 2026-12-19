@@ -170,6 +170,17 @@ button[type='submit'] {
   color: #fff;
 }
 
+.copy-report button,
+.copy-report textarea {
+  width: 100%;
+}
+
+.copy-report textarea {
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
 .seat-id,
 .hint {
   color: #52606d;

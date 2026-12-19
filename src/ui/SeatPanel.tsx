@@ -3,6 +3,7 @@ import type { Framing, ScreenView } from '../domain/scoreboard'
 import { explainVerdict, type SeatReport, seatName, VERDICT_LABEL } from '../domain/seatReport'
 import type { TargetId } from '../domain/targets'
 import type { Seat } from '../domain/types'
+import { CopyReport } from './CopyReport'
 import { ScoreboardSample } from './ScoreboardSample'
 
 interface SeatPanelProps {
@@ -92,6 +93,8 @@ export function SeatPanel({
           }}
         />
       </label>
+
+      <CopyReport report={report} />
 
       <button type="button" onClick={onExit}>
         전체 보기

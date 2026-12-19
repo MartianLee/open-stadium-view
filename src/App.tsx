@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { localStadium } from './data/localStadium'
-import { DEFAULT_CONDITIONS } from './domain/environment'
 import type { Framing, ScreenView } from './domain/scoreboard'
 import { announceReport, type SeatReport } from './domain/seatReport'
 import type { Seat, StadiumSpec } from './domain/types'
+import { formatViewState, parseViewState } from './domain/viewState'
 import { SEAT_FOV_RANGE } from './scene/camera'
 import { createViewer, type Viewer } from './scene/viewer'
 import { EnvironmentPicker } from './ui/EnvironmentPicker'
@@ -11,23 +11,50 @@ import { SeatPanel } from './ui/SeatPanel'
 import { SeatPicker } from './ui/SeatPicker'
 
 const STADIUMS = localStadium.list()
+const STADIUM_IDS = STADIUMS.map(({ id }) => id)
+const readAddress = () => parseViewState(window.location.search, STADIUM_IDS)
 
 export function App() {
   const containerRef = useRef<HTMLDivElement>(null)
   const viewerRef = useRef<Viewer | null>(null)
   const pickerButtonRef = useRef<HTMLButtonElement>(null)
-  const [stadiumId, setStadiumId] = useState(STADIUMS[0].id)
+  const [initial] = useState(readAddress)
+  const [stadiumId, setStadiumId] = useState(initial.stadiumId)
   const [stadium, setStadium] = useState<{ spec: StadiumSpec; seats: Seat[] } | null>(null)
   const [error, setError] = useState<string | null>(null)
   // 좌석 ID가 있으면 좌석 시점, 없으면 조감이다.
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [conditions, setConditions] = useState(DEFAULT_CONDITIONS)
+  const [selectedId, setSelectedId] = useState(initial.seatId)
+  const [conditions, setConditions] = useState(initial.conditions)
   const [sight, setSight] = useState<{
     report: SeatReport
     screen: ScreenView | null
   } | null>(null)
   const [framing, setFraming] = useState<Framing>('full')
   const selected = stadium?.seats.find((seat) => seat.id === selectedId) ?? null
+  const missingSeat = stadium?.spec.id === stadiumId && selectedId !== null && !selected
+
+  // 뒤로 가기와 앞으로 가기로 돌아온 주소를 화면에 적용한다.
+  useEffect(() => {
+    const restore = () => {
+      const view = readAddress()
+      setError(null)
+      setStadiumId(view.stadiumId)
+      setSelectedId(view.seatId)
+      setConditions(view.conditions)
+    }
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [])
+
+  // 경기장이나 좌석이 바뀌면 방문 기록을 남기고, 시간과 날씨만 바뀌면 지금 기록을 고친다.
+  useEffect(() => {
+    const before = readAddress()
+    const search = formatViewState({ stadiumId, seatId: selectedId, conditions }, STADIUM_IDS)
+    if (formatViewState(before, STADIUM_IDS) === search) return
+    const moved = before.stadiumId !== stadiumId || before.seatId !== selectedId
+    const url = window.location.pathname + search + window.location.hash
+    window.history[moved ? 'pushState' : 'replaceState'](null, '', url)
+  }, [stadiumId, selectedId, conditions])
 
   useEffect(() => {
     let active = true
@@ -99,6 +126,9 @@ export function App() {
       <aside className="sidebar">
         <h1>Open Stadium View</h1>
         {error && <p role="alert">{error}</p>}
+        {missingSeat && (
+          <p role="alert">주소의 좌석 {selectedId}을(를) 이 경기장 모델에서 찾지 못했습니다.</p>
+        )}
         <label>
           경기장
           <select
@@ -109,6 +139,11 @@ export function App() {
               setStadiumId(event.target.value)
             }}
           >
+            {!STADIUM_IDS.includes(stadiumId) && (
+              <option value={stadiumId} disabled>
+                없는 경기장
+              </option>
+            )}
             {STADIUMS.map(({ id, name }) => (
               <option key={id} value={id}>
                 {name}

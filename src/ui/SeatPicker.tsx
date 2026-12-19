@@ -12,7 +12,7 @@ interface SeatPickerProps {
 const unique = <T,>(values: T[]) => [...new Set(values)]
 
 export function SeatPicker({ seats, selected, onSelect, submitRef }: SeatPickerProps) {
-  const [draft, setDraft] = useState(seats[0])
+  const [draft, setDraft] = useState(selected ?? seats[0])
   const [synced, setSynced] = useState(selected)
 
   // 캔버스에서 고른 좌석을 폼에도 반영한다.
