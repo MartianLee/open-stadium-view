@@ -21,4 +21,23 @@ describe('localStadium', () => {
       expect(seats.length).toBeGreaterThan(0)
     }
   })
+
+  it('모든 경기장에 쓸 수 있는 조명 값이 있다', async () => {
+    for (const { id } of localStadium.list()) {
+      const { spec } = await localStadium.load(id)
+      const { horizontalLux, fixtureCount, lights, note, indoor } = spec.lighting
+      expect(horizontalLux, id).toBeGreaterThan(0)
+      expect(fixtureCount === null || fixtureCount > 0, id).toBe(true)
+      expect(lights.length, id).toBeGreaterThanOrEqual(1)
+      expect(lights.length, id).toBeLessThanOrEqual(4)
+      for (const { position, weight } of lights) {
+        expect(position[1], id).toBeGreaterThan(0)
+        expect(weight, id).toBeGreaterThan(0)
+      }
+      expect(note, id).not.toBe('')
+      expect(indoor, id).toBe(id === 'chase-center')
+      // 골대 이름의 방위와 북쪽이 서로 맞아야 저녁 해가 서쪽에 온다.
+      expect(spec.northTurn, id).toBe(spec.goalLabels.plusX === '북쪽 골대' ? 0.25 : 0.5)
+    }
+  })
 })

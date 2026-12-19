@@ -52,6 +52,19 @@ export const daeguImBankPark: StadiumSpec = {
   sport: 'football',
   field,
   goalLabels: { plusX: '북쪽 골대', minusX: '남쪽 골대' },
+  northTurn: 0.25,
+  lighting: {
+    indoor: false,
+    horizontalLux: 1200, // 추정, K리그 규정의 하한
+    fixtureCount: null,
+    lights: [ // 추정, 지붕 앞 끝
+      { position: [29.75, 20, 41], weight: 1 },
+      { position: [29.75, 20, -41], weight: 1 },
+      { position: [-29.75, 20, 41], weight: 1 },
+      { position: [-29.75, 20, -41], weight: 1 },
+    ],
+    note: '공개된 조명 자료가 없어 K리그 하한 1,200 lux와 추정 위치를 씁니다.',
+  },
   tiers: [
     ...stands(1, 0, { rows: lowerRows, baseHeight: 1.5, rise: 0.4 }), // 추정, 경사 26.6°(계산)
     ...stands(2, upperStart, { rows: 11, baseHeight: 5.5, rise: 0.52 }), // 추정, 경사 33.0°(계산)

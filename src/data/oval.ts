@@ -7,6 +7,19 @@ export const oval: StadiumSpec = {
   sport: 'football',
   field: { length: 105, width: 68 },
   goalLabels: { plusX: '동쪽 골대', minusX: '서쪽 골대' },
+  northTurn: 0.5,
+  lighting: {
+    indoor: false,
+    horizontalLux: 1500,
+    fixtureCount: null,
+    lights: [
+      { position: [60, 30, 40], weight: 1 },
+      { position: [60, 30, -40], weight: 1 },
+      { position: [-60, 30, 40], weight: 1 },
+      { position: [-60, 30, -40], weight: 1 },
+    ],
+    note: '조명 위치와 밝기는 가정값입니다.',
+  },
   tiers: [
     {
       id: 'main',

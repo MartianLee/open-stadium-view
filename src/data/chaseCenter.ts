@@ -55,6 +55,19 @@ export const chaseCenter: StadiumSpec = {
   sport: 'basketball',
   field: { length: 28.651, width: 15.24 }, // 확인
   goalLabels: { plusX: '북쪽 골대', minusX: '남쪽 골대' },
+  northTurn: 0.25,
+  lighting: {
+    indoor: true,
+    horizontalLux: 1500, // 추정, FIBA 1등급 기준의 하한
+    fixtureCount: null,
+    lights: [ // 추정, 트러스 하부
+      { position: [15, 33, 15], weight: 1 },
+      { position: [15, 33, -15], weight: 1 },
+      { position: [-15, 33, 15], weight: 1 },
+      { position: [-15, 33, -15], weight: 1 },
+    ],
+    note: '공개된 조명 자료가 없어 FIBA 하한 1,500 lux와 추정 위치를 씁니다.',
+  },
   // 4.2의 구역 수, 시작 거리, 열 수, 단 깊이, 개방률, 좌석 간격과 단면은 별도 표기 외 추정이다.
   tiers: [
     {

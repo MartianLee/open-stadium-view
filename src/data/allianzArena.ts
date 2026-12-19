@@ -55,6 +55,19 @@ export const allianzArena: StadiumSpec = {
   sport: 'football',
   field: { length: 105, width: 68 }, // 확인
   goalLabels: { plusX: '북쪽 골대', minusX: '남쪽 골대' },
+  northTurn: 0.25,
+  lighting: {
+    indoor: false,
+    horizontalLux: 2500, // 추정, 확인한 주 카메라 방향 조도를 대신 씀
+    fixtureCount: 296,
+    lights: [ // 높이 확인, 평면 위치 추정
+      { position: [32.5, 45, 46.5], weight: 1 },
+      { position: [32.5, 45, -46.5], weight: 1 },
+      { position: [-32.5, 45, 46.5], weight: 1 },
+      { position: [-32.5, 45, -46.5], weight: 1 },
+    ],
+    note: '조명 296등과 높이 45m는 공개 자료이고 평면 위치와 수평조도는 추정입니다.',
+  },
   // 확인, 전 좌석제 70,000석 기준. 리그 경기 75,024명은 입석 포함.
   tiers: [
     ...stands(1, 24, 0, 2, { // 경사 24° 확인, 시작 거리와 모서리 구역 수 추정

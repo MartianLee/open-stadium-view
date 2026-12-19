@@ -47,6 +47,19 @@ export const seoulWorldCup: StadiumSpec = {
   sport: 'football',
   field,
   goalLabels: { plusX: '북쪽 골대', minusX: '남쪽 골대' },
+  northTurn: 0.25,
+  lighting: {
+    indoor: false,
+    horizontalLux: 2590, // 확인한 평균 조도, 측정면은 수평으로 추정
+    fixtureCount: 336,
+    lights: [ // 추정, 지붕 안쪽 끝
+      { position: [37.75, 46, 51], weight: 1 },
+      { position: [37.75, 46, -51], weight: 1 },
+      { position: [-37.75, 46, 51], weight: 1 },
+      { position: [-37.75, 46, -51], weight: 1 },
+    ],
+    note: '평균 조도 2,590 lux는 공개 자료이고 조명 위치는 추정입니다.',
+  },
   // 확인, 총 66,704석 중 기타 2,138석을 제외한 하층 30,566석과 상층 34,000석이 대상이다.
   tiers: [
     ...stands(1, 0, { // 하층 첫 열 눈 위치가 기준

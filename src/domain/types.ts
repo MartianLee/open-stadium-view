@@ -50,6 +50,15 @@ export interface TierSpec {
   underside: 'ground' | 'slab' // 지면까지 채우거나 떠 있는 판으로 만든다.
 }
 
+/** 경기용 조명이다. 여러 등기구를 대표 광원 1~4개로 묶는다. */
+export interface MatchLighting {
+  indoor: boolean // 실내는 시간과 날씨의 영향을 받지 않는다.
+  horizontalLux: number // 경기면 평균 수평조도
+  fixtureCount: number | null // 실제 등기구 수. 미상이면 null
+  lights: Array<{ position: Vec3; weight: number }> // weight는 상대 출력
+  note: string // 조명 값의 근거를 화면에 알리는 문장
+}
+
 export interface StadiumSpec {
   id: string
   name: string
@@ -57,6 +66,8 @@ export interface StadiumSpec {
   sport: 'football' | 'basketball'
   field: { length: number; width: number }
   goalLabels: { plusX: string; minusX: string } // 실제 방위에 맞춘 골대 이름
+  northTurn: number // 북쪽의 turn. 해의 방향을 정한다.
+  lighting: MatchLighting
   tiers: TierSpec[]
   defaultFov: number
   obstacles: Obstacle[]
