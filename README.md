@@ -57,3 +57,7 @@ npm run dev
 | [CLAUDE.md](CLAUDE.md) | Claude Code 작업 지침 |
 
 `node scripts/next.mjs`는 작업 큐의 다음 미완료 티켓을 보여 준다. `--run`을 붙이면 설치된 Claude Code로 그 티켓을 실행하며, 이때 본인 계정의 사용량이 쓰인다.
+
+## 라이선스
+
+[MIT](LICENSE)
