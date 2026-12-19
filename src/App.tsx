@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { localStadium } from './data/localStadium'
 import type { Framing, ScreenView } from './domain/scoreboard'
+import { sectionMap } from './domain/sectionMap'
 import { announceReport, type SeatReport } from './domain/seatReport'
 import type { Seat, StadiumSpec } from './domain/types'
 import { formatViewState, parseViewState } from './domain/viewState'
@@ -30,6 +31,7 @@ export function App() {
     screen: ScreenView | null
   } | null>(null)
   const [framing, setFraming] = useState<Framing>('full')
+  const map = useMemo(() => stadium && sectionMap(stadium.spec), [stadium])
   const selected = stadium?.seats.find((seat) => seat.id === selectedId) ?? null
   const missingSeat = stadium?.spec.id === stadiumId && selectedId !== null && !selected
 
@@ -159,10 +161,11 @@ export function App() {
             onChange={setConditions}
           />
         )}
-        {stadium && !error && (
+        {stadium && map && !error && (
           <SeatPicker
             key={stadium.spec.id}
             seats={stadium.seats}
+            map={map}
             selected={selected}
             onSelect={setSelectedId}
             submitRef={pickerButtonRef}

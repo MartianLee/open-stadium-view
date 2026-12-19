@@ -1,9 +1,12 @@
 import { type FormEvent, type Ref, useState } from 'react'
 import { nearestSeat } from '../domain/nearestSeat'
+import type { SectionMap as Map } from '../domain/sectionMap'
 import type { Seat } from '../domain/types'
+import { SectionMap } from './SectionMap'
 
 interface SeatPickerProps {
   seats: Seat[]
+  map: Map
   selected: Seat | null
   onSelect: (id: string) => void
   submitRef: Ref<HTMLButtonElement>
@@ -11,7 +14,7 @@ interface SeatPickerProps {
 
 const unique = <T,>(values: T[]) => [...new Set(values)]
 
-export function SeatPicker({ seats, selected, onSelect, submitRef }: SeatPickerProps) {
+export function SeatPicker({ seats, map, selected, onSelect, submitRef }: SeatPickerProps) {
   const [draft, setDraft] = useState(selected ?? seats[0])
   const [synced, setSynced] = useState(selected)
 
@@ -37,6 +40,11 @@ export function SeatPicker({ seats, selected, onSelect, submitRef }: SeatPickerP
 
   return (
     <form className="card picker" onSubmit={submit} aria-label="좌석 선택">
+      <SectionMap
+        map={map}
+        selected={draft.section}
+        onPick={(section) => choose(section, draft.row, draft.seat)}
+      />
       <label>
         구역
         <select

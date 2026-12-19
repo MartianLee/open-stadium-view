@@ -170,6 +170,82 @@ button[type='submit'] {
   color: #fff;
 }
 
+.section-map {
+  width: min(960px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  color: inherit;
+}
+
+.section-map::backdrop {
+  background: rgb(23 33 43 / 55%);
+}
+
+.section-map header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-map header button {
+  padding: 0 16px;
+}
+
+.section-map svg {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - 150px);
+  margin: 8px 0;
+}
+
+.section-map text {
+  fill: #17212b;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.section-map .field {
+  fill: #dfe9dc;
+  stroke: #7b8a77;
+  stroke-width: 0.2;
+}
+
+.section-map .section {
+  cursor: pointer;
+  outline: none;
+}
+
+.section-map polygon {
+  fill: #c3d5ec;
+  stroke: #fff;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.section-map .upper polygon {
+  fill: #a3bfe2;
+}
+
+.section-map .section:hover polygon {
+  fill: #7fa6d8;
+}
+
+.section-map .section:focus-visible polygon {
+  stroke: #17212b;
+  stroke-width: 3px;
+}
+
+.section-map .section[aria-pressed='true'] polygon {
+  fill: #1f5fae;
+}
+
+.section-map .section[aria-pressed='true'] text {
+  fill: #fff;
+}
+
 .copy-report button,
 .copy-report textarea {
   width: 100%;
