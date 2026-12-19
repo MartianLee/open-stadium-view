@@ -57,7 +57,7 @@ export const allianzArena: StadiumSpec = {
   goalLabels: { plusX: '북쪽 골대', minusX: '남쪽 골대' },
   northTurn: 0.25,
   lighting: {
-    indoor: false,
+    indoor: null,
     horizontalLux: 2500, // 추정, 확인한 주 카메라 방향 조도를 대신 씀
     fixtureCount: 296,
     lights: [ // 높이 확인, 평면 위치 추정

@@ -9,7 +9,7 @@ export const oval: StadiumSpec = {
   goalLabels: { plusX: '동쪽 골대', minusX: '서쪽 골대' },
   northTurn: 0.5,
   lighting: {
-    indoor: false,
+    indoor: null,
     horizontalLux: 1500,
     fixtureCount: null,
     lights: [

@@ -35,7 +35,9 @@ const LEVELS = {
 const SUN_THROUGH = { clear: 1, cloudy: 0.35, rain: 0.2, fog: 0.15 }
 
 export function lightLevels(spec: StadiumSpec, { time, weather }: Conditions) {
-  if (spec.lighting.indoor) return LEVELS.night
+  const { indoor } = spec.lighting
+  // 관중석 조명은 천장 전체에 퍼져 있어 하늘처럼 위에서 고르게 내려오는 빛으로 다룬다.
+  if (indoor) return { sun: 0, sky: indoor.seatingLux * INTENSITY_PER_LUX, match: 1 }
   const level = LEVELS[time]
   return { ...level, sun: level.sun * SUN_THROUGH[weather] }
 }

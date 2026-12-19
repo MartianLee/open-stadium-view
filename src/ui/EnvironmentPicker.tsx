@@ -15,7 +15,7 @@ export function EnvironmentPicker({ conditions, lighting, onChange }: Environmen
         시간
         <select
           value={conditions.time}
-          disabled={lighting.indoor}
+          disabled={lighting.indoor !== null}
           onChange={({ target }) =>
             onChange({ ...conditions, time: TIMES[target.selectedIndex].id })
           }
@@ -31,7 +31,7 @@ export function EnvironmentPicker({ conditions, lighting, onChange }: Environmen
         날씨
         <select
           value={conditions.weather}
-          disabled={lighting.indoor}
+          disabled={lighting.indoor !== null}
           onChange={({ target }) =>
             onChange({ ...conditions, weather: WEATHERS[target.selectedIndex].id })
           }

@@ -54,9 +54,15 @@ interface TierSpec {
   underside: 'ground' | 'slab' // 지면까지 채우거나 떠 있는 판으로 만든다.
 }
 
+/** 실내는 코트와 관중석을 나눠 천장에서 비춘다. 시간과 날씨의 영향을 받지 않는다. */
+interface IndoorLighting {
+  seatingLux: number // 관중석 구역의 평균 수평조도
+  grid: { length: number; width: number; height: number } // 조명을 다는 천장 그리드의 X, Z 폭과 높이
+}
+
 /** 경기용 조명이다. 여러 등기구를 대표 광원 1~4개로 묶는다. */
 interface MatchLighting {
-  indoor: boolean // 실내는 시간과 날씨의 영향을 받지 않는다.
+  indoor: IndoorLighting | null // 실외는 null
   horizontalLux: number // 경기면 평균 수평조도
   fixtureCount: number | null // 실제 등기구 수. 미상이면 null
   lights: Array<{ position: Vec3; weight: number }> // weight는 상대 출력
@@ -142,7 +148,7 @@ interface SeatPhotoSource {
 
 - 해의 방향은 `northTurn`으로 정한다. 흐림·비·안개는 해의 세기에 0.35·0.2·0.15를 곱한다.
 - 경기 조명은 `lighting`의 대표 광원을 쓴다. 경기면을 5 × 5로 나눈 칸의 중심에서 weight × 높이 ÷ 거리³을 광원별로 더하고, 그 평균을 K라 한다. 광원의 세기는 horizontalLux × weight ÷ K × 출력 × (2 ÷ 1500)이다. 경기장끼리의 밝기 비는 평균 조도의 비와 같고, 1500 lux가 세기 2다.
-- 실내 경기장은 시간과 날씨에 상관없이 밤과 같은 값을 쓴다.
+- 실내 경기장은 `lighting.indoor`가 있으며 시간과 날씨에 상관없이 두 구역으로 비춘다. 코트 구역은 대표 광원을 천장 그리드에 달아 위 식으로 계산한다. 관중석 구역은 천장 전체에 퍼진 빛으로 보고, 해 없이 하늘의 세기를 seatingLux × (2 ÷ 1500)으로 둔다. 이 빛은 코트에도 닿는다. 천장의 등 배열은 빛을 내지 않는 표시이며, 조감에서는 코트를 가리지 않게 숨긴다.
 - 경기 조명은 거리 제곱에 반비례하는 SpotLight다. 경기면 네 모서리까지 온전히 비추고 그 바깥은 어두워진다. 광원 자리에는 표시용 구를 둔다. 그림자는 계산하지 않아 지붕이나 관중석이 해를 막지 않는다.
 - 흐림·비·안개는 배경을 회색으로 35·50·65% 섞는다. 비와 안개는 배경색 안개의 밀도 d를 0.004, 0.01로 둔다. 거리 r에서 남는 대비는 exp(−(d × r)²)이며 100m에서 비는 약 85%, 안개는 약 37%다. 실제 기상 가시거리를 재현한 값이 아니다.
 - 안개는 좌석 시점에서만 켠다. 조감은 멀리서 보므로 켜면 좌석을 고를 수 없다.

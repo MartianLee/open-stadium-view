@@ -143,16 +143,21 @@
 
 ### 4.4 경기 조명
 
-2026-12-18 조사. 코트 조명의 등기구 수, 설치 높이, 조도는 찾지 못했다.
+2026-12-18 조사. 조명 방식과 천장 높이는 운영사 기술 안내서로 확인했다. 이 구장의 조도와 등기구 수는 찾지 못했다.
 
 | 항목 | 값 | 구분 | 근거 |
 |---|---|---|---|
+| 조명 방식 | Musco LED 스포츠 조명, 코트와 관중석 두 구역 | 확인 | 21, 12쪽 |
+| 천장 그리드 높이 | 29.4 m | 확인 | 바닥에서 리깅 그리드까지 96 ft 6 in (21, 10쪽) |
+| 천장 그리드 크기 | 84.4 × 54.9 m | 확인 | 277 × 180 ft (21, 10쪽). 긴 쪽을 X로 놓은 것은 추정 |
+| 조명 높이 | 29.4 m | 추정 | 조명이 그리드 높이에 달린다고 가정 |
+| 코트 수평조도 | 2,150 lux | 추정 | NBA 기준 충족을 보증한 테네시대 경기장의 200 foot-candle(22)을 환산. FIBA 1등급의 1,500~3,000 lux(20) 안에 든다 |
+| 관중석 구역 조도 | 1,200 lux | 추정 | 공개 자료 없음. 밝은 경기장이었다는 관람 기억에 맞춰 코트의 약 56%로 정함 |
 | 등기구 수 | 미상 | | 공개 자료 없음 |
-| 수평조도로 쓰는 값 | 1,500 lux | 추정 | FIBA 1등급 경기의 코트 평균 수평조도 1,500~3,000 lux(20)의 하한. NBA 기준이나 이 구장의 측정값이 아니다 |
-| 조명 높이 | 33 m | 추정 | 4.3의 트러스 하부 높이 |
-| 대표 광원 | [±15, 33, ±15] 네 곳, 균등 | 추정 | 전광판 링(X ±12.6, Z ±8.0) 바깥에서 코트를 둘러싸는 배치 |
+| 대표 광원 | [±15, 29.4, ±15] 네 곳, 균등 | 추정 | 전광판 링(X ±12.6, Z ±8.0) 바깥에서 코트를 둘러싸는 배치 |
+| 화면의 천장 등 배열 | 네 줄 | 추정 | 실내임을 보이는 표시. 실제 배열이 아니다 |
 
-실내라 시간과 날씨에 상관없이 조명이 같다고 본다. 경기 중 관중석을 어둡게 하는 연출은 반영하지 않는다.
+실내라 시간과 날씨에 상관없이 조명이 같다고 본다. NBA에는 경기 중 관중석을 어둡게 하는 구장이 있다(23). 체이스 센터의 경기 중 관중석 밝기는 자료를 찾지 못했고, 두 구역을 모두 켠 상태로 그린다.
 
 ## 5. 시야 방해 요소
 
@@ -277,3 +282,6 @@ U 첫 열에서 가까운 사이드라인을 보는 시선은 난간 위치에�
 | 18 | A Tour of the Chase Center | NBC Bay Area | https://nbcbayarea.com/news/sports/the-new-warriors-ground-a-tour-of-the-chase-center-in-san-francisco/1986136 | 스위트 발코니 12석과 하단 위 돌출, 하키 배치를 배제한 설계 |
 | 19 | NBA's Warriors Light Up LED-laden New Home Court | Sixteen:Nine / invidis | https://invidis.com/sixteen-nine/2019/10/21/nbas-warriors-light-up-led-laden-new-home-court-building-in-san-francisco/ | 전광판 패널별 크기 |
 | 20 | Official Basketball Rules 2026 – Basketball Equipment, 12.2 Table 5 | FIBA, 2026-07 | https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-equipment-v1-0.pdf | 코트 평균 수평조도 1,500~3,000 lux (일반 기준) |
+| 21 | Chase Center Tech Pack (2023-07 개정) | Chase Center / Venue Coalition | https://venuecoalition.com/wp-content/uploads/2024/08/Chase-Center-Tech-Pack-2024.pdf | 두 구역 LED 조명, 리깅 그리드 높이와 크기 |
+| 22 | University of Tennessee Arena Gets LED Upgrade | LEDinside | https://ledinside.com/node/view/19712 | 코트 200 foot-candle, NCAA·NBA·NHL 기준 충족 보증. 다른 경기장의 값 |
+| 23 | Lakers "Lights Out" 글 | 18stripes | https://18stripes.com/?p=15127 | 2006-07 시즌부터 관중석을 어둡게 한 사례. 블로그 |

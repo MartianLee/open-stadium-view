@@ -49,7 +49,7 @@ export const seoulWorldCup: StadiumSpec = {
   goalLabels: { plusX: '북쪽 골대', minusX: '남쪽 골대' },
   northTurn: 0.25,
   lighting: {
-    indoor: false,
+    indoor: null,
     horizontalLux: 2590, // 확인한 평균 조도, 측정면은 수평으로 추정
     fixtureCount: 336,
     lights: [ // 추정, 지붕 안쪽 끝

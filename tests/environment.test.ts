@@ -57,6 +57,27 @@ describe('경기 조명', () => {
   })
 })
 
+describe('실내 조명', () => {
+  it('코트 구역은 FIBA 균일도(최소 ÷ 평균 0.8)를 만족한다', () => {
+    const { length, width } = chaseCenter.field
+    const intensities = matchLightIntensities(chaseCenter, 1)
+    const levels: number[] = []
+    for (let i = 0; i <= 20; i++) {
+      for (let j = 0; j <= 20; j++) {
+        const x = (i / 20 - 0.5) * length
+        const z = (j / 20 - 0.5) * width
+        levels.push(
+          chaseCenter.lighting.lights.reduce((sum, { position: [lx, ly, lz] }, index) => {
+            return sum + (intensities[index] * ly) / Math.hypot(lx - x, ly, lz - z) ** 3
+          }, 0),
+        )
+      }
+    }
+    const average = levels.reduce((sum, level) => sum + level) / levels.length
+    expect(Math.min(...levels) / average).toBeGreaterThan(0.8)
+  })
+})
+
 describe('해의 방향', () => {
   it('낮에는 남쪽 고도 50도다', () => {
     // 북쪽이 +X인 경기장의 남쪽은 -X다.
@@ -93,10 +114,15 @@ describe('시간과 날씨의 밝기', () => {
     for (const { sky, match } of levels) expect([sky, match]).toEqual([2, 0])
   })
 
-  it('실내는 모든 조합에서 같다', () => {
+  it('실내는 모든 조합에서 같고 관중석 구역의 조도를 따로 쓴다', () => {
+    const { seatingLux } = chaseCenter.lighting.indoor!
+    const sky = (seatingLux * 2) / 1500
+    const indoor = { sun: 0, sky: expect.closeTo(sky, 8), match: 1 }
+    const night = lightLevels(oval, { time: 'night', weather: 'clear' })
+    expect(sky).toBeGreaterThan(night.sky * 4)
     for (const { id: time } of TIMES) {
       for (const { id: weather } of WEATHERS) {
-        expect(lightLevels(chaseCenter, { time, weather })).toEqual({ sun: 0, sky: 0.25, match: 1 })
+        expect(lightLevels(chaseCenter, { time, weather })).toEqual(indoor)
       }
     }
   })

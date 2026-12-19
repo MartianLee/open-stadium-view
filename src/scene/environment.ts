@@ -1,4 +1,5 @@
 import {
+  BoxGeometry,
   BufferGeometry,
   Color,
   DirectionalLight,
@@ -6,8 +7,10 @@ import {
   FogExp2,
   Group,
   HemisphereLight,
+  InstancedMesh,
   LineBasicMaterial,
   LineSegments,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   type Scene,
@@ -23,16 +26,18 @@ import {
   sunDirection,
   type TimeId,
 } from '../domain/environment'
-import type { StadiumSpec } from '../domain/types'
+import type { IndoorLighting, StadiumSpec } from '../domain/types'
 
 // 색과 밀도는 시각 비교용 가정값이다.
 const SKY: Record<TimeId, number> = { day: 0xbfd4e6, evening: 0xd68b70, night: 0x10182c }
 const CLOUD: Record<TimeId, number> = { day: 0x87929c, evening: 0x87929c, night: 0x3a424c }
-const INDOOR = 0x202632
+const INDOOR = 0x3b424d
 const CLOUDINESS = { clear: 0, cloudy: 0.35, rain: 0.5, fog: 0.65 }
 const FOG_DENSITY = { clear: 0, cloudy: 0, rain: 0.004, fog: 0.01 }
 const PENUMBRA = 0.15
 
+const CEILING_ROWS = [-24, -12, 12, 24] // 전광판을 피한 줄의 Z. 표시용 가정
+const CEILING_SPACING = 4
 const RAIN_COUNT = 2500
 const RAIN_HEIGHT = 40
 const RAIN_SPEED = 9
@@ -44,7 +49,7 @@ export function createEnvironment(scene: Scene, spec: StadiumSpec) {
   const sky = new HemisphereLight(0xffffff, 0x7c8a78)
   const sun = new DirectionalLight(0xffffff)
   const spots = lights.map((light) => createSpot(spec, new Vector3(...light.position)))
-  const lamps = createLamps(spots)
+  const lamps = indoor ? createCeilingLamps(indoor) : createLamps(spots)
   const rain = createRain(spec)
   const group = new Group()
   group.add(sky, sun, lamps, rain, ...spots.flatMap((spot) => [spot, spot.target]))
@@ -64,7 +69,8 @@ export function createEnvironment(scene: Scene, spec: StadiumSpec) {
     sun.position.set(...sunDirection(spec, time))
     const intensities = matchLightIntensities(spec, levels.match)
     spots.forEach((spot, index) => (spot.intensity = intensities[index]))
-    lamps.visible = levels.match > 0
+    // 실내 조감은 천장 위에서 내려다보므로 조명이 코트를 가리지 않게 숨긴다.
+    lamps.visible = levels.match > 0 && (!indoor || seatView)
     rain.visible = !indoor && weather === 'rain'
 
     if (indoor) background.set(INDOOR)
@@ -95,6 +101,7 @@ export function createEnvironment(scene: Scene, spec: StadiumSpec) {
       scene.background = null
       group.traverse((object) => {
         if (!(object instanceof Mesh || object instanceof LineSegments)) return
+        if (object instanceof InstancedMesh) object.dispose()
         object.geometry.dispose()
         object.material.dispose()
       })
@@ -130,6 +137,25 @@ function createLamps(spots: SpotLight[]) {
     lamp.position.copy(position)
     lamps.add(lamp)
   }
+  return lamps
+}
+
+/** 실내 조명은 천장 그리드에 줄지어 단 납작한 등으로 보인다. 빛은 spots와 sky가 낸다. */
+function createCeilingLamps({ grid }: IndoorLighting) {
+  const perRow = Math.floor((grid.length - 2) / CEILING_SPACING) + 1
+  const mesh = new InstancedMesh(
+    new BoxGeometry(1.4, 0.15, 0.6),
+    new MeshBasicMaterial({ color: 0xffffff }),
+    perRow * CEILING_ROWS.length,
+  )
+  CEILING_ROWS.forEach((z, row) => {
+    for (let i = 0; i < perRow; i++) {
+      const x = (i - (perRow - 1) / 2) * CEILING_SPACING
+      mesh.setMatrixAt(row * perRow + i, new Matrix4().makeTranslation(x, grid.height, z))
+    }
+  })
+  const lamps = new Group().add(mesh)
+  lamps.name = 'match-lamps'
   return lamps
 }
 

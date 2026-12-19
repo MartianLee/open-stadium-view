@@ -57,16 +57,19 @@ export const chaseCenter: StadiumSpec = {
   goalLabels: { plusX: '북쪽 골대', minusX: '남쪽 골대' },
   northTurn: 0.25,
   lighting: {
-    indoor: true,
-    horizontalLux: 1500, // 추정, FIBA 1등급 기준의 하한
+    indoor: {
+      seatingLux: 1200, // 추정, 관중석 전용 구역이 있다는 사실만 확인
+      grid: { length: 84.4, width: 54.9, height: 29.4 }, // 확인, 277 × 180ft와 96ft 6in. 긴 쪽을 X로 추정
+    },
+    horizontalLux: 2150, // 추정, NBA 기준 충족을 보증한 다른 경기장의 200fc
     fixtureCount: null,
-    lights: [ // 추정, 트러스 하부
-      { position: [15, 33, 15], weight: 1 },
-      { position: [15, 33, -15], weight: 1 },
-      { position: [-15, 33, 15], weight: 1 },
-      { position: [-15, 33, -15], weight: 1 },
+    lights: [ // 높이 확인, 평면 위치 추정
+      { position: [15, 29.4, 15], weight: 1 },
+      { position: [15, 29.4, -15], weight: 1 },
+      { position: [-15, 29.4, 15], weight: 1 },
+      { position: [-15, 29.4, -15], weight: 1 },
     ],
-    note: '공개된 조명 자료가 없어 FIBA 하한 1,500 lux와 추정 위치를 씁니다.',
+    note: '코트와 관중석을 나눠 비추는 방식과 천장 높이는 공개 자료이고 밝기는 추정입니다.',
   },
   // 4.2의 구역 수, 시작 거리, 열 수, 단 깊이, 개방률, 좌석 간격과 단면은 별도 표기 외 추정이다.
   tiers: [

@@ -50,9 +50,15 @@ export interface TierSpec {
   underside: 'ground' | 'slab' // 지면까지 채우거나 떠 있는 판으로 만든다.
 }
 
+/** 실내는 코트와 관중석을 나눠 천장에서 비춘다. 시간과 날씨의 영향을 받지 않는다. */
+export interface IndoorLighting {
+  seatingLux: number // 관중석 구역의 평균 수평조도
+  grid: { length: number; width: number; height: number } // 조명을 다는 천장 그리드의 X, Z 폭과 높이
+}
+
 /** 경기용 조명이다. 여러 등기구를 대표 광원 1~4개로 묶는다. */
 export interface MatchLighting {
-  indoor: boolean // 실내는 시간과 날씨의 영향을 받지 않는다.
+  indoor: IndoorLighting | null // 실외는 null
   horizontalLux: number // 경기면 평균 수평조도
   fixtureCount: number | null // 실제 등기구 수. 미상이면 null
   lights: Array<{ position: Vec3; weight: number }> // weight는 상대 출력

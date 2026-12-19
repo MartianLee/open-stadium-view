@@ -252,6 +252,22 @@ describe('시간과 날씨', () => {
     expect(lamps.visible).toBe(true)
   })
 
+  it('실내 천장 조명은 그리드 안에 여러 줄로 달리고 좌석 시점에서만 보인다', () => {
+    const scene = new Scene()
+    const environment = createEnvironment(scene, chaseCenter)
+    const lamps = scene.getObjectByName('match-lamps')!
+    expect(lamps.visible).toBe(false) // 조감에서는 코트를 가린다.
+    environment.setSeatView(true)
+    expect(lamps.visible).toBe(true)
+
+    const { grid } = chaseCenter.lighting.indoor!
+    const { min, max } = new Box3().setFromObject(lamps)
+    expect(Math.max(-min.x, max.x)).toBeLessThanOrEqual(grid.length / 2)
+    expect(Math.max(-min.z, max.z)).toBeLessThanOrEqual(grid.width / 2)
+    expect(min.y).toBeGreaterThan(grid.height - 0.5)
+    expect((lamps.children[0] as InstancedMesh).count).toBeGreaterThan(40)
+  })
+
   it('실내는 조건을 바꿔도 장면이 같다', () => {
     const scene = new Scene()
     const environment = createEnvironment(scene, chaseCenter)

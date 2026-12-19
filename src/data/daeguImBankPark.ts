@@ -54,7 +54,7 @@ export const daeguImBankPark: StadiumSpec = {
   goalLabels: { plusX: '북쪽 골대', minusX: '남쪽 골대' },
   northTurn: 0.25,
   lighting: {
-    indoor: false,
+    indoor: null,
     horizontalLux: 1200, // 추정, K리그 규정의 하한
     fixtureCount: null,
     lights: [ // 추정, 지붕 앞 끝
