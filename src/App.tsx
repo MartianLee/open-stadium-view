@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { localStadium } from './data/localStadium'
+import { DEFAULT_CONDITIONS } from './domain/environment'
 import type { Seat, StadiumSpec } from './domain/types'
 import { SEAT_FOV_RANGE } from './scene/camera'
 import { createViewer, type Viewer } from './scene/viewer'
+import { EnvironmentPicker } from './ui/EnvironmentPicker'
 import { SeatPanel, type SightLine } from './ui/SeatPanel'
 import { SeatPicker } from './ui/SeatPicker'
 
@@ -25,6 +27,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null)
   // 좌석 ID가 있으면 좌석 시점, 없으면 조감이다.
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [conditions, setConditions] = useState(DEFAULT_CONDITIONS)
   const [sight, setSight] = useState<{ seatId: string; lines: SightLine[] } | null>(null)
   const selected = stadium?.seats.find((seat) => seat.id === selectedId) ?? null
 
@@ -52,6 +55,11 @@ export function App() {
       viewerRef.current = null
     }
   }, [stadium])
+
+  // 장면을 다시 만들면 처음 조건으로 돌아가므로 경기장이 바뀔 때도 전한다.
+  useEffect(() => {
+    viewerRef.current?.setEnvironment(conditions)
+  }, [stadium, conditions])
 
   useEffect(() => {
     const viewer = viewerRef.current
@@ -104,6 +112,13 @@ export function App() {
           </select>
         </label>
         {stadium && <p className="hint">{stadium.spec.note}</p>}
+        {stadium && !error && (
+          <EnvironmentPicker
+            conditions={conditions}
+            lighting={stadium.spec.lighting}
+            onChange={setConditions}
+          />
+        )}
         {stadium && !error && (
           <SeatPicker
             key={stadium.spec.id}

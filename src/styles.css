@@ -65,6 +65,16 @@ h2 {
   border-top: 1px solid #d5dce3;
 }
 
+.environment {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.environment .hint {
+  grid-column: 1 / -1;
+}
+
 .picker {
   grid-template-columns: repeat(3, 1fr);
 }
