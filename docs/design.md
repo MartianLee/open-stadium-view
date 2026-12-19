@@ -54,6 +54,13 @@ interface TierSpec {
   underside: 'ground' | 'slab' // 지면까지 채우거나 떠 있는 판으로 만든다.
 }
 
+/** 전광판 박스의 네 옆면에 붙는 화면이다. 표시 전용이며 시야 판정에는 쓰지 않는다. */
+interface ScreenSpec {
+  obstacleId: string
+  side: { width: number; height: number } // ±Z를 향하는 두 면
+  end: { width: number; height: number } // ±X를 향하는 두 면
+}
+
 interface StadiumSpec {
   id: string
   name: string
@@ -63,6 +70,7 @@ interface StadiumSpec {
   goalLabels: { plusX: string; minusX: string } // 실제 방위에 맞춘 골대 이름
   tiers: TierSpec[]
   defaultFov: number
+  screens?: ScreenSpec
   obstacles: Obstacle[]
 }
 
