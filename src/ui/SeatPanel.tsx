@@ -9,6 +9,7 @@ import { ScoreboardSample } from './ScoreboardSample'
 interface SeatPanelProps {
   seat: Seat
   report: SeatReport
+  shareUrl: string
   screen: ScreenView | null // 전광판 화면이 없는 경기장은 null이다.
   framing: Framing
   fovRange: { min: number; max: number }
@@ -23,6 +24,7 @@ interface SeatPanelProps {
 export function SeatPanel({
   seat,
   report,
+  shareUrl,
   screen,
   framing,
   fovRange,
@@ -94,7 +96,7 @@ export function SeatPanel({
         />
       </label>
 
-      <CopyReport report={report} />
+      <CopyReport key={shareUrl} report={report} url={shareUrl} />
 
       <button type="button" onClick={onExit}>
         전체 보기

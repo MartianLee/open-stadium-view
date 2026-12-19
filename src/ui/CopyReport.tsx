@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { formatReport, type SeatReport } from '../domain/seatReport'
 
-/** 판정을 근거, 한계, 주소와 함께 복사한다. 클립보드를 쓸 수 없으면 글을 보여 준다. */
-export function CopyReport({ report }: { report: SeatReport }) {
+/**
+ * 판정을 근거, 한계, 주소와 함께 복사한다. 클립보드를 쓸 수 없으면 글을 보여 준다.
+ * 주소가 바뀌면 이전 글이 남지 않도록 key={url}로 사용한다.
+ */
+export function CopyReport({ report, url }: { report: SeatReport; url: string }) {
   const [copied, setCopied] = useState(false)
   const [fallback, setFallback] = useState<string | null>(null)
 
   const copy = async () => {
-    const text = formatReport(report, window.location.href)
+    const text = formatReport(report, url)
     setCopied(false)
     setFallback(null)
     try {

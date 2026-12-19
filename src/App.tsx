@@ -21,7 +21,9 @@ export function App() {
   const pickerButtonRef = useRef<HTMLButtonElement>(null)
   const [initial] = useState(readAddress)
   const [stadiumId, setStadiumId] = useState(initial.stadiumId)
-  const [stadium, setStadium] = useState<{ spec: StadiumSpec; seats: Seat[] } | null>(null)
+  const [loaded, setLoaded] = useState<{ spec: StadiumSpec; seats: Seat[] } | null>(null)
+  // 새 경기장을 불러오는 동안 이전 경기장의 좌석을 고를 수 없게 한다.
+  const stadium = loaded?.spec.id === stadiumId ? loaded : null
   const [error, setError] = useState<string | null>(null)
   // 좌석 ID가 있으면 좌석 시점, 없으면 조감이다.
   const [selectedId, setSelectedId] = useState(initial.seatId)
@@ -33,7 +35,7 @@ export function App() {
   const [framing, setFraming] = useState<Framing>('full')
   const map = useMemo(() => stadium && sectionMap(stadium.spec), [stadium])
   const selected = stadium?.seats.find((seat) => seat.id === selectedId) ?? null
-  const missingSeat = stadium?.spec.id === stadiumId && selectedId !== null && !selected
+  const missingSeat = stadium !== null && selectedId !== null && !selected
 
   // 뒤로 가기와 앞으로 가기로 돌아온 주소를 화면에 적용한다.
   useEffect(() => {
@@ -62,11 +64,10 @@ export function App() {
     // 좌석만 옮길 때는 지우지 않는다. 3D 화면을 열지 못한 상태가 그대로이기 때문이다.
     setError(null)
     localStadium.load(stadiumId).then(
-      (loaded) => active && setStadium(loaded),
+      (next) => active && setLoaded(next),
       (reason: unknown) => {
         if (!active) return
-        // 이전 경기장을 남겨 두면 주소와 다른 경기장의 좌석을 고를 수 있다.
-        setStadium(null)
+        setLoaded(null)
         setError(`경기장을 불러오지 못했습니다. ${reason}`)
       },
     )
@@ -117,6 +118,11 @@ export function App() {
     pickerButtonRef.current?.focus()
   }
 
+  // 주소창에는 앱과 무관한 값이 붙어 있을 수 있어 화면 상태만으로 공유할 주소를 만든다.
+  const { origin, pathname } = window.location
+  const shareUrl =
+    origin + pathname + formatViewState({ stadiumId, seatId: selectedId, conditions }, STADIUM_IDS)
+
   // 이전 좌석의 판정이 잠깐이라도 보이지 않도록 ID가 맞을 때만 쓴다.
   const current = selected && sight?.report.seat.id === selected.id ? sight : null
 
@@ -128,7 +134,7 @@ export function App() {
         role="img"
         aria-label="3D 경기장. 좌석 선택 폼으로도 같은 좌석을 고를 수 있습니다."
       />
-      <p className="visually-hidden" role="status">
+      <p className="visually-hidden" role="status" aria-label="시야 판정">
         {current && announceReport(current.report)}
       </p>
       <aside className="sidebar">
@@ -181,6 +187,7 @@ export function App() {
             key={selected.id}
             seat={selected}
             report={current.report}
+            shareUrl={shareUrl}
             screen={current.screen}
             framing={framing}
             fovRange={SEAT_FOV_RANGE}
