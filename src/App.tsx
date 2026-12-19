@@ -39,7 +39,6 @@ export function App() {
   useEffect(() => {
     const restore = () => {
       const view = readAddress()
-      setError(null)
       setStadiumId(view.stadiumId)
       setSelectedId(view.seatId)
       setConditions(view.conditions)
@@ -60,6 +59,8 @@ export function App() {
 
   useEffect(() => {
     let active = true
+    // 좌석만 옮길 때는 지우지 않는다. 3D 화면을 열지 못한 상태가 그대로이기 때문이다.
+    setError(null)
     localStadium.load(stadiumId).then(
       (loaded) => active && setStadium(loaded),
       (reason: unknown) => active && setError(`경기장을 불러오지 못했습니다. ${reason}`),
@@ -137,7 +138,6 @@ export function App() {
             value={stadiumId}
             onChange={(event) => {
               setSelectedId(null)
-              setError(null)
               setStadiumId(event.target.value)
             }}
           >
