@@ -242,6 +242,27 @@ describe('시간과 날씨', () => {
     expect(Math.max(-min.z, max.z)).toBeLessThanOrEqual(oval.field.width / 2)
   })
 
+  it('빗줄기는 떨어지는 동안 늘 같은 높이 범위 안에서 돈다', () => {
+    const scene = new Scene()
+    const environment = createEnvironment(scene, oval)
+    environment.set({ time: 'day', weather: 'rain' })
+    const rain = scene.getObjectByName('rain') as LineSegments
+    const heights = (seconds: number) => {
+      environment.fall(seconds)
+      rain.updateMatrixWorld(true)
+      const position = rain.geometry.getAttribute('position')
+      return Array.from({ length: position.count / 2 }, (_, i) => position.getY(i * 2) + rain.position.y)
+    }
+    for (const seconds of [0, 1.7, 4.44, 4.45, 100]) {
+      const ys = heights(seconds)
+      expect(Math.min(...ys)).toBeGreaterThanOrEqual(0)
+      expect(Math.max(...ys)).toBeLessThanOrEqual(40)
+      // 어느 순간에도 위쪽과 아래쪽이 비지 않는다.
+      expect(ys.filter((y) => y < 10).length).toBeGreaterThan(ys.length / 8)
+      expect(ys.filter((y) => y > 30).length).toBeGreaterThan(ys.length / 8)
+    }
+  })
+
   it('켜진 조명만 표시하고 낮에는 끈다', () => {
     const scene = new Scene()
     const environment = createEnvironment(scene, oval)

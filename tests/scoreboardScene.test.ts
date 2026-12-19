@@ -90,6 +90,14 @@ describe('createScoreboard', () => {
     expect(shots).toHaveLength(4)
   })
 
+  it('capture는 같은 렌더 타깃 네 개에 다시 찍는다', () => {
+    const { scoreboard, shots, currentTarget, previous } = setup()
+    const first = shots.map(({ target }) => target)
+    scoreboard.capture()
+    expect(shots.slice(4).map(({ target }) => target)).toEqual(first)
+    expect(currentTarget()).toBe(previous)
+  })
+
   it.each<Framing>(['full', 'closeUp'])('%s 이미지의 선수 크기는 시각 계산과 같다', (framing) => {
     const { scoreboard, meshes, shots } = setup()
     scoreboard.show(framing)

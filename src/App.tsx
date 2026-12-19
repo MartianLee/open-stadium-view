@@ -114,6 +114,7 @@ export function App() {
             value={stadiumId}
             onChange={(event) => {
               setSelectedId(null)
+              setError(null)
               setStadiumId(event.target.value)
             }}
           >

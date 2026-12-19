@@ -131,8 +131,8 @@ function createGoal(name: string, x: number) {
   return goal
 }
 
-// 백보드 앞면은 엔드라인에서 4ft 안쪽이고 크기는 6ft x 3.5ft다.
-const BACKBOARD = { inset: 1.2192, width: 1.8288, height: 1.0668, bottom: 2.7432 }
+// 백보드 앞면은 엔드라인에서 4ft 안쪽이고 크기는 6ft x 3.5ft다. 하단 높이와 두께는 추정이다.
+const BACKBOARD = { inset: 1.2192, width: 1.8288, height: 1.0668, bottom: 2.9, depth: 0.05 }
 
 function createHoop(name: string, halfLength: number, side: 1 | -1) {
   const hoop = new Group()
@@ -146,11 +146,11 @@ function createHoop(name: string, halfLength: number, side: 1 | -1) {
   rim.rotation.x = Math.PI / 2
   rim.position.y = HOOP.height
   const board = new Mesh(
-    new BoxGeometry(0.03, BACKBOARD.height, BACKBOARD.width),
+    new BoxGeometry(BACKBOARD.depth, BACKBOARD.height, BACKBOARD.width),
     new MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 }),
   )
   board.position.set(
-    side * (HOOP.inset - BACKBOARD.inset + 0.015),
+    side * (HOOP.inset - BACKBOARD.inset + BACKBOARD.depth / 2),
     BACKBOARD.bottom + BACKBOARD.height / 2,
     0,
   )

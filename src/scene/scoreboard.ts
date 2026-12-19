@@ -26,43 +26,39 @@ const FIGURE_YAW = 0.5
 type Shooter = Pick<WebGLRenderer, 'getRenderTarget' | 'setRenderTarget' | 'render'>
 
 /**
- * 전광판 옆면에 선수 모형의 정지 이미지를 띄운다. 이미지는 만들 때 한 번만 찍는다.
+ * 전광판 옆면에 선수 모형의 정지 이미지를 띄운다. 이미지는 만들 때 한 번 찍고,
+ * 그래픽 장치가 초기화돼 이미지가 사라지면 capture로 다시 찍는다.
  * 화면 표시에만 쓰고 시야 판정과 좌석 선택에는 넣지 않는다.
  */
 export function createScoreboard(renderer: Shooter, spec: StadiumSpec) {
   const group = new Group()
   group.name = 'scoreboard-screens'
-  const targets: WebGLRenderTarget[] = []
+  const shots: Array<{ target: WebGLRenderTarget; camera: OrthographicCamera }> = []
   const panels: Array<{
     mesh: Mesh<PlaneGeometry, MeshBasicMaterial>
     images: Record<Framing, Texture>
   }> = []
 
   if (spec.screens) {
-    const studio = createStudio()
-    const previous = renderer.getRenderTarget()
-    const shoot = (framing: Framing, aspect: number) => {
+    const screens = getScreens(spec)
+    const plan = (framing: Framing, aspect: number) => {
       const target = new WebGLRenderTarget(Math.round(IMAGE_HEIGHT * aspect), IMAGE_HEIGHT, {
         samples: 4,
         generateMipmaps: true,
         minFilter: LinearMipmapLinearFilter,
         anisotropy: 8,
       })
-      targets.push(target)
-      renderer.setRenderTarget(target)
-      renderer.render(studio.scene, createFramingCamera(framing, aspect))
+      shots.push({ target, camera: createFramingCamera(framing, aspect) })
       return target.texture
     }
-    const shootBoth = ({ width, height }: { width: number; height: number }) => ({
-      full: shoot('full', width / height),
-      closeUp: shoot('closeUp', width / height),
+    const planBoth = ({ width, height }: { width: number; height: number }) => ({
+      full: plan('full', width / height),
+      closeUp: plan('closeUp', width / height),
     })
     // 마주 보는 두 면은 크기가 같으므로 이미지를 함께 쓴다.
-    const images = { side: shootBoth(spec.screens.side), end: shootBoth(spec.screens.end) }
-    renderer.setRenderTarget(previous)
-    studio.dispose()
+    const images = { side: planBoth(spec.screens.side), end: planBoth(spec.screens.end) }
 
-    for (const { side, center, normal, width, height } of getScreens(spec)) {
+    for (const { side, center, normal, width, height } of screens) {
       const mesh = new Mesh(
         new PlaneGeometry(width, height),
         new MeshBasicMaterial({ map: images[side].full, fog: false, toneMapped: false }),
@@ -74,8 +70,22 @@ export function createScoreboard(renderer: Shooter, spec: StadiumSpec) {
     }
   }
 
+  const capture = () => {
+    if (!shots.length) return
+    const studio = createStudio()
+    const previous = renderer.getRenderTarget()
+    for (const { target, camera } of shots) {
+      renderer.setRenderTarget(target)
+      renderer.render(studio.scene, camera)
+    }
+    renderer.setRenderTarget(previous)
+    studio.dispose()
+  }
+  capture()
+
   return {
     group,
+    capture,
     show(framing: Framing) {
       for (const { mesh, images } of panels) mesh.material.map = images[framing]
     },
@@ -84,7 +94,7 @@ export function createScoreboard(renderer: Shooter, spec: StadiumSpec) {
         mesh.geometry.dispose()
         mesh.material.dispose()
       }
-      for (const target of targets) target.dispose()
+      for (const { target } of shots) target.dispose()
     },
   }
 }

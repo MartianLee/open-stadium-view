@@ -92,6 +92,9 @@ export function createViewer(
   canvas.addEventListener('pointerup', onPointerUp)
   canvas.addEventListener('pointercancel', clicks.cancel)
 
+  // 렌더러가 먼저 등록한 복구 처리 뒤에 실행된다.
+  canvas.addEventListener('webglcontextrestored', scoreboard.capture)
+
   // 움직임을 줄이도록 설정한 사용자에게는 멈춘 빗줄기를 보여 준다.
   const still = window.matchMedia('(prefers-reduced-motion: reduce)')
   renderer.setAnimationLoop((time) => {
@@ -142,6 +145,7 @@ export function createViewer(
       canvas.removeEventListener('pointermove', clicks.move)
       canvas.removeEventListener('pointerup', onPointerUp)
       canvas.removeEventListener('pointercancel', clicks.cancel)
+      canvas.removeEventListener('webglcontextrestored', scoreboard.capture)
       environment.dispose()
       stadium.group.traverse((object) => {
         if (!(object instanceof Mesh)) return

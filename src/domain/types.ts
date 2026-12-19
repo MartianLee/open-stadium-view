@@ -60,7 +60,7 @@ export interface IndoorLighting {
 export interface MatchLighting {
   indoor: IndoorLighting | null // 실외는 null
   horizontalLux: number // 경기면 평균 수평조도
-  fixtureCount: number | null // 실제 등기구 수. 미상이면 null
+  fixtureCount: number | null // 등기구 수. 추정일 수 있으며 미상이면 null
   lights: Array<{ position: Vec3; weight: number }> // weight는 상대 출력
   note: string // 조명 값의 근거를 화면에 알리는 문장
 }

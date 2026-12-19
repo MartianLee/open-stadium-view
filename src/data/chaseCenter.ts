@@ -63,13 +63,13 @@ export const chaseCenter: StadiumSpec = {
     },
     horizontalLux: 2150, // 추정, NBA 기준 충족을 보증한 다른 경기장의 200fc
     fixtureCount: null,
-    lights: [ // 높이 확인, 평면 위치 추정
+    lights: [ // 추정, 확인한 그리드 높이에 달린다고 가정
       { position: [15, 29.4, 15], weight: 1 },
       { position: [15, 29.4, -15], weight: 1 },
       { position: [-15, 29.4, 15], weight: 1 },
       { position: [-15, 29.4, -15], weight: 1 },
     ],
-    note: '코트와 관중석을 나눠 비추는 방식과 천장 높이는 공개 자료이고 밝기는 추정입니다.',
+    note: '코트와 관중석을 나눠 비추는 방식은 공개 자료이고 조명의 위치와 밝기는 추정입니다.',
   },
   // 4.2의 구역 수, 시작 거리, 열 수, 단 깊이, 개방률, 좌석 간격과 단면은 별도 표기 외 추정이다.
   tiers: [

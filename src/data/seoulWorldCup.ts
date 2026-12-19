@@ -51,14 +51,14 @@ export const seoulWorldCup: StadiumSpec = {
   lighting: {
     indoor: null,
     horizontalLux: 2590, // 확인한 평균 조도, 측정면은 수평으로 추정
-    fixtureCount: 336,
+    fixtureCount: 336, // 추정, 268등에 증설 68개소를 68등으로 보고 더함
     lights: [ // 추정, 지붕 안쪽 끝
       { position: [37.75, 46, 51], weight: 1 },
       { position: [37.75, 46, -51], weight: 1 },
       { position: [-37.75, 46, 51], weight: 1 },
       { position: [-37.75, 46, -51], weight: 1 },
     ],
-    note: '평균 조도 2,590 lux는 공개 자료이고 조명 위치는 추정입니다.',
+    note: '평균 조도 2,590 lux는 공개 자료지만 측정면은 밝혀지지 않았고 조명 위치는 추정입니다.',
   },
   // 확인, 총 66,704석 중 기타 2,138석을 제외한 하층 30,566석과 상층 34,000석이 대상이다.
   tiers: [

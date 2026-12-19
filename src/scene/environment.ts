@@ -10,6 +10,7 @@ import {
   InstancedMesh,
   LineBasicMaterial,
   LineSegments,
+  MathUtils,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -50,7 +51,7 @@ export function createEnvironment(scene: Scene, spec: StadiumSpec) {
   const sun = new DirectionalLight(0xffffff)
   const spots = lights.map((light) => createSpot(spec, new Vector3(...light.position)))
   const lamps = indoor ? createCeilingLamps(indoor) : createLamps(spots)
-  const rain = createRain(spec)
+  const { rain, starts } = createRain(spec)
   const group = new Group()
   group.add(sky, sun, lamps, rain, ...spots.flatMap((spot) => [spot, spot.target]))
   scene.add(group)
@@ -91,9 +92,16 @@ export function createEnvironment(scene: Scene, spec: StadiumSpec) {
       seatView = next
       apply()
     },
-    /** 같은 비를 위아래로 이어 두고 한 칸 높이만큼 되풀이해 내린다. */
+    /** 빗줄기마다 바닥에 닿으면 꼭대기에서 다시 떨어지게 한다. */
     fall(seconds: number) {
-      rain.position.y = -((seconds * RAIN_SPEED) % RAIN_HEIGHT)
+      if (!rain.visible) return
+      const position = rain.geometry.getAttribute('position')
+      for (let i = 0; i < RAIN_COUNT; i++) {
+        const y = MathUtils.euclideanModulo(starts[i] - seconds * RAIN_SPEED, RAIN_HEIGHT)
+        position.setY(i * 2, y)
+        position.setY(i * 2 + 1, y + RAIN_STREAK)
+      }
+      position.needsUpdate = true
     },
     dispose() {
       scene.remove(group)
@@ -160,17 +168,16 @@ function createCeilingLamps({ grid }: IndoorLighting) {
 }
 
 function createRain({ field }: StadiumSpec) {
-  const points: number[] = []
-  for (let i = 0; i < RAIN_COUNT; i++) {
+  const starts = Array.from({ length: RAIN_COUNT }, () => Math.random() * RAIN_HEIGHT)
+  const points = starts.flatMap((y) => {
     const x = (Math.random() - 0.5) * field.length
-    const y = Math.random() * RAIN_HEIGHT
     const z = (Math.random() - 0.5) * field.width
-    for (const base of [y, y + RAIN_HEIGHT]) points.push(x, base, z, x, base + RAIN_STREAK, z)
-  }
+    return [x, y, z, x, y + RAIN_STREAK, z]
+  })
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new Float32BufferAttribute(points, 3))
   const material = new LineBasicMaterial({ color: 0xdfe7ee, transparent: true, opacity: 0.45 })
   const rain = new LineSegments(geometry, material)
   rain.name = 'rain'
-  return rain
+  return { rain, starts }
 }

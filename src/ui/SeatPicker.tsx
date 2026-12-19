@@ -1,4 +1,5 @@
 import { type FormEvent, type Ref, useState } from 'react'
+import { nearestSeat } from '../domain/nearestSeat'
 import type { Seat } from '../domain/types'
 
 interface SeatPickerProps {
@@ -26,11 +27,7 @@ export function SeatPicker({ seats, selected, onSelect, submitRef }: SeatPickerP
   const inRow = inSection.filter((seat) => seat.row === draft.row)
 
   const choose = (section: string, row: number, number: number) => {
-    // 구역마다 열 수가, 열마다 좌석 수가 다르므로 없는 번호는 가장 가까운 좌석으로 맞춘다.
-    const inSection = seats.filter((seat) => seat.section === section)
-    const inRow = inSection.filter((seat) => seat.row === row)
-    const candidates = inRow.length ? inRow : inSection
-    setDraft(candidates.find((seat) => seat.seat === number) ?? candidates[candidates.length - 1])
+    setDraft(nearestSeat(seats, section, row, number) ?? draft)
   }
 
   const submit = (event: FormEvent) => {
