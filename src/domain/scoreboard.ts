@@ -17,6 +17,13 @@ export interface PlayerSize {
   courtAngle: number // 코트 중앙에 선 선수의 같은 부위를 본 시각(도)
 }
 
+/** 한 좌석에서 기준으로 삼는 화면과 구도별 선수 크기다. */
+export interface ScreenView {
+  side: Screen['side']
+  center: Vec3
+  sizes: Record<Framing, PlayerSize>
+}
+
 export const PLAYER_HEIGHT = 1.8
 
 /**
@@ -75,6 +82,21 @@ export function measurePlayer(screen: Screen, framing: Framing, eye: Vec3): Play
     height: top[1] - low[1],
     angle: visualAngle(eye, low, top),
     courtAngle: visualAngle(eye, [0, FRAMINGS[framing].cutoff, 0], [0, PLAYER_HEIGHT, 0]),
+  }
+}
+
+/** 좌석에서 마주 보는 화면과 그 속의 선수 크기다. 화면이 없는 경기장은 null이다. */
+export function viewScreen(spec: StadiumSpec, eye: Vec3): ScreenView | null {
+  const screens = getScreens(spec)
+  if (!screens.length) return null
+  const screen = facingScreen(screens, eye)
+  return {
+    side: screen.side,
+    center: screen.center,
+    sizes: {
+      full: measurePlayer(screen, 'full', eye),
+      closeUp: measurePlayer(screen, 'closeUp', eye),
+    },
   }
 }
 

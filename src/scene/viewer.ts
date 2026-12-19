@@ -11,6 +11,7 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { getTargets, type TargetId } from '../domain/targets'
+import { viewScreen } from '../domain/scoreboard'
 import type { Seat, StadiumSpec } from '../domain/types'
 import { createCameraRig, fitOverview, OVERVIEW_FOV } from './camera'
 import { createClickTracker } from './clickTracker'
@@ -111,6 +112,12 @@ export function createViewer(
     lookAt(targetId: TargetId) {
       const target = targets.find(({ id }) => id === targetId)
       if (target) rig.lookAt(target.position)
+    },
+    showFraming: scoreboard.show,
+    viewScreen: (seat: Seat) => viewScreen(spec, seat.position),
+    lookAtScreen(seat: Seat) {
+      const screen = viewScreen(spec, seat.position)
+      if (screen) rig.lookAt(screen.center)
     },
     /** 현재 시선과 시야각에 상관없이 눈 위치에서 세 타겟을 검사한다. */
     checkSightLines(seat: Seat) {

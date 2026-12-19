@@ -7,6 +7,7 @@ import {
   getScreens,
   measurePlayer,
   playerOnScreen,
+  viewScreen,
 } from '../src/domain/scoreboard'
 import type { Vec3 } from '../src/domain/types'
 import { createObstacleMeshes } from '../src/scene/obstacles'
@@ -67,6 +68,24 @@ describe('measurePlayer', () => {
     // 발 높이 13.734m, 정수리 22.206m를 수평 거리 4m에서 본 각의 차이다.
     expect(angle).toBeCloseTo(degrees(Math.atan(21.006 / 4) - Math.atan(12.534 / 4)))
     expect(angle).toBeLessThan(measurePlayer(screen, 'full', [0, 17.97, 5.6 + distance]).angle / 3)
+  })
+})
+
+describe('viewScreen', () => {
+  it('기준 면의 두 구도 크기를 함께 돌려준다', () => {
+    const eye: Vec3 = [17.2, 1.2, 0]
+    expect(viewScreen(chaseCenter, eye)).toEqual({
+      side: 'end',
+      center: screens[2].center,
+      sizes: {
+        full: measurePlayer(screens[2], 'full', eye),
+        closeUp: measurePlayer(screens[2], 'closeUp', eye),
+      },
+    })
+  })
+
+  it('화면이 없는 경기장은 null이다', () => {
+    expect(viewScreen(oval, [0, 2.2, 54])).toBeNull()
   })
 })
 
