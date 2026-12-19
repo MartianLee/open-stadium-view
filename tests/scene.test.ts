@@ -1,9 +1,11 @@
-import { PerspectiveCamera, Vector3 } from 'three'
+import { Box3, Color, type InstancedMesh, PerspectiveCamera, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
+import { chaseCenter } from '../src/data/chaseCenter'
 import { oval } from '../src/data/oval'
 import { generateSeats } from '../src/domain/generateSeats'
 import { createStadium } from '../src/scene/createStadium'
 import { pickSeat } from '../src/scene/pickSeat'
+import { createPlayerFigures } from '../src/scene/players'
 
 const seats = generateSeats(oval)
 const stadium = createStadium(oval, seats)
@@ -82,5 +84,48 @@ describe('pickSeat', () => {
     const { seatMesh, seatIds, pickOccluders } = stadium
     expect(pickSeat(center, rect, low, seatMesh, seatIds)).toBe(id)
     expect(pickSeat(center, rect, low, seatMesh, seatIds, pickOccluders)).toBeNull()
+  })
+})
+
+describe('선수 모형', () => {
+  const part = (group: { getObjectByName(name: string): unknown }, name: string) =>
+    group.getObjectByName(name) as InstancedMesh
+
+  it('키 1.8m, 폭 0.5m, 깊이 0.3m이고 발이 지면에 닿는다', () => {
+    const figure = createPlayerFigures([{ team: 0, position: [3, 0, -4], yaw: 0 }])
+    const box = new Box3().setFromObject(figure)
+    const size = box.getSize(new Vector3())
+    const center = box.getCenter(new Vector3())
+    expect(size.x).toBeCloseTo(0.5)
+    expect(size.y).toBeCloseTo(1.8)
+    expect(size.z).toBeCloseTo(0.3)
+    expect(box.min.y).toBeCloseTo(0)
+    expect(center.x).toBeCloseTo(3)
+    expect(center.z).toBeCloseTo(-4)
+  })
+
+  it('몸 방향에 따라 다리까지 함께 돈다', () => {
+    const figure = createPlayerFigures([{ team: 0, position: [3, 0, -4], yaw: Math.PI / 2 }])
+    const size = new Box3().setFromObject(figure).getSize(new Vector3())
+    expect(size.x).toBeCloseTo(0.3)
+    expect(size.z).toBeCloseTo(0.5)
+  })
+
+  it.each([
+    ['축구', oval, 22],
+    ['농구', chaseCenter, 10],
+  ] as const)('%s 경기장에 두 팀을 색으로 나눠 세운다', (_, spec, count) => {
+    const { group } = createStadium(spec, generateSeats(spec), 1)
+    expect(part(group, 'player-heads').count).toBe(count)
+    expect(part(group, 'player-legs').count).toBe(count * 2)
+    const bodies = part(group, 'player-bodies')
+    expect(bodies.count).toBe(count)
+    const colors = Array.from({ length: count }, (_, index) => {
+      const color = new Color()
+      bodies.getColorAt(index, color)
+      return color.getHex()
+    })
+    expect(new Set(colors).size).toBe(2)
+    expect(colors.filter((color) => color === colors[0])).toHaveLength(count / 2)
   })
 })

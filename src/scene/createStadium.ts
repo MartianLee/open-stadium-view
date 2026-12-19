@@ -1,12 +1,19 @@
 import { CircleGeometry, Group, Mesh, MeshLambertMaterial } from 'three'
 import { stadiumExtent } from '../domain/plan'
+import { placePlayers } from '../domain/players'
 import type { Seat, StadiumSpec } from '../domain/types'
 import { createField } from './field'
 import { createObstacleMeshes } from './obstacles'
+import { createPlayerFigures } from './players'
 import { createSeatMesh } from './seats'
 import { createStand } from './stands'
 
-export function createStadium(spec: StadiumSpec, seats: Seat[]) {
+/** 선수 배치는 장면을 만들 때 한 번 정해지고 장면이 사라질 때까지 유지된다. */
+export function createStadium(
+  spec: StadiumSpec,
+  seats: Seat[],
+  playerSeed = Math.floor(Math.random() * 2 ** 32),
+) {
   const group = new Group()
   const { surface, goals } = createField(spec)
   const { mesh: seatMesh, seatIds } = createSeatMesh(spec, seats)
@@ -14,7 +21,8 @@ export function createStadium(spec: StadiumSpec, seats: Seat[]) {
   const obstacleMeshes = createObstacleMeshes(spec.obstacles)
   // 화면에서 좌석을 가릴 수 있는 물체다. 시야 판정에는 obstacleMeshes만 쓴다.
   const pickOccluders = [...standMeshes, ...obstacleMeshes, ...goals]
-  group.add(createGround(spec), surface, seatMesh, ...pickOccluders)
+  const players = createPlayerFigures(placePlayers(spec, playerSeed))
+  group.add(createGround(spec), surface, players, seatMesh, ...pickOccluders)
 
   return { group, seatMesh, seatIds, standMeshes, obstacleMeshes, pickOccluders }
 }
