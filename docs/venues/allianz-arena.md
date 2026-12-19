@@ -145,6 +145,18 @@
 | 지붕 윗면 Y | 50 m | 확인 | 전체 높이(4, 5, 6). 기준면은 피치로 가정 |
 | 외벽 Y | 12.4 ~ 43.75 m | 확인 | 7 |
 
+### 4.7 경기 조명
+
+2026-12-18 조사. 2017년 LED 교체 이후 상태가 기준이다.
+
+| 항목 | 값 | 구분 | 근거 |
+|---|---|---|---|
+| 등기구 수 | 296 | 확인 | 1, 16, 17. 교체 전에는 224 |
+| 조명 높이 | 45 m | 확인 | 운영사가 "296 floodlights, 45 m high"로 표기(1). 기준면은 적혀 있지 않아 피치로 간주 |
+| 조도 | 2,500 lux | 확인 | 운영사 FAQ(16). 주 카메라 방향 기준이며 수평조도가 아니다 |
+| 수평조도로 쓰는 값 | 2,500 lux | 추정 | 수평조도는 공개되지 않아 위 값을 그대로 대신 씀 |
+| 대표 광원 | [±32.5, 45, ±46.5] 네 곳, 균등 | 추정 | 평면 위치 미공개. 지붕 안쪽 가장자리 X 65, Z 46.5에서 긴 변의 1/4, 3/4 지점 |
+
 ## 5. 시야 방해 요소
 
 | 요소 | 모델 값 | 구분 | 설명 |
@@ -213,3 +225,5 @@
 13. *20 Jahre Allianz Arena*, Allianz SE, 2025-07-16. https://www.allianz.com/de/mediencenter/news/artikel/250716-20-jahre-allianz-arena-hommage-an-ein-fussball-wahrzeichen.html — 좌판 약 40 × 40 cm, 최대 경사 34°
 14. *Arena maps & seating plans*, Allianz Arena. https://allianz-arena.com/en/arena/site-seatmaps — 본문에 적힌 원정석 블록 번호만 사용. 좌석도는 열지 않음
 15. *Allianz Arena capacity increased to 71,000*, FC Bayern München, 2012-08-28. https://fcbayern.com/en/news/2012/08/allianz-arena-capacity-increased-to-71000 — 상층 약 2,000석 증설
+16. *FAQ: Floodlights*, Allianz Arena. https://allianz-arena.com/en/faq — 296등(이전 224등), 2,500 lux(이전 1,400 lux), 주 카메라 방향 기준. 2026-12-18 열람
+17. *Presseinformation Allianz Arena*, Philips Lighting, 2017-12-13. https://www.signify.com/b-dam/b2b-li/de_DE/company/newsroom/news/2017/20171213-alianz-arena-muenchen/Presseinformation_Philips_Lighting_Allianz_Arena_CH.pdf — 2017년 여름 LED 투광등 296등 설치, UEFA Elite A 수준

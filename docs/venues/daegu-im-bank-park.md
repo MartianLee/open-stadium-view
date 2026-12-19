@@ -123,6 +123,17 @@ N석과 S석은 골대 뒤, E석과 W석은 터치라인 쪽이다.
 
 N석 추가 좌석 50석까지 넣는다면 깊이 17.0과 17.8에 25석씩 놓고 뒷줄을 0.10 높인다. 0.10은 확인값(8)이고 깊이는 추정이다. 바닥은 복도 높이 11.22를 쓴다. 이 배치에서는 N석 쪽 골대를 보는 시선이 펜스에 걸려 보도 내용과 맞는다. 이때 총합은 12,074석이다.
 
+### 경기 조명
+
+2026-12-18 조사. 이 구장의 등기구 수, 설치 높이, 조도는 찾지 못했다.
+
+| 항목 | 값 | 구분 | 근거 |
+|---|---|---|---|
+| 등기구 수 | 미상 | | 공개 자료 없음 |
+| 수평조도로 쓰는 값 | 1,200 lux | 추정 | K리그 규정의 그라운드 평균 하한(25). 실제 값은 이보다 높을 수 있다 |
+| 조명 높이 | 20 m | 추정 | 위 지붕 앞쪽 아랫면 높이 |
+| 대표 광원 | [±29.75, 20, ±41] 네 곳, 균등 | 추정 | 지붕 앞 끝 X 59.5, Z 41에서 긴 변의 1/4, 3/4 지점 |
+
 ## 5. 시야 방해 요소
 
 | 요소 | 내용 | 구분 | 출처 |
@@ -186,3 +197,4 @@ N석 추가 좌석 50석까지 넣는다면 깊이 17.0과 17.8에 25석씩 놓�
 | 22 | 선수들은 괜찮다지만 관중은 싫어…중립응원석 딜레마 | 매일신문 | https://www.imaeil.com/page/view/2026110311444237386 | N석의 원정석과 중립응원석 |
 | 23 | 5.2 Seating and Standing Areas | FIFA | https://publications.fifa.com/fr/football-stadiums-guidelines/technical-guideline/stadium-guidelines/seating-and-standing-areas | 열 깊이 800 mm, 좌석 간격 500 mm (최소 권장) |
 | 24 | SG01 Safe standing in seated areas | SGSA | https://sgsa.org.uk/wp-content/uploads/2024/01/SG01-Safe-standing-in-seated-areas-July-2022.pdf | 영국 좌석 스탠드 경사 상한 35° |
+| 25 | K리그 대회요강 제10조(조명장치) | 한국프로축구연맹 | https://www.kleague.com/about/competition.do | 그라운드 평균 1,200 lux 이상. 이 구장의 측정값이 아닌 리그 규정. 2026-12-18 열람 |

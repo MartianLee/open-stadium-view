@@ -162,6 +162,20 @@
 | 하층 앞 난간 | d = −0.5, 상단 Y = 2.6 | 추정 | 위와 같은 방식. 실제 유무 미확인 |
 | 중간층 벽면 | d = 26.6, Y 13.1 ~ 20.2 | 추정 | 콩코스와 박스 층의 단순화 |
 
+### 4.4 경기 조명
+
+2026-12-18 조사. 2021년 6월 증설 이후 상태가 기준이다.
+
+| 항목 | 값 | 구분 | 근거 |
+|---|---|---|---|
+| 등기구 수 | 336 (기존 268 + LED 68) | 계산 | 증설 전후 수량은 확인(14, 15). "68개소"를 68등으로 보고 더함 |
+| 평균 조도 | 2,590 lux | 확인 | 증설 전 1,904 lux에서 약 36% 증가(14, 15) |
+| 수평조도로 쓰는 값 | 2,590 lux | 추정 | 보도에 측정면이 없다. 수평면 평균으로 간주 |
+| 조명 높이 | 46 m | 추정 | 설치 높이 미공개. 4.3의 지붕 안쪽 끝 밑면 높이 |
+| 대표 광원 | [±37.75, 46, ±51] 네 곳, 균등 | 추정 | 지붕 안쪽 끝 d = 6에서 X 75.5, Z 51. 긴 변의 1/4, 3/4 지점 |
+
+지붕을 매다는 마스트 16개는 구조물이며, 조명탑이라는 자료는 없어 광원 위치로 쓰지 않았다.
+
 ## 5. 시야 방해 요소
 
 | 요소 | 판단 | 근거 |
@@ -219,3 +233,5 @@
 | 11 | 주경기장 좌석안내 | 서울시설공단 | https://www.sisul.or.kr/open_content/worldcup/guidance/mainst_seat.jsp?cate1=west (north&cate2=a, south, east&cate2=f 포함) | 방향별 구역 이름. 좌석 배치 이미지는 사용하지 않음 |
 | 12 | 5.2 Seating and Standing Areas | FIFA Football Stadiums Guidelines | https://publications.fifa.com/de/football-stadiums-guidelines/technical-guideline/stadium-guidelines/seating-and-standing-areas/ | 좌석 간격 0.5, 단너비 0.8 (일반 기준) |
 | 13 | Stadium Bowl | FIFA Football Stadiums Guidelines | https://publications.fifa.com/de/football-stadiums-guidelines/general-process-guidelines/design/stadium-bowl | 관람 거리, C값 (일반 기준) |
+| 14 | 더 밝고 선명하게…서울시설공단, 서울월드컵경기장 LED조명 증설 | 이데일리, 2021-06-04 | https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01964726629078440 | 기존 268등, LED 68개소, 1,904 → 2,590 lux |
+| 15 | 서울월드컵경기장, LED스포츠조명 증설 | 국제뉴스, 2021-06-05 | https://www.gukjenews.com/news/articleView.html?idxno=2238193 | 위와 같은 수치 |

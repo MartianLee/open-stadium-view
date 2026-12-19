@@ -141,6 +141,19 @@
 
 관중석 끝은 X 58.6, Z 51.0이라 외벽 반지름 74 안에 들어간다. 다만 X 방향 폭 117.2는 트러스 최대 경간 109.1보다 크다. 트러스 방향과 지지점 위치를 모르므로 이 차이는 해소하지 못했다.
 
+### 4.4 경기 조명
+
+2026-12-18 조사. 코트 조명의 등기구 수, 설치 높이, 조도는 찾지 못했다.
+
+| 항목 | 값 | 구분 | 근거 |
+|---|---|---|---|
+| 등기구 수 | 미상 | | 공개 자료 없음 |
+| 수평조도로 쓰는 값 | 1,500 lux | 추정 | FIBA 1등급 경기의 코트 평균 수평조도 1,500~3,000 lux(20)의 하한. NBA 기준이나 이 구장의 측정값이 아니다 |
+| 조명 높이 | 33 m | 추정 | 4.3의 트러스 하부 높이 |
+| 대표 광원 | [±15, 33, ±15] 네 곳, 균등 | 추정 | 전광판 링(X ±12.6, Z ±8.0) 바깥에서 코트를 둘러싸는 배치 |
+
+실내라 시간과 날씨에 상관없이 조명이 같다고 본다. 경기 중 관중석을 어둡게 하는 연출은 반영하지 않는다.
+
 ## 5. 시야 방해 요소
 
 ### 중앙 전광판
@@ -240,3 +253,4 @@ U 첫 열에서 가까운 사이드라인을 보는 시선은 난간 위치에�
 | 17 | Chase Center Accessible Services | Chase Center | https://chasecenter.com/plan-your-visit/accessible-services | 201, 210, 217, 225 구역 |
 | 18 | A Tour of the Chase Center | NBC Bay Area | https://nbcbayarea.com/news/sports/the-new-warriors-ground-a-tour-of-the-chase-center-in-san-francisco/1986136 | 스위트 발코니 12석과 하단 위 돌출, 하키 배치를 배제한 설계 |
 | 19 | NBA's Warriors Light Up LED-laden New Home Court | Sixteen:Nine / invidis | https://invidis.com/sixteen-nine/2019/10/21/nbas-warriors-light-up-led-laden-new-home-court-building-in-san-francisco/ | 전광판 패널별 크기 |
+| 20 | Official Basketball Rules 2026 – Basketball Equipment, 12.2 Table 5 | FIBA, 2026-07 | https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-equipment-v1-0.pdf | 코트 평균 수평조도 1,500~3,000 lux (일반 기준) |
