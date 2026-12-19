@@ -1,7 +1,6 @@
 import { Mesh, Raycaster, Vector3 } from 'three'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { generateSeats } from '../src/domain/generateSeats'
-import { seatSpacing } from '../src/domain/plan'
 import { getTargets } from '../src/domain/targets'
 import type { Seat, StadiumSpec } from '../src/domain/types'
 import { createStadium } from '../src/scene/createStadium'
@@ -34,8 +33,7 @@ export function describeVenue(spec: StadiumSpec, { capacity, tolerance }: Expect
         const own = seats.filter((seat) => tier.sections.includes(seat.section))
         const step = Math.max(1, Math.floor((own.length * spec.tiers.length) / SAMPLE_SIZE))
         const edges = own.filter(
-          ({ row, seat }) =>
-            (row === 1 || row === tier.rows) && seat === Math.ceil(tier.seatsPerRow / 2),
+          ({ row, seat }) => (row === 1 || row === tier.rows) && seat === 1,
         )
         return [...own.filter((_, index) => index % step === 0), ...edges]
       })
@@ -52,8 +50,15 @@ export function describeVenue(spec: StadiumSpec, { capacity, tolerance }: Expect
       expect(seats.every((seat) => seat.position.every(Number.isFinite))).toBe(true)
     })
 
-    it('첫 열에서 이웃한 좌석은 0.4m 이상 떨어져 있다', () => {
-      for (const tier of spec.tiers) expect(seatSpacing(tier)).toBeGreaterThanOrEqual(0.4)
+    it('같은 열에서 이웃한 좌석은 0.4m 이상 떨어져 있다', () => {
+      const tight = seats.filter((seat, index) => {
+        const next = seats[index + 1]
+        if (next?.section !== seat.section || next.row !== seat.row) return false
+        const [x, , z] = seat.position
+        const [nextX, , nextZ] = next.position
+        return Math.hypot(nextX - x, nextZ - z) < 0.4
+      })
+      expect(tight.map((seat) => seat.id)).toEqual([])
     })
 
     it('좌석이 경기 공간 밖에 있다', () => {

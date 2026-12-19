@@ -30,6 +30,12 @@ interface Obstacle {
 type PlanSpec =
   | { kind: 'ellipse'; radiusX: number; radiusZ: number }
   | { kind: 'roundedRect'; halfX: number; halfZ: number; cornerRadius: number }
+  | { kind: 'chamferedRect'; halfX: number; halfZ: number; chamfer: number } // 45°로 자른 팔각형
+
+/** 모든 열의 좌석 수가 같거나, 간격을 지키며 열 길이에 맞춰 늘어난다. */
+type SeatingSpec =
+  | { kind: 'fixed'; seatsPerRow: number }
+  | { kind: 'pitch'; pitch: number }
 
 /** 같은 단면을 쓰는 관중석 한 덩어리다. 층이나 한쪽 스탠드를 나타낸다. */
 interface TierSpec {
@@ -39,7 +45,7 @@ interface TierSpec {
   arc: { from: number; to: number }
   sections: string[] // from에서 to로 가는 순서의 구역 이름. 경기장 안에서 겹치지 않는다.
   sectionFill: number // 구역 폭에서 좌석이 차지하는 비율. 나머지는 통로다.
-  seatsPerRow: number
+  seating: SeatingSpec // 한 구역, 한 열의 좌석 수를 정한다.
   rows: number
   rowDepth: number
   baseHeight: number // 첫 열 바닥 높이
@@ -75,8 +81,9 @@ interface SeatPhotoSource {
 
 - 관중석은 `TierSpec`의 목록이다. 층마다, 또는 좌우 구조가 다르면 스탠드마다 하나씩 둔다.
 - 위치는 바퀴 단위 `turn`으로 나타낸다. 0은 +Z, 0.25는 +X, 0.5는 -Z, 0.75는 -X 변의 가운데다. `arc`가 한 바퀴보다 짧으면 양 끝이 막힌 스탠드가 된다.
-- 타원은 각도를 균등하게 나누고, 둥근 사각형은 첫 열 둘레의 길이를 균등하게 나눈다. 둥근 사각형의 뒷열은 첫 열을 바깥 법선 방향으로 옮긴 곡선이다.
-- 구역 수 N, 구역 번호 i(0부터), 열당 좌석 수 M, 좌석 s(1부터)에 대해 turn = from + (to − from) × (i + 0.5 + sectionFill × (s − (M+1)/2) / M) / N 이다.
+- 타원은 각도를 균등하게 나누고, 둥근 사각형과 팔각형은 첫 열 둘레의 길이를 균등하게 나눈다. 뒷열은 첫 열을 바깥으로 평행하게 옮긴 곡선이다.
+- `seating`이 `fixed`이면 모든 열의 좌석 수가 같다. 구역 수 N, 구역 번호 i(0부터), 열당 좌석 수 M, 좌석 s(1부터)에 대해 turn = from + (to − from) × (i + 0.5 + sectionFill × (s − (M+1)/2) / M) / N 이다.
+- `seating`이 `pitch`이면 그 열의 구역 길이 × sectionFill 안에 간격을 지키며 들어가는 만큼 좌석을 놓는다. 뒷열이 길어지면 좌석도 늘어난다.
 - `underside`가 `ground`면 지면까지 채우고, `slab`이면 아래층 위에 떠 있는 판으로 만든다.
 - 농구의 골대 타겟은 림 중심이다. 높이는 3.048, 엔드라인에서 1.6002 안쪽이다.
 

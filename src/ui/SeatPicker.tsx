@@ -26,10 +26,11 @@ export function SeatPicker({ seats, selected, onSelect, submitRef }: SeatPickerP
   const inRow = inSection.filter((seat) => seat.row === draft.row)
 
   const choose = (section: string, row: number, number: number) => {
-    const candidates = seats.filter((seat) => seat.section === section)
-    setDraft(
-      candidates.find((seat) => seat.row === row && seat.seat === number) ?? candidates[0],
-    )
+    // 구역마다 열 수가, 열마다 좌석 수가 다르므로 없는 번호는 가장 가까운 좌석으로 맞춘다.
+    const inSection = seats.filter((seat) => seat.section === section)
+    const inRow = inSection.filter((seat) => seat.row === row)
+    const candidates = inRow.length ? inRow : inSection
+    setDraft(candidates.find((seat) => seat.seat === number) ?? candidates[candidates.length - 1])
   }
 
   const submit = (event: FormEvent) => {

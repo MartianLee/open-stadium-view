@@ -26,6 +26,12 @@ export interface Obstacle {
 export type PlanSpec =
   | { kind: 'ellipse'; radiusX: number; radiusZ: number }
   | { kind: 'roundedRect'; halfX: number; halfZ: number; cornerRadius: number }
+  | { kind: 'chamferedRect'; halfX: number; halfZ: number; chamfer: number } // 45°로 자른 팔각형
+
+/** 모든 열의 좌석 수가 같거나, 간격을 지키며 열 길이에 맞춰 늘어난다. */
+export type SeatingSpec =
+  | { kind: 'fixed'; seatsPerRow: number }
+  | { kind: 'pitch'; pitch: number }
 
 /** 같은 단면을 쓰는 관중석 한 덩어리다. 층이나 한쪽 스탠드를 나타낸다. */
 export interface TierSpec {
@@ -35,7 +41,7 @@ export interface TierSpec {
   arc: { from: number; to: number }
   sections: string[] // from에서 to로 가는 순서의 구역 이름. 경기장 안에서 겹치지 않는다.
   sectionFill: number // 구역 폭에서 좌석이 차지하는 비율. 나머지는 통로다.
-  seatsPerRow: number
+  seating: SeatingSpec // 한 구역, 한 열의 좌석 수를 정한다.
   rows: number
   rowDepth: number
   baseHeight: number // 첫 열 바닥 높이

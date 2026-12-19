@@ -66,3 +66,38 @@ describe('좌석 좌표', () => {
     find(id).position.forEach((value, axis) => expect(value).toBeCloseTo(expected[axis], 3))
   })
 })
+
+describe('좌석 간격을 지정한 층', () => {
+  const pitch = 0.5
+  const seats = generateSeats({
+    ...oval,
+    tiers: [
+      {
+        ...oval.tiers[0],
+        plan: { kind: 'chamferedRect', halfX: 70, halfZ: 45, chamfer: 20 },
+        seating: { kind: 'pitch', pitch },
+      },
+    ],
+  })
+  const inRow = (section: string, row: number) =>
+    seats.filter((seat) => seat.section === section && seat.row === row)
+
+  it('뒷열로 갈수록 좌석이 늘고 간격은 지정값 이상이다', () => {
+    expect(inRow('C', 8).length).toBeGreaterThan(inRow('C', 1).length)
+    for (const row of [1, 8]) {
+      const list = inRow('A', row)
+      const gaps = list.slice(1).map((seat, index) => {
+        const [x, , z] = seat.position
+        const [px, , pz] = list[index].position
+        return Math.hypot(x - px, z - pz)
+      })
+      expect(Math.min(...gaps)).toBeGreaterThanOrEqual(pitch - 1e-6)
+      expect(Math.max(...gaps)).toBeLessThan(pitch * 1.05)
+    }
+  })
+
+  it('좌석 번호는 열마다 1부터 빠짐없이 이어진다', () => {
+    const list = inRow('C', 5)
+    expect(list.map((seat) => seat.seat)).toEqual(list.map((_, index) => index + 1))
+  })
+})

@@ -15,7 +15,7 @@ describe('oval 시드', () => {
     expect(oval.tiers[0]).toMatchObject({
       plan: { kind: 'ellipse', radiusX: 80, radiusZ: 54 },
       rows: 8,
-      seatsPerRow: 11,
+      seating: { kind: 'fixed', seatsPerRow: 11 },
       rowDepth: 0.85,
       baseHeight: 1,
       rise: 0.4,

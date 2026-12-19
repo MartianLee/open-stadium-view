@@ -14,7 +14,7 @@ export const oval: StadiumSpec = {
       arc: { from: -1 / 32, to: 31 / 32 },
       sections: [...'ABCDEFGHIJKLMNOP'],
       sectionFill: 0.9,
-      seatsPerRow: 11,
+      seating: { kind: 'fixed', seatsPerRow: 11 },
       rows: 8,
       rowDepth: 0.85,
       baseHeight: 1,

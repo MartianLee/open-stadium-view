@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { planPerimeter, planPoint } from '../src/domain/plan'
+import { arcLength, planPerimeter, planPoint } from '../src/domain/plan'
 import type { PlanSpec } from '../src/domain/types'
 
 const rounded: PlanSpec = { kind: 'roundedRect', halfX: 60, halfZ: 40, cornerRadius: 10 }
@@ -39,5 +39,20 @@ describe('planPoint', () => {
     const ellipse: PlanSpec = { kind: 'ellipse', radiusX: 80, radiusZ: 54 }
     const theta = 2 * Math.PI * 0.1
     expectPoint(ellipse, 0.1, 1.7, 81.7 * Math.sin(theta), 55.7 * Math.cos(theta))
+  })
+
+  it('팔각형은 뒷열로 갈수록 45° 변을 지키며 평행하게 커진다', () => {
+    const octagon: PlanSpec = { kind: 'chamferedRect', halfX: 69.5, halfZ: 45, chamfer: 20 }
+    // 서울월드컵경기장 조사 문서의 둘레 식 411.14 + 6.6274d와 꼭짓점 식으로 확인한다.
+    expect(planPerimeter(octagon)).toBeCloseTo(411.14, 2)
+    const vertex = 49.5 / planPerimeter(octagon)
+    const cut = 20 + 0.585786 * 25.6
+    expectPoint(octagon, vertex, 25.6, 95.1 - cut, 70.6)
+    const middle = (49.5 + 10 * Math.SQRT2) / planPerimeter(octagon)
+    expectPoint(octagon, middle, 25.6, 95.1 - cut / 2, 70.6 - cut / 2)
+    expect(planPoint(octagon, middle, 0).yaw).toBeCloseTo(Math.PI / 4)
+    expectPoint(octagon, 0.5, 5, 0, -50)
+    expectPoint(octagon, 0.75, 5, -74.5, 0)
+    expect(arcLength(octagon, 0, 1, 25.6)).toBeCloseTo(411.14 + 6.6274 * 25.6, 0)
   })
 })
