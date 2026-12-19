@@ -42,6 +42,7 @@ describe('createCameraRig', () => {
     expect(camera.position.toArray()).toEqual(seat.position)
     expect(camera.fov).toBe(60)
     expect(controls.enabled).toBe(false)
+    expect(camera.near).toBe(0.1)
     const expected = new Vector3(...seat.lookAt).sub(camera.position).normalize()
     expect(camera.getWorldDirection(new Vector3()).distanceTo(expected)).toBeLessThan(1e-6)
   })
@@ -56,6 +57,7 @@ describe('createCameraRig', () => {
       expect(controls.target.toArray()).toEqual([5, 0, 3])
       expect(camera.fov).toBe(OVERVIEW_FOV)
       expect(controls.enabled).toBe(true)
+      expect(camera.near).toBe(1)
     }
   })
 

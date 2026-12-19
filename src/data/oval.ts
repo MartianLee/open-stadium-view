@@ -6,6 +6,7 @@ export const oval: StadiumSpec = {
   note: '자체 파라미터로 만든 가상의 경기장입니다.',
   sport: 'football',
   field: { length: 105, width: 68 },
+  goalLabels: { plusX: '동쪽 골대', minusX: '서쪽 골대' },
   tiers: [
     {
       id: 'main',

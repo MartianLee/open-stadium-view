@@ -21,3 +21,8 @@ it('농구는 림 중심을 골대 타겟으로 쓴다', () => {
   expect(east[1]).toBeCloseTo(3.048)
   expect(west[0]).toBeCloseTo(-12.7254)
 })
+
+it('골대 이름은 경기장이 정한 방위를 쓴다', () => {
+  const labels = getTargets({ ...oval, goalLabels: { plusX: '북쪽 골대', minusX: '남쪽 골대' } })
+  expect(labels.map(({ label }) => label)).toEqual(['중앙', '북쪽 골대', '남쪽 골대'])
+})

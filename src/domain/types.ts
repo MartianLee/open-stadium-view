@@ -56,6 +56,7 @@ export interface StadiumSpec {
   note: string // 모델의 근거와 한계를 화면에 알리는 문장
   sport: 'football' | 'basketball'
   field: { length: number; width: number }
+  goalLabels: { plusX: string; minusX: string } // 실제 방위에 맞춘 골대 이름
   tiers: TierSpec[]
   defaultFov: number
   obstacles: Obstacle[]

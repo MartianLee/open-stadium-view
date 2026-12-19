@@ -9,6 +9,8 @@ const OVERVIEW_DIRECTION = new Vector3(0, 0.8, 1).normalize()
 const OVERVIEW_MARGIN = 1.05
 
 const MAX_ZOOM_OUT = 1.5
+// 먼 조감에서는 깊이 정밀도가, 좌석에서는 바로 앞의 난간이 중요하다.
+const NEAR = { overview: 1, seat: 0.1 }
 
 /** 관중석 전체를 감싸는 구가 화면에 들어오는 조감 거리다. */
 function overviewDistance(spec: StadiumSpec, aspect: number) {
@@ -35,6 +37,8 @@ export function createCameraRig(
   let overview: { position: Vector3; target: Vector3; fov: number } | null = null
   let fitDistance = overviewDistance(spec, camera.aspect)
   controls.maxDistance = fitDistance * MAX_ZOOM_OUT
+  camera.near = NEAR.overview
+  camera.updateProjectionMatrix()
 
   const applyFov = (fov: number) => {
     camera.fov = fov
@@ -68,6 +72,7 @@ export function createCameraRig(
       controls.enabled = false
       camera.position.set(...seat.position)
       camera.lookAt(...seat.lookAt)
+      camera.near = NEAR.seat
       applyFov(seat.fov)
     },
 
@@ -83,6 +88,7 @@ export function createCameraRig(
       if (!overview) return
       camera.position.copy(overview.position)
       controls.target.copy(overview.target)
+      camera.near = NEAR.overview
       applyFov(overview.fov)
       controls.enabled = true
       controls.update()
