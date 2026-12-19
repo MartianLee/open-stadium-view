@@ -21,15 +21,19 @@ const GOAL = { width: 7.32, height: GOAL_HEIGHT, post: 0.12 }
 export function createStadium(spec: StadiumSpec, seats: Seat[]) {
   const group = new Group()
   group.add(createGround(spec), createPitch(spec))
-  group.add(createGoal('goal-east', spec.field.length / 2))
-  group.add(createGoal('goal-west', -spec.field.length / 2))
+  const goals = [
+    createGoal('goal-east', spec.field.length / 2),
+    createGoal('goal-west', -spec.field.length / 2),
+  ]
 
   const { mesh: seatMesh, seatIds } = createSeatMesh(spec, seats)
   const standMesh = createStands(spec)
   const obstacleMeshes = createObstacleMeshes(spec.obstacles)
-  group.add(seatMesh, standMesh, ...obstacleMeshes)
+  // 화면에서 좌석을 가릴 수 있는 물체다. 시야 판정에는 obstacleMeshes만 쓴다.
+  const pickOccluders = [standMesh, ...obstacleMeshes, ...goals]
+  group.add(seatMesh, ...pickOccluders)
 
-  return { group, seatMesh, seatIds, standMesh, obstacleMeshes }
+  return { group, seatMesh, seatIds, standMesh, obstacleMeshes, pickOccluders }
 }
 
 function createGround({ stands }: StadiumSpec) {

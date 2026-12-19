@@ -1,15 +1,16 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, type Ref, useState } from 'react'
 import type { Seat } from '../domain/types'
 
 interface SeatPickerProps {
   seats: Seat[]
   selected: Seat | null
   onSelect: (id: string) => void
+  submitRef: Ref<HTMLButtonElement>
 }
 
 const unique = <T,>(values: T[]) => [...new Set(values)]
 
-export function SeatPicker({ seats, selected, onSelect }: SeatPickerProps) {
+export function SeatPicker({ seats, selected, onSelect, submitRef }: SeatPickerProps) {
   const [draft, setDraft] = useState(seats[0])
   const [synced, setSynced] = useState(selected)
 
@@ -71,7 +72,7 @@ export function SeatPicker({ seats, selected, onSelect }: SeatPickerProps) {
           ))}
         </select>
       </label>
-      <button type="submit">시야 보기</button>
+      <button type="submit" ref={submitRef}>시야 보기</button>
     </form>
   )
 }

@@ -63,8 +63,24 @@ describe('pickSeat', () => {
     outside.lookAt(0, 1.8, 54)
     outside.updateMatrixWorld(true)
     const center = { clientX: 500, clientY: 350 }
-    const { seatMesh, seatIds, standMesh } = stadium
+    const { seatMesh, seatIds, pickOccluders } = stadium
     expect(pickSeat(center, rect, outside, seatMesh, seatIds)).not.toBeNull()
-    expect(pickSeat(center, rect, outside, seatMesh, seatIds, [standMesh])).toBeNull()
+    expect(pickSeat(center, rect, outside, seatMesh, seatIds, pickOccluders)).toBeNull()
+  })
+
+  it.each([
+    ['기둥', [0, 12, -120], 'oval-A-1-6'],
+    // 동쪽 골대 기둥(z=3.72)이 시선 한가운데 걸리는 위치
+    ['골대', [25, 1.4, 7.44], 'oval-E-1-6'],
+  ] as const)('%s 뒤에 가린 좌석은 고르지 않는다', (_, eye, id) => {
+    const [x, y, z] = seats.find((seat) => seat.id === id)!.position
+    const low = new PerspectiveCamera(45, rect.width / rect.height, 0.1, 1000)
+    low.position.set(eye[0], eye[1], eye[2])
+    low.lookAt(x, y - 0.8, z)
+    low.updateMatrixWorld(true)
+    const center = { clientX: 500, clientY: 350 }
+    const { seatMesh, seatIds, pickOccluders } = stadium
+    expect(pickSeat(center, rect, low, seatMesh, seatIds)).toBe(id)
+    expect(pickSeat(center, rect, low, seatMesh, seatIds, pickOccluders)).toBeNull()
   })
 })

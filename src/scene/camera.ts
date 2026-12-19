@@ -7,20 +7,33 @@ export const SEAT_FOV_RANGE = { min: 35, max: 90 }
 const OVERVIEW_DIRECTION = new Vector3(0, 0.8, 1).normalize()
 const OVERVIEW_MARGIN = 1.05
 
-/** 관중석 전체를 감싸는 구가 화면에 들어오도록 원점을 보는 조감 위치를 잡는다. */
-export function fitOverview(camera: PerspectiveCamera, { stands }: StadiumSpec) {
+const MAX_ZOOM_OUT = 1.5
+
+/** 관중석 전체를 감싸는 구가 화면에 들어오는 조감 거리다. */
+function overviewDistance({ stands }: StadiumSpec, aspect: number) {
   const depth = stands.rows * stands.rowDepth
   const radius = Math.max(stands.radiusX, stands.radiusZ) + depth
-  const halfV = MathUtils.degToRad(camera.fov) / 2
-  const halfH = Math.atan(Math.tan(halfV) * camera.aspect)
-  const distance = (radius * OVERVIEW_MARGIN) / Math.sin(Math.min(halfV, halfH))
+  const halfV = MathUtils.degToRad(OVERVIEW_FOV) / 2
+  const halfH = Math.atan(Math.tan(halfV) * aspect)
+  return (radius * OVERVIEW_MARGIN) / Math.sin(Math.min(halfV, halfH))
+}
+
+/** 관중석 전체가 화면에 들어오도록 원점을 보는 조감 위치를 잡는다. */
+export function fitOverview(camera: PerspectiveCamera, spec: StadiumSpec) {
+  const distance = overviewDistance(spec, camera.aspect)
   camera.position.copy(OVERVIEW_DIRECTION).multiplyScalar(distance)
   camera.lookAt(0, 0, 0)
 }
 
 /** 조감과 좌석 시점 사이에서 카메라와 컨트롤을 전환한다. */
-export function createCameraRig(camera: PerspectiveCamera, controls: OrbitControls) {
+export function createCameraRig(
+  camera: PerspectiveCamera,
+  controls: OrbitControls,
+  spec: StadiumSpec,
+) {
   let overview: { position: Vector3; target: Vector3; fov: number } | null = null
+  let fitDistance = overviewDistance(spec, camera.aspect)
+  controls.maxDistance = fitDistance * MAX_ZOOM_OUT
 
   const applyFov = (fov: number) => {
     camera.fov = fov
@@ -28,6 +41,22 @@ export function createCameraRig(camera: PerspectiveCamera, controls: OrbitContro
   }
 
   return {
+    /** 화면비가 바뀌면 조감 거리만 비례해 조정하고 방향과 상대 확대율은 유지한다. */
+    setAspect(aspect: number) {
+      camera.aspect = aspect
+      camera.updateProjectionMatrix()
+
+      const nextFit = overviewDistance(spec, aspect)
+      const scale = nextFit / fitDistance
+      fitDistance = nextFit
+      controls.maxDistance = nextFit * MAX_ZOOM_OUT
+
+      // 좌석 시점에서는 눈 위치를 두고 복귀할 조감만 조정한다.
+      const { position, target } = overview ?? { position: camera.position, target: controls.target }
+      position.sub(target).multiplyScalar(scale).add(target)
+      if (!overview) controls.update()
+    },
+
     enterSeat(seat: Seat) {
       // 좌석끼리 옮길 때는 처음 저장한 조감을 유지한다.
       overview ??= {

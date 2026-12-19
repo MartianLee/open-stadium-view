@@ -8,9 +8,18 @@ import { SeatPicker } from './ui/SeatPicker'
 
 const STADIUM_ID = 'oval'
 
+function describeSight(seat: Seat, lines: SightLine[]) {
+  const blocked = lines.filter((line) => line.obstacleName !== null)
+  const name = `${seat.section}구역 ${seat.row}열 ${seat.seat}번`
+  if (!blocked.length) return `${name}, 방해 없음`
+  const details = blocked.map((line) => `${line.targetLabel}: ${line.obstacleName}에 가림`)
+  return `${name}, 일부 시야 방해. ${details.join(', ')}`
+}
+
 export function App() {
   const containerRef = useRef<HTMLDivElement>(null)
   const viewerRef = useRef<Viewer | null>(null)
+  const pickerButtonRef = useRef<HTMLButtonElement>(null)
   const [stadium, setStadium] = useState<{ spec: StadiumSpec; seats: Seat[] } | null>(null)
   const [error, setError] = useState<string | null>(null)
   // 좌석 ID가 있으면 좌석 시점, 없으면 조감이다.
@@ -34,7 +43,7 @@ export function App() {
     try {
       viewerRef.current = createViewer(containerRef.current, stadium, setSelectedId)
     } catch (reason) {
-      setError(`3D 화면을 열지 못했습니다. WebGL 지원 여부를 확인하세요. ${reason}`)
+      setError(`3D 화면을 열지 못했습니다. WebGL 2를 지원하는 브라우저인지 확인하세요. ${reason}`)
       return
     }
     return () => {
@@ -54,28 +63,49 @@ export function App() {
     setSight({ seatId: selected.id, lines: viewer.checkSightLines(selected) })
   }, [selected])
 
+  const exitSeat = () => {
+    setSelectedId(null)
+    // 누른 버튼이 패널과 함께 사라지므로 포커스를 폼으로 옮긴다.
+    pickerButtonRef.current?.focus()
+  }
+
+  // 이전 좌석의 판정이 잠깐이라도 보이지 않도록 ID가 맞을 때만 쓴다.
+  const sightLines = selected && sight?.seatId === selected.id ? sight.lines : null
+
   return (
     <main>
-      <div className="viewer" ref={containerRef} />
+      <div
+        className="viewer"
+        ref={containerRef}
+        role="img"
+        aria-label="3D 경기장. 좌석 선택 폼으로도 같은 좌석을 고를 수 있습니다."
+      />
+      <p className="visually-hidden" role="status">
+        {selected && sightLines && describeSight(selected, sightLines)}
+      </p>
       <aside className="sidebar">
         <h1>Open Stadium View</h1>
         {error && <p role="alert">{error}</p>}
-        {stadium && (
-          <SeatPicker seats={stadium.seats} selected={selected} onSelect={setSelectedId} />
+        {stadium && !error && (
+          <SeatPicker
+            seats={stadium.seats}
+            selected={selected}
+            onSelect={setSelectedId}
+            submitRef={pickerButtonRef}
+          />
         )}
-        {/* 이전 좌석의 판정이 잠깐이라도 보이지 않도록 ID가 맞을 때만 표시한다. */}
-        {selected && sight?.seatId === selected.id && (
+        {selected && sightLines && (
           <SeatPanel
             key={selected.id}
             seat={selected}
-            sightLines={sight.lines}
+            sightLines={sightLines}
             fovRange={SEAT_FOV_RANGE}
             onLook={(targetId) => viewerRef.current?.lookAt(targetId)}
             onFovChange={(fov) => viewerRef.current?.setFov(fov)}
-            onExit={() => setSelectedId(null)}
+            onExit={exitSeat}
           />
         )}
-        {!selected && (
+        {!selected && !error && (
           <p className="hint">드래그로 회전하고 휠로 확대한 뒤 좌석을 클릭하세요.</p>
         )}
       </aside>

@@ -33,7 +33,7 @@ describe('createCameraRig', () => {
     camera.position.set(90, 120, -40)
     controls.target.set(5, 0, 3)
     controls.update()
-    rig = createCameraRig(camera, controls)
+    rig = createCameraRig(camera, controls, oval)
   })
 
   it('좌석에 들어가면 눈 위치에서 중앙을 보고 컨트롤을 끈다', () => {
@@ -73,6 +73,8 @@ describe('createCameraRig', () => {
     expect(camera.getWorldDirection(new Vector3()).distanceTo(expected)).toBeLessThan(1e-6)
     rig.setFov(35)
     expect(camera.fov).toBe(35)
+    rig.setFov(10)
+    expect(camera.fov).toBe(35)
     rig.setFov(120)
     expect(camera.fov).toBe(90)
     expect(camera.position.toArray()).toEqual(seat.position)
@@ -86,5 +88,53 @@ describe('createCameraRig', () => {
     rig.setFov(90)
     expect(camera.quaternion.angleTo(before)).toBeLessThan(1e-9)
     expect(camera.fov).toBe(OVERVIEW_FOV)
+  })
+})
+
+describe('화면비 변경', () => {
+  const setup = () => {
+    const camera = new PerspectiveCamera(OVERVIEW_FOV, 16 / 9, 0.1, 2000)
+    fitOverview(camera, oval)
+    const controls = new OrbitControls(camera, null)
+    return { camera, controls, rig: createCameraRig(camera, controls, oval) }
+  }
+  const seatsOutside = (camera: PerspectiveCamera) => {
+    camera.updateMatrixWorld(true)
+    return seats.filter((seat) => {
+      const ndc = new Vector3(...seat.position).project(camera)
+      return Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1
+    }).length
+  }
+
+  it('가로에서 세로로 바꿔도 모든 좌석이 보이고 되돌리면 원래 거리다', () => {
+    const { camera, controls, rig } = setup()
+    const before = camera.position.clone()
+    rig.setAspect(390 / 844)
+    expect(seatsOutside(camera)).toBe(0)
+    expect(controls.maxDistance).toBeGreaterThan(camera.position.length())
+    rig.setAspect(16 / 9)
+    expect(camera.position.distanceTo(before)).toBeLessThan(1e-6)
+  })
+
+  it('좌석 시점에서 바꾸면 눈 위치는 그대로고 복귀한 조감에 모든 좌석이 보인다', () => {
+    const { camera, rig } = setup()
+    const seat = seatById('oval-A-1-6')
+    rig.enterSeat(seat)
+    rig.setAspect(390 / 844)
+    expect(camera.position.toArray()).toEqual(seat.position)
+    expect(camera.fov).toBe(60)
+    rig.exitSeat()
+    expect(seatsOutside(camera)).toBe(0)
+  })
+
+  it('사용자가 정한 방향과 상대 확대율을 유지한다', () => {
+    const { camera, controls, rig } = setup()
+    const fitted = camera.position.length()
+    camera.position.set(1, 1, 0).setLength(fitted / 2)
+    controls.update()
+    rig.setAspect(0.5)
+    const { x, y, z } = camera.position.clone().normalize()
+    expect([x, y, z].map((value) => +value.toFixed(6))).toEqual([0.707107, 0.707107, 0])
+    expect(camera.position.length() / (controls.maxDistance / 1.5)).toBeCloseTo(0.5)
   })
 })

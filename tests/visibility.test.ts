@@ -52,4 +52,12 @@ describe('checkVisibility (oval)', () => {
     )
     expect(blocked).toHaveLength(22)
   })
+
+  it.each([
+    ['oval-A-2-4', 'P1', null],
+    ['oval-A-2-8', null, 'P1'],
+  ])('%s는 한쪽 골대만 가린다', (id, east, west) => {
+    const seat = seats.find((candidate) => candidate.id === id)!
+    expect(check(seat.position).map(({ obstacleId }) => obstacleId)).toEqual([null, east, west])
+  })
 })

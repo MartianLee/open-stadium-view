@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-터미널에 나온 주소(기본값 `http://localhost:5173`)를 WebGL을 지원하는 브라우저에서 연다.
+터미널에 나온 주소(기본값 `http://localhost:5173`)를 WebGL 2를 지원하는 브라우저에서 연다.
 
 | 명령 | 역할 |
 | --- | --- |

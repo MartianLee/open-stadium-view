@@ -11,13 +11,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { getTargets, type TargetId } from '../domain/targets'
 import type { Seat, StadiumSpec } from '../domain/types'
 import { createCameraRig, fitOverview, OVERVIEW_FOV } from './camera'
+import { createClickTracker } from './clickTracker'
 import { createStadium } from './createStadium'
 import { obstacleName } from './obstacles'
 import { pickSeat } from './pickSeat'
 import { checkVisibility } from './visibility'
-
-// 이보다 많이 움직인 포인터는 클릭이 아니라 드래그로 본다.
-const DRAG_THRESHOLD_PX = 5
 
 export type Viewer = ReturnType<typeof createViewer>
 
@@ -41,57 +39,40 @@ export function createViewer(
   scene.add(stadium.group)
   const targets = getTargets(spec)
 
-  const camera = new PerspectiveCamera(OVERVIEW_FOV, 1, 0.1, 2000)
-  const resize = () => {
-    const { clientWidth, clientHeight } = container
-    if (!clientWidth || !clientHeight) return
-    camera.aspect = clientWidth / clientHeight
-    camera.updateProjectionMatrix()
-    renderer.setSize(clientWidth, clientHeight)
-    renderer.render(scene, camera)
-  }
-  resize()
+  // 아직 크기가 없는 컨테이너는 1:1로 두고 ResizeObserver에서 맞춘다.
+  const aspect = container.clientWidth / container.clientHeight || 1
+  const camera = new PerspectiveCamera(OVERVIEW_FOV, aspect, 0.1, 2000)
   fitOverview(camera, spec)
 
   const controls = new OrbitControls(camera, canvas)
   controls.maxPolarAngle = Math.PI / 2 - 0.05
   controls.minDistance = 5
-  controls.maxDistance = camera.position.length() * 1.5
-  const rig = createCameraRig(camera, controls)
+  const rig = createCameraRig(camera, controls, spec)
 
+  const resize = () => {
+    const { clientWidth, clientHeight } = container
+    if (!clientWidth || !clientHeight) return
+    rig.setAspect(clientWidth / clientHeight)
+    renderer.setSize(clientWidth, clientHeight)
+    renderer.render(scene, camera)
+  }
+  resize()
   const observer = new ResizeObserver(resize)
   observer.observe(container)
 
-  let press: { id: number; x: number; y: number; dragged: boolean } | null = null
-  const onPointerDown = (event: PointerEvent) => {
-    // 두 번째 손가락이 닿으면 확대 동작이므로 클릭 후보에서 뺀다.
-    press =
-      event.isPrimary && event.button === 0
-        ? { id: event.pointerId, x: event.clientX, y: event.clientY, dragged: false }
-        : null
-  }
-  const onPointerMove = (event: PointerEvent) => {
-    if (press?.id !== event.pointerId) return
-    const moved = Math.hypot(event.clientX - press.x, event.clientY - press.y)
-    if (moved > DRAG_THRESHOLD_PX) press.dragged = true
-  }
+  const clicks = createClickTracker()
   const onPointerUp = (event: PointerEvent) => {
-    const isClick = press?.id === event.pointerId && !press.dragged
-    press = null
     // 좌석 시점에서는 컨트롤이 꺼져 있고, 캔버스로 좌석을 고르지 않는다.
-    if (!isClick || !controls.enabled) return
+    if (!clicks.up(event) || !controls.enabled) return
     const rect = canvas.getBoundingClientRect()
-    const { seatMesh, seatIds, standMesh } = stadium
-    const id = pickSeat(event, rect, camera, seatMesh, seatIds, [standMesh])
+    const { seatMesh, seatIds, pickOccluders } = stadium
+    const id = pickSeat(event, rect, camera, seatMesh, seatIds, pickOccluders)
     if (id) onPickSeat(id)
   }
-  const onPointerCancel = () => {
-    press = null
-  }
-  canvas.addEventListener('pointerdown', onPointerDown)
-  canvas.addEventListener('pointermove', onPointerMove)
+  canvas.addEventListener('pointerdown', clicks.down)
+  canvas.addEventListener('pointermove', clicks.move)
   canvas.addEventListener('pointerup', onPointerUp)
-  canvas.addEventListener('pointercancel', onPointerCancel)
+  canvas.addEventListener('pointercancel', clicks.cancel)
 
   renderer.setAnimationLoop(() => renderer.render(scene, camera))
 
@@ -119,10 +100,10 @@ export function createViewer(
       renderer.setAnimationLoop(null)
       observer.disconnect()
       controls.dispose()
-      canvas.removeEventListener('pointerdown', onPointerDown)
-      canvas.removeEventListener('pointermove', onPointerMove)
+      canvas.removeEventListener('pointerdown', clicks.down)
+      canvas.removeEventListener('pointermove', clicks.move)
       canvas.removeEventListener('pointerup', onPointerUp)
-      canvas.removeEventListener('pointercancel', onPointerCancel)
+      canvas.removeEventListener('pointercancel', clicks.cancel)
       stadium.seatMesh.dispose()
       stadium.group.traverse((object) => {
         if (!(object instanceof Mesh)) return

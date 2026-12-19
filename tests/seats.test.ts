@@ -53,4 +53,16 @@ describe('좌석 좌표', () => {
     expect(small).toHaveLength(352)
     expect(firstRowIds(small)).toEqual(firstRowIds(seats))
   })
+
+  // 설계 공식을 코드와 별도로 계산한 값이다.
+  it.each([
+    ['oval-A-1-1', [-12.7968, 2.2, 53.3047]],
+    ['oval-A-1-11', [12.7968, 2.2, 53.3047]],
+    ['oval-C-4-3', [52.483, 3.4, 43.6496]],
+    ['oval-E-1-6', [80.0, 2.2, 0.0]],
+    ['oval-I-1-6', [0.0, 2.2, -54.0]],
+    ['oval-M-1-6', [-80.0, 2.2, 0.0]],
+  ])('%s의 눈 위치가 설계 공식과 같다', (id, expected) => {
+    find(id).position.forEach((value, axis) => expect(value).toBeCloseTo(expected[axis], 3))
+  })
 })

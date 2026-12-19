@@ -37,7 +37,7 @@ export function SeatPanel({
       </h2>
       <p className="seat-id">{seat.id}</p>
 
-      <div className={blocked.length ? 'verdict blocked' : 'verdict clear'} role="status">
+      <div className={blocked.length ? 'verdict blocked' : 'verdict clear'}>
         <strong>{blocked.length ? '일부 시야 방해' : '방해 없음'}</strong>
         {blocked.length > 0 && (
           <ul>

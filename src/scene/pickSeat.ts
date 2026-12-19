@@ -24,7 +24,7 @@ export function pickSeat(
     1 - ((pointer.clientY - rect.top) / rect.height) * 2,
   )
   raycaster.setFromCamera(ndc, camera)
-  const hit = raycaster.intersectObjects([seatMesh, ...occluders], false)[0]
+  const hit = raycaster.intersectObjects([seatMesh, ...occluders], true)[0]
   if (hit?.object !== seatMesh || hit.instanceId === undefined) return null
   return seatIds[hit.instanceId] ?? null
 }

@@ -24,6 +24,8 @@ main {
 }
 
 .viewer canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   touch-action: none;
 }
@@ -138,4 +140,34 @@ button[type='submit'] {
 
 [role='alert'] {
   color: #a61b1b;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 좁은 화면에서는 패널이 시선 중앙을 가리지 않도록 장면 아래에 둔다. */
+@media (max-width: 640px) {
+  main {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .viewer {
+    position: relative;
+    inset: auto;
+  }
+
+  .sidebar {
+    position: static;
+    width: 100%;
+    max-height: 50dvh;
+    border-radius: 0;
+    background: #fff;
+  }
 }
