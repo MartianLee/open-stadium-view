@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest'
+import { oval } from '../src/data/oval'
+import { generateSeats } from '../src/domain/generateSeats'
+
+describe('generateSeats', () => {
+  const seats = generateSeats(oval)
+
+  it('총 1408석을 만들고 ID가 모두 다르다', () => {
+    expect(seats).toHaveLength(1408)
+    expect(new Set(seats.map((seat) => seat.id)).size).toBe(1408)
+  })
+
+  it('A-1-1에서 P-8-11까지 순서대로 모든 필드를 채운다', () => {
+    expect(seats[0]).toMatchObject({
+      id: 'oval-A-1-1',
+      stadiumId: 'oval',
+      section: 'A',
+      row: 1,
+      seat: 1,
+      lookAt: [0, 0, 0],
+      fov: 60,
+    })
+    expect(seats.at(-1)?.id).toBe('oval-P-8-11')
+  })
+})
+
+describe('좌석 좌표', () => {
+  const seats = generateSeats(oval)
+  const find = (id: string) => {
+    const seat = seats.find((candidate) => candidate.id === id)
+    if (!seat) throw new Error(`${id} 좌석이 없습니다.`)
+    return seat
+  }
+
+  it('oval-A-1-6의 눈 위치는 [0, 2.2, 54]다', () => {
+    const [x, y, z] = find('oval-A-1-6').position
+    expect(x).toBeCloseTo(0)
+    expect(y).toBeCloseTo(2.2)
+    expect(z).toBeCloseTo(54)
+  })
+
+  it('다음 열은 0.4 높고 0.85 뒤에 있다', () => {
+    const front = find('oval-A-1-6').position
+    const back = find('oval-A-2-6').position
+    expect(back[1] - front[1]).toBeCloseTo(0.4)
+    expect(back[2] - front[2]).toBeCloseTo(0.85)
+  })
+
+  it('2열로 줄이면 352석이고 첫 열 ID는 그대로다', () => {
+    const small = generateSeats({ ...oval, stands: { ...oval.stands, rows: 2 } })
+    const firstRowIds = (list: typeof seats) =>
+      list.filter((seat) => seat.row === 1).map((seat) => seat.id)
+    expect(small).toHaveLength(352)
+    expect(firstRowIds(small)).toEqual(firstRowIds(seats))
+  })
+})

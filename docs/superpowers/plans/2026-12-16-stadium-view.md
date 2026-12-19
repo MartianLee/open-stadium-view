@@ -9,16 +9,16 @@
 ## 실행 환경
 
 - [x] T01 루트 package.json을 만들고 npm으로 react react-dom three를 설치한다. 개발 의존성은 vite @vitejs/plugin-react typescript @types/react @types/react-dom @types/three vitest다. package-lock.json 생성과 npm ls --depth=0 성공을 확인한다.
-- [ ] T02 tsconfig.json에 strict와 React JSX를 설정하고 vite.config.ts에 React 플러그인을 등록한다. package.json에 dev=vite, test=vitest run, build=tsc --noEmit && vite build를 등록한다. npm run과 npx vite --version으로 확인한다.
-- [ ] T03 index.html, src/main.tsx, src/App.tsx로 제목만 있는 페이지를 만든다. npm run build 성공과 npm run dev에서 제목 표시를 확인한다.
+- [x] T02 tsconfig.json에 strict와 React JSX를 설정하고 vite.config.ts에 React 플러그인을 등록한다. package.json에 dev=vite, test=vitest run, build=tsc --noEmit && vite build를 등록한다. npm run과 npx vite --version으로 확인한다.
+- [x] T03 index.html, src/main.tsx, src/App.tsx로 제목만 있는 페이지를 만든다. npm run build 성공과 npm run dev에서 제목 표시를 확인한다.
 
 ## 좌석 데이터
 
-- [ ] T04 src/domain/types.ts에 설계의 데이터 계약을 그대로 내보낸다. npx tsc --noEmit 성공을 확인한다.
-- [ ] T05 src/data/oval.ts에 StadiumSpec 타입의 oval 시드를 정의한다. tests/oval.test.ts에서 필드 크기, 구역 수, P1과 R1 중심 및 크기를 고정값과 비교하고 npm test -- tests/oval.test.ts로 검증한다.
-- [ ] T06 tests/seats.test.ts에 총 1408개와 ID 유일성 테스트를 먼저 추가한다. src/domain/generateSeats.ts에서 generateSeats(spec)으로 모든 Seat 필드를 설계 공식대로 생성한다. npm test -- tests/seats.test.ts 통과를 확인한다.
-- [ ] T07 tests/seats.test.ts에서 oval-A-1-6 위치 [0,2.2,54], 다음 열 높이 차 0.4, 2열짜리 시드에서 352석과 첫 열 ID 보존을 검사한다. 근사 비교를 쓰고 npm test -- tests/seats.test.ts를 통과시킨다.
-- [ ] T08 src/data/localStadium.ts에 StadiumSource를 구현한다. tests/source.test.ts에서 oval 로드 시 1408석 반환과 미등록 ID 거부를 npm test -- tests/source.test.ts로 확인한다.
+- [x] T04 src/domain/types.ts에 설계의 데이터 계약을 그대로 내보낸다. npx tsc --noEmit 성공을 확인한다.
+- [x] T05 src/data/oval.ts에 StadiumSpec 타입의 oval 시드를 정의한다. tests/oval.test.ts에서 필드 크기, 구역 수, P1과 R1 중심 및 크기를 고정값과 비교하고 npm test -- tests/oval.test.ts로 검증한다.
+- [x] T06 tests/seats.test.ts에 총 1408개와 ID 유일성 테스트를 먼저 추가한다. src/domain/generateSeats.ts에서 generateSeats(spec)으로 모든 Seat 필드를 설계 공식대로 생성한다. npm test -- tests/seats.test.ts 통과를 확인한다.
+- [x] T07 tests/seats.test.ts에서 oval-A-1-6 위치 [0,2.2,54], 다음 열 높이 차 0.4, 2열짜리 시드에서 352석과 첫 열 ID 보존을 검사한다. 근사 비교를 쓰고 npm test -- tests/seats.test.ts를 통과시킨다.
+- [x] T08 src/data/localStadium.ts에 StadiumSource를 구현한다. tests/source.test.ts에서 oval 로드 시 1408석 반환과 미등록 ID 거부를 npm test -- tests/source.test.ts로 확인한다.
 
 ## 조감과 클릭
 
