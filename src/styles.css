@@ -111,7 +111,30 @@ ul {
   font-size: 0.8125rem;
 }
 
-.looks button[aria-pressed='true'] {
+.framings {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.scoreboard-sample {
+  display: grid;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+
+.scoreboard-sample dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  margin: 0;
+}
+
+.scoreboard-sample dd {
+  margin: 0;
+  text-align: right;
+}
+
+.looks button[aria-pressed='true'],
+.scoreboard-sample > button[aria-pressed='true'] {
   border-color: #1f5fae;
   background: #e3eefb;
 }

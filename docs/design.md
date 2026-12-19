@@ -63,6 +63,13 @@ interface MatchLighting {
   note: string // 조명 값의 근거를 화면에 알리는 문장
 }
 
+/** 전광판 박스의 네 옆면에 붙는 화면이다. 표시 전용이며 시야 판정에는 쓰지 않는다. */
+interface ScreenSpec {
+  obstacleId: string
+  side: { width: number; height: number } // ±Z를 향하는 두 면
+  end: { width: number; height: number } // ±X를 향하는 두 면
+}
+
 interface StadiumSpec {
   id: string
   name: string
@@ -74,6 +81,7 @@ interface StadiumSpec {
   lighting: MatchLighting
   tiers: TierSpec[]
   defaultFov: number
+  screens?: ScreenSpec
   obstacles: Obstacle[]
 }
 
@@ -140,6 +148,19 @@ interface SeatPhotoSource {
 - 안개는 좌석 시점에서만 켠다. 조감은 멀리서 보므로 켜면 좌석을 고를 수 없다.
 - 비는 경기면 위에만 내린다. 시스템에서 움직임 줄이기를 켜면 멈춘 빗줄기를 보여 준다.
 - 시간과 날씨는 시야 판정과 좌석 선택에 영향을 주지 않는다.
+
+## 전광판 화면
+
+`screens`가 있는 경기장은 해당 장애물 박스의 네 옆면 중앙에 선수 모형의 정지 이미지를 띄운다. 표시 전용이며 판정과 좌석 선택의 가림 대상에 넣지 않는다. 화면은 좌석 시점에서만 보이고, 전광판이 비치는 조감에서는 숨긴다. 이미지는 장면을 만들 때 별도 장면에서 패널 비율 두 가지와 구도 두 가지, 네 장을 한 번만 찍는다. 재질은 조명과 안개의 영향을 받지 않는다.
+
+구도는 둘 다 가정이다.
+
+| 구도 | 화면에 담는 부위 | 화면 높이에서 차지하는 비율 |
+|---|---|---|
+| 전신 | 발끝부터 정수리까지 1.8 | 80%, 위아래 여백 10%씩 |
+| 근접 | 높이 0.8에서 자른 상반신 1.0 | 90%, 위 여백 10% |
+
+좌석의 기준 면은 화면 중심에서 눈으로 가는 방향과 바깥 법선이 가장 가까운 면이다. 보이는 각도는 눈에서 그 부위의 아래 끝과 정수리로 가는 두 벡터 a, b에 대해 atan2(|a × b|, a · b)이며, 비스듬히 올려다볼 때 줄어드는 크기까지 반영한다. 비교 대상은 코트 중앙 [0, 0, 0]에 선 1.8 선수의 같은 부위다. 무작위로 선 선수의 위치와 현재 시선, FOV는 이 값에 영향을 주지 않는다. 계산은 `src/domain/scoreboard.ts`가 맡고 UI는 결과만 표시한다.
 
 ## 시야 검사
 

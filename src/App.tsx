@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { localStadium } from './data/localStadium'
 import { DEFAULT_CONDITIONS } from './domain/environment'
+import type { Framing, ScreenView } from './domain/scoreboard'
 import type { Seat, StadiumSpec } from './domain/types'
 import { SEAT_FOV_RANGE } from './scene/camera'
 import { createViewer, type Viewer } from './scene/viewer'
@@ -28,7 +29,12 @@ export function App() {
   // 좌석 ID가 있으면 좌석 시점, 없으면 조감이다.
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [conditions, setConditions] = useState(DEFAULT_CONDITIONS)
-  const [sight, setSight] = useState<{ seatId: string; lines: SightLine[] } | null>(null)
+  const [sight, setSight] = useState<{
+    seatId: string
+    lines: SightLine[]
+    screen: ScreenView | null
+  } | null>(null)
+  const [framing, setFraming] = useState<Framing>('full')
   const selected = stadium?.seats.find((seat) => seat.id === selectedId) ?? null
 
   useEffect(() => {
@@ -69,8 +75,15 @@ export function App() {
       return
     }
     viewer.enterSeat(selected)
-    setSight({ seatId: selected.id, lines: viewer.checkSightLines(selected) })
+    setSight({
+      seatId: selected.id,
+      lines: viewer.checkSightLines(selected),
+      screen: viewer.viewScreen(selected),
+    })
   }, [selected])
+
+  // 경기장을 다시 열어도 고른 구도를 새 화면에 적용한다.
+  useEffect(() => viewerRef.current?.showFraming(framing), [framing, stadium])
 
   const exitSeat = () => {
     setSelectedId(null)
@@ -133,8 +146,12 @@ export function App() {
             key={selected.id}
             seat={selected}
             sightLines={sightLines}
+            screen={sight?.screen ?? null}
+            framing={framing}
             fovRange={SEAT_FOV_RANGE}
             onLook={(targetId) => viewerRef.current?.lookAt(targetId)}
+            onLookScreen={() => viewerRef.current?.lookAtScreen(selected)}
+            onFramingChange={setFraming}
             onFovChange={(fov) => viewerRef.current?.setFov(fov)}
             onExit={exitSeat}
           />

@@ -59,6 +59,13 @@ export interface MatchLighting {
   note: string // 조명 값의 근거를 화면에 알리는 문장
 }
 
+/** 전광판 박스의 네 옆면에 붙는 화면이다. 표시 전용이며 시야 판정에는 쓰지 않는다. */
+export interface ScreenSpec {
+  obstacleId: string
+  side: { width: number; height: number } // ±Z를 향하는 두 면
+  end: { width: number; height: number } // ±X를 향하는 두 면
+}
+
 export interface StadiumSpec {
   id: string
   name: string
@@ -70,6 +77,7 @@ export interface StadiumSpec {
   lighting: MatchLighting
   tiers: TierSpec[]
   defaultFov: number
+  screens?: ScreenSpec
   obstacles: Obstacle[]
 }
 

@@ -116,6 +116,12 @@ export const chaseCenter: StadiumSpec = {
     },
   ],
   defaultFov: 60, // 예시와 같은 화면 설정
+  // 패널 크기 확인, 박스 옆면 중앙이라는 위치는 추정
+  screens: {
+    obstacleId: 'SB-body',
+    side: { width: 17.49, height: 10.59 },
+    end: { width: 8.34, height: 10.59 },
+  },
   obstacles: [
     // 패널 크기는 확인했으나 하단 높이 12m와 두 박스로 근사한 외형은 추정이다.
     { id: 'SB-body', kind: 'scoreboard', center: [0, 17.97, 0], size: [20.3, 11.93, 11.1] },

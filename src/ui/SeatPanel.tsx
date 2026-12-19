@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import type { Framing, ScreenView } from '../domain/scoreboard'
 import type { TargetId } from '../domain/targets'
 import type { Seat } from '../domain/types'
+import { ScoreboardSample } from './ScoreboardSample'
 
 export interface SightLine {
   targetId: TargetId
@@ -11,8 +13,12 @@ export interface SightLine {
 interface SeatPanelProps {
   seat: Seat
   sightLines: SightLine[]
+  screen: ScreenView | null // 전광판 화면이 없는 경기장은 null이다.
+  framing: Framing
   fovRange: { min: number; max: number }
   onLook: (targetId: TargetId) => void
+  onLookScreen: () => void
+  onFramingChange: (framing: Framing) => void
   onFovChange: (fov: number) => void
   onExit: () => void
 }
@@ -21,12 +27,16 @@ interface SeatPanelProps {
 export function SeatPanel({
   seat,
   sightLines,
+  screen,
+  framing,
   fovRange,
   onLook,
+  onLookScreen,
+  onFramingChange,
   onFovChange,
   onExit,
 }: SeatPanelProps) {
-  const [looking, setLooking] = useState<TargetId>('center')
+  const [looking, setLooking] = useState<TargetId | 'scoreboard'>('center')
   const [fov, setFov] = useState(seat.fov)
   const blocked = sightLines.filter((line) => line.obstacleName !== null)
 
@@ -69,6 +79,19 @@ export function SeatPanel({
           </button>
         ))}
       </div>
+
+      {screen && (
+        <ScoreboardSample
+          screen={screen}
+          framing={framing}
+          looking={looking === 'scoreboard'}
+          onFramingChange={onFramingChange}
+          onLook={() => {
+            setLooking('scoreboard')
+            onLookScreen()
+          }}
+        />
+      )}
 
       <label>
         시야각 {fov}°
