@@ -89,3 +89,14 @@
 ## 실내 조명
 
 - [x] T45 체이스 센터가 어둡다는 사용자 의견에 따라 공개 자료로 조명 방식과 밝기를 다시 조사하고 docs/venues/chase-center.md 4.4절을 고친다. StadiumSpec의 lighting.indoor에 관중석 구역 조도와 천장 그리드를 두고, 코트 구역은 그리드 높이의 대표 광원, 관중석 구역은 천장 전체에서 고르게 내려오는 빛으로 나눈다. 천장에는 빛을 내지 않는 등 배열을 표시하고 조감에서는 숨긴다. tests/source.test.ts, tests/environment.test.ts, tests/scene.test.ts에 구역별 값, 코트 균일도, 배열 범위 검사를 먼저 추가한다. npm test && npm run build와 브라우저로 확인한다. 결과(2026-12-18): Claude 데스크톱 앱 내장 브라우저에서 조감, 하단 첫 열, 하단 뒤, 상단 끝 열을 확인.
+
+## AI 사용 경험
+
+에이전트가 앱의 결과를 정확히 가져다 쓰고, 사람이 그 결과를 같은 화면에서 확인하게 한다. 서버, API 키, 외부 전송, 새 의존성은 쓰지 않는다. 앱 안의 챗봇, MCP 서버, WebMCP, 좌석 점수는 넣지 않는다.
+
+- [ ] T46 좌석 하나의 판정을 설명하는 보고서를 만든다. tests/seatReport.test.ts에 기준 좌석 세 곳, 장애물이 없는 서울·대구, 농구 림, 거리 계산, 모든 설명문에 한계가 들어가는지 검사를 먼저 작성한다. src/domain/seatReport.ts에 형식과 설명문을, src/scene/inspectSeat.ts에 기존 장애물 메시와 checkVisibility로 보고서를 만드는 함수를 둔다. 판정은 가림, 방해 없음, 판정할 장애물 없음 셋으로 나눈다. StadiumSpec에 조사 문서 경로 research(가상 경기장은 null)를 추가한다. viewer.ts, App.tsx, SeatPanel.tsx는 이 보고서를 쓰고, 화면과 상태 알림에 검사한 장애물 수와 추정임을 함께 알린다. docs/design.md와 README.md를 고치고 npm test && npm run build로 확인한다.
+- [ ] T47 좌석 화면을 주소로 열고 공유하게 한다. tests/viewState.test.ts에 왕복 변환, 한글 구역명, 기본값 생략, 좌석 ID만 있는 주소, 잘못된 값 검사를 먼저 작성하고 src/domain/viewState.ts를 만든다. 주소에는 stadium, seat, time, weather를 둔다. App.tsx는 처음 열 때와 뒤로·앞으로 이동할 때 주소를 읽고, 경기장이나 좌석이 바뀌면 방문 기록을 남기며 시간과 날씨만 바뀌면 현재 기록을 고친다. 없는 좌석과 경기장은 다른 것으로 바꾸지 않고 알린다. npm test && npm run build와 브라우저로 확인한다.
+- [ ] T48 SeatPanel.tsx에 ‘결과 복사’ 버튼을 둔다. 경기장, 좌석, 판정, 거리, 한계, 조사 문서, 좌석 주소를 담은 글을 클립보드에 넣고 결과를 알린다. 클립보드를 쓸 수 없으면 복사할 글을 화면에 보여 준다. 글에는 개인정보나 외부 전송이 없다. npm test && npm run build와 브라우저로 확인한다.
+- [ ] T49 scripts/seat.mjs로 브라우저 없이 판정을 조회하게 한다. tests/seatQuery.test.ts에 경기장 목록, 구역 목록, 좌석 여러 개 비교, 없는 ID의 오류 검사를 먼저 작성하고 src/data/seatQuery.ts에 조회를 둔다. 앱과 같은 inspectSeat를 쓰고, 글과 --json 출력, 없는 ID의 종료 코드 1을 지원한다. TypeScript는 설치된 Vite로 불러온다. 명령을 직접 실행해 확인한다.
+- [ ] T50 AGENTS.md를 만들어 에이전트가 앱을 조회하는 방법, 결과를 전할 때 지킬 점, 명령, 경기장을 추가하는 순서를 적는다. 작업 규칙은 CLAUDE.md를 가리키고 되풀이하지 않는다. README.md에서 연결하고 적은 명령을 모두 실행해 확인한다.
+- [ ] T51 npm run dev에서 링크로 열기, 새로고침, 뒤로·앞으로, 없는 좌석과 경기장, 결과 복사, 장애물 없는 경기장의 문구를 확인한다. T40에서 눈으로 보지 못한 실외 네 경기장의 시간과 날씨 12개 조합과, T44에서 정지 화면으로만 본 전광판의 깜빡임도 확인해 이 줄 끝에 기록한다.
