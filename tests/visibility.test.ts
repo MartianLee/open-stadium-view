@@ -23,12 +23,12 @@ describe('findBlocker', () => {
   const eye: Vec3 = [0, 0, 10]
   const target: Vec3 = [0, 0, 0]
 
-  it('앞쪽의 두 박스 중 가까운 것만 돌려준다', () => {
+  it('returns only the nearer of two boxes in front', () => {
     const meshes = createObstacleMeshes([box('far', 3), box('near', 6)])
     expect(findBlocker(eye, target, meshes)).toBe('near')
   })
 
-  it('타겟 뒤에만 박스가 있으면 null이다', () => {
+  it('is null when the only box is behind the target', () => {
     expect(findBlocker(eye, target, createObstacleMeshes([box('behind', -3)]))).toBeNull()
   })
 })
@@ -43,7 +43,7 @@ describe('checkVisibility (oval)', () => {
     ['oval-A-1-6', 'R1'],
     ['oval-A-8-6', 'P1'],
     ['oval-E-1-6', null],
-  ])('%s의 중앙 첫 교차는 %s이고 양 골대는 열려 있다', (id, center) => {
+  ])('from %s the first hit toward the center is %s and both goals are open', (id, center) => {
     const seat = seats.find((candidate) => candidate.id === id)!
     expect(check(seat.position)).toEqual([
       { targetId: 'center', obstacleId: center },
@@ -52,7 +52,7 @@ describe('checkVisibility (oval)', () => {
     ])
   })
 
-  it('한 곳이라도 가리는 좌석은 22석이다', () => {
+  it('22 seats have at least one blocked point', () => {
     const blocked = seats.filter((seat) =>
       check(seat.position).some(({ obstacleId }) => obstacleId !== null),
     )
@@ -62,18 +62,18 @@ describe('checkVisibility (oval)', () => {
   it.each([
     ['oval-A-2-4', 'P1', null],
     ['oval-A-2-8', null, 'P1'],
-  ])('%s는 한쪽 골대만 가린다', (id, east, west) => {
+  ])('%s has only one goal blocked', (id, east, west) => {
     const seat = seats.find((candidate) => candidate.id === id)!
     expect(check(seat.position).map(({ obstacleId }) => obstacleId)).toEqual([null, east, west])
   })
 })
 
-it('선수가 시선 위에 서 있어도 세 타겟의 판정은 같다', () => {
+it('a player standing in the line of sight does not change the verdict for the three targets', () => {
   const seats = generateSeats(oval)
   const eye = seats.find(({ id }) => id === 'oval-E-1-6')!.position
   const targets = getTargets(oval)
   const { group, obstacleMeshes } = createStadium(oval, seats, 1)
-  // 눈에서 중앙으로 가는 선분 위, 중앙 바로 앞에 선수를 세운다.
+  // Put a player on the segment from the eye to the center, just before the center.
   const players = group.getObjectByName('players')!
   const blocking = createPlayerFigures([
     { team: 0, position: [eye[0] * 0.02, 0, eye[2] * 0.02], yaw: 0 },
@@ -88,7 +88,7 @@ it('선수가 시선 위에 서 있어도 세 타겟의 판정은 같다', () =>
   ])
 })
 
-it('시간과 날씨를 바꿔도 세 타겟의 판정과 좌석 선택이 같다', () => {
+it('changing time and weather keeps the verdict for the three targets and seat picking the same', () => {
   const seats = generateSeats(oval)
   const stadium = createStadium(oval, seats)
   const scene = new Scene().add(stadium.group)
@@ -124,7 +124,7 @@ it('시간과 날씨를 바꿔도 세 타겟의 판정과 좌석 선택이 같�
   }
 })
 
-it('전광판은 시야만 막고, 비쳐 보이는 조감에서 뒤 좌석을 고르는 것은 막지 않는다', () => {
+it('the scoreboard blocks the view but not picking seats behind it in the see-through overview', () => {
   const stadium = createStadium(chaseCenter, generateSeats(chaseCenter), 1)
   const { standMeshes, obstacleMeshes, pickOccluders } = stadium
   expect(obstacleMeshes.map(({ name }) => name)).toEqual(['SB-body', 'SB-halo'])

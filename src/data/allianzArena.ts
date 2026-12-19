@@ -1,8 +1,8 @@
 import { planBreaks } from '../domain/plan'
 import type { Obstacle, StadiumSpec, TierSpec } from '../domain/types'
 
-const rowDepth = 0.8 // 추정
-const sides = ['E', 'NE', 'N', 'NW', 'W', 'SW', 'S', 'SE'] // +Z에서 +X(북) 방향
+const rowDepth = 0.8 // Estimated
+const sides = ['E', 'NE', 'N', 'NW', 'W', 'SW', 'S', 'SE'] // From +Z toward +X (north)
 
 function stands(
   level: number,
@@ -11,82 +11,82 @@ function stands(
   corners: number,
   profile: Pick<TierSpec, 'rows' | 'baseHeight' | 'sectionFill'>,
 ): TierSpec[] {
-  // 공용 모델은 눈을 열 중앙에 두므로 문서 추정 0.5m 대신 0.4m를 더해 앞 끝 이격을 유지한다.
+  // The shared model puts the eye mid-row, so add 0.4 m instead of the documented 0.5 m estimate to keep the front setback.
   const d = d0 + rowDepth / 2
   const plan = {
     kind: 'roundedRect' as const,
-    halfX: 60 + d, // 계산, 내부 길이 120m 기준
-    halfZ: 41.5 + d, // 계산, 내부 폭 83m 기준
-    cornerRadius: 7.5 + d, // 추정, 모서리에도 같은 이격 적용
+    halfX: 60 + d, // Calculated from the 120 m inner length
+    halfZ: 41.5 + d, // Calculated from the 83 m inner width
+    cornerRadius: 7.5 + d, // Estimated, same setback at the corners
   }
   const breaks = planBreaks(plan)
   const bounds = [breaks[7] - 1, ...breaks]
-  const counts = [7, corners, 5, corners] // 추정, 긴 변과 짧은 변 사이에 모서리 배치
+  const counts = [7, corners, 5, corners] // Estimated, corners sit between the long and short sides
 
   return sides.map((side, i) => ({
     id: level + side,
     plan,
     arc: { from: bounds[i], to: bounds[i + 1] },
-    // 공식 블록 위치는 일부만 확인돼 층과 방향을 조합한 자체 이름을 쓴다.
+    // Only some official block positions are confirmed, so use our own level and direction names.
     sections: Array.from({ length: counts[i % 4] }, (_, j) => level + side + (j + 1)),
     ...profile,
-    seating: { kind: 'pitch', pitch: 0.5 }, // 추정
+    seating: { kind: 'pitch', pitch: 0.5 }, // Estimated
     rowDepth,
-    rise: rowDepth * Math.tan(angle * Math.PI / 180), // 계산, 확인된 경사와 추정 열 깊이
-    eyeHeight: 1.2, // 추정
+    rise: rowDepth * Math.tan(angle * Math.PI / 180), // Calculated from the confirmed angle and the estimated row depth
+    eyeHeight: 1.2, // Estimated
     underside: level === 1 ? 'ground' : 'slab',
   }))
 }
 
 function scoreboard(id: string, x: number): Obstacle {
-  // 축에 정렬된 상자라 확인된 전방 기울기 10°는 생략한다.
+  // The box is axis-aligned, so the confirmed 10° forward tilt is left out.
   return {
     id,
     kind: 'scoreboard',
-    center: [x, 42.5, 0], // 확인 높이 42.5m를 중심으로 추정
-    size: [0.5, 9.2, 21.6], // 두께 추정, 높이와 폭 확인
+    center: [x, 42.5, 0], // Estimated, taking the confirmed 42.5 m height as the center
+    size: [0.5, 9.2, 21.6], // Thickness estimated, height and width confirmed
   }
 }
 
 export const allianzArena: StadiumSpec = {
   id: 'allianz-arena',
-  name: '알리안츠 아레나',
-  note: '공개 자료와 추정치로 만든 단순 모델입니다. 실제 좌석에서 보는 시야와 다를 수 있습니다.',
+  name: 'Allianz Arena',
+  note: 'A simplified model built from public figures and estimates. The real view from a seat may differ.',
   research: 'docs/venues/allianz-arena.md',
   sport: 'football',
-  field: { length: 105, width: 68 }, // 확인
-  goalLabels: { plusX: '북쪽 골대', minusX: '남쪽 골대' },
+  field: { length: 105, width: 68 }, // Confirmed
+  goalLabels: { plusX: 'North goal', minusX: 'South goal' },
   northTurn: 0.25,
   lighting: {
     indoor: null,
-    horizontalLux: 2500, // 추정, 확인한 주 카메라 방향 조도를 대신 씀
+    horizontalLux: 2500, // Estimated, uses the confirmed main-camera illuminance instead
     fixtureCount: 296,
-    lights: [ // 높이 확인, 평면 위치 추정
+    lights: [ // Height confirmed, plan positions estimated
       { position: [32.5, 45, 46.5], weight: 1 },
       { position: [32.5, 45, -46.5], weight: 1 },
       { position: [-32.5, 45, 46.5], weight: 1 },
       { position: [-32.5, 45, -46.5], weight: 1 },
     ],
-    note: '조명 296등과 높이 45m는 공개 자료이고 평면 위치와 수평조도는 추정입니다.',
+    note: 'The 296 floodlights and their 45 m height are public figures; plan positions and horizontal illuminance are estimates.',
   },
-  // 확인, 전 좌석제 70,000석 기준. 리그 경기 75,024명은 입석 포함.
+  // Confirmed, all-seated capacity of 70,000. The 75,024 for league matches includes standing places.
   tiers: [
-    ...stands(1, 24, 0, 2, { // 경사 24° 확인, 시작 거리와 모서리 구역 수 추정
-      rows: 26, // 추정
-      baseHeight: 1, // 추정
-      sectionFill: 0.895, // 추정
+    ...stands(1, 24, 0, 2, { // 24° angle confirmed, start distance and corner section count estimated
+      rows: 26, // Estimated
+      baseHeight: 1, // Estimated
+      sectionFill: 0.895, // Estimated
     }),
-    ...stands(2, 30, 18, 5, { // 경사 30° 확인, 시작 거리와 모서리 구역 수 추정
-      rows: 25, // 추정
-      baseHeight: 11.8, // 추정
-      sectionFill: 0.865, // 추정
+    ...stands(2, 30, 18, 5, { // 30° angle confirmed, start distance and corner section count estimated
+      rows: 25, // Estimated
+      baseHeight: 11.8, // Estimated
+      sectionFill: 0.865, // Estimated
     }),
-    ...stands(3, 34, 37, 6, { // 경사 34° 확인, 시작 거리와 모서리 구역 수 추정
-      rows: 22, // 추정
-      baseHeight: 25.5, // 추정
-      sectionFill: 0.85, // 추정
+    ...stands(3, 34, 37, 6, { // 34° angle confirmed, start distance and corner section count estimated
+      rows: 22, // Estimated
+      baseHeight: 25.5, // Estimated
+      sectionFill: 0.85, // Estimated
     }),
   ],
-  defaultFov: 60, // 공용 예시와 같은 화면 설정
-  obstacles: [scoreboard('north', 64), scoreboard('south', -64)], // X 위치 추정
+  defaultFov: 60, // Same display setting as the shared example
+  obstacles: [scoreboard('north', 64), scoreboard('south', -64)], // X positions estimated
 }

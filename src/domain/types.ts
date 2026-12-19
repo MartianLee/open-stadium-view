@@ -1,5 +1,5 @@
-// 길이는 m, 각도는 도 단위다. 원점은 피치 중앙이고
-// X는 골대 간 방향, Y는 위, Z는 그와 직각인 옆줄 관중석 방향이다.
+// Lengths are in meters and angles in degrees. The origin is the center of the field.
+// X runs goal to goal, Y is up, and Z points toward the sideline stands at a right angle to X.
 
 export type Vec3 = [number, number, number]
 
@@ -9,78 +9,78 @@ export interface Seat {
   section: string
   row: number
   seat: number
-  position: Vec3 // 착석한 관객의 눈 위치
-  yaw: number // 좌석이 등진 방향의 Y축 회전각(라디안)
+  position: Vec3 // Eye position of a seated spectator
+  yaw: number // Y rotation of the direction behind the seat (radians)
   lookAt: Vec3
-  fov: number // 수직 시야각
+  fov: number // Vertical field of view
 }
 
 export interface Obstacle {
   id: string
   kind: 'rail' | 'pillar' | 'scoreboard'
   center: Vec3
-  size: Vec3 // 축에 정렬된 박스의 전체 폭, 높이, 깊이
+  size: Vec3 // Full width, height and depth of an axis-aligned box
 }
 
-/** 첫 열의 눈 위치가 지나는 평면 곡선이다. */
+/** Plan curve through the first row's eye positions. */
 export type PlanSpec =
   | { kind: 'ellipse'; radiusX: number; radiusZ: number }
   | { kind: 'roundedRect'; halfX: number; halfZ: number; cornerRadius: number }
-  | { kind: 'chamferedRect'; halfX: number; halfZ: number; chamfer: number } // 45°로 자른 팔각형
+  | { kind: 'chamferedRect'; halfX: number; halfZ: number; chamfer: number } // Octagon with 45° corners
 
-/** 모든 열의 좌석 수가 같거나, 간격을 지키며 열 길이에 맞춰 늘어난다. */
+/** Either every row has the same number of seats, or rows gain seats with length at a fixed pitch. */
 export type SeatingSpec =
   | { kind: 'fixed'; seatsPerRow: number }
   | { kind: 'pitch'; pitch: number }
 
-/** 같은 단면을 쓰는 관중석 한 덩어리다. 층이나 한쪽 스탠드를 나타낸다. */
+/** A block of stands sharing one profile: a level, or the stand on one side. */
 export interface TierSpec {
   id: string
   plan: PlanSpec
-  // 바퀴 단위 구간이다. 0은 +Z, 0.25는 +X, 0.5는 -Z, 0.75는 -X 변의 가운데다.
+  // Span in turns. 0 is the middle of the +Z side, 0.25 of +X, 0.5 of -Z and 0.75 of -X.
   arc: { from: number; to: number }
-  sections: string[] // from에서 to로 가는 순서의 구역 이름. 경기장 안에서 겹치지 않는다.
-  sectionFill: number // 구역 폭에서 좌석이 차지하는 비율. 나머지는 통로다.
-  seating: SeatingSpec // 한 구역, 한 열의 좌석 수를 정한다.
+  sections: string[] // Section names in order from from to to. Unique within a venue.
+  sectionFill: number // Share of the section width taken by seats. The rest is aisle.
+  seating: SeatingSpec // Sets the number of seats in one row of one section.
   rows: number
   rowDepth: number
-  baseHeight: number // 첫 열 바닥 높이
+  baseHeight: number // Floor height of the first row
   rise: number
   eyeHeight: number
-  underside: 'ground' | 'slab' // 지면까지 채우거나 떠 있는 판으로 만든다.
+  underside: 'ground' | 'slab' // Filled down to the ground, or a floating slab.
 }
 
-/** 실내는 코트와 관중석을 나눠 천장에서 비춘다. 시간과 날씨의 영향을 받지 않는다. */
+/** Indoor venues light the court and seating separately from the ceiling. Time and weather have no effect. */
 export interface IndoorLighting {
-  seatingLux: number // 관중석 구역의 평균 수평조도
-  grid: { length: number; width: number; height: number } // 조명을 다는 천장 그리드의 X, Z 폭과 높이
+  seatingLux: number // Average horizontal illuminance of the seating zone
+  grid: { length: number; width: number; height: number } // X and Z extent and height of the ceiling grid that holds the lights
 }
 
-/** 경기용 조명이다. 여러 등기구를 대표 광원 1~4개로 묶는다. */
+/** Match lighting. Groups many fixtures into 1 to 4 representative lights. */
 export interface MatchLighting {
-  indoor: IndoorLighting | null // 실외는 null
-  horizontalLux: number // 경기면 평균 수평조도
-  fixtureCount: number | null // 등기구 수. 추정일 수 있으며 미상이면 null
-  lights: Array<{ position: Vec3; weight: number }> // weight는 상대 출력
-  note: string // 조명 값의 근거를 화면에 알리는 문장
+  indoor: IndoorLighting | null // null for outdoor venues
+  horizontalLux: number // Average horizontal illuminance on the field
+  fixtureCount: number | null // Number of fixtures. May be an estimate; null if unknown
+  lights: Array<{ position: Vec3; weight: number }> // weight is relative output
+  note: string // Sentence shown in the app about where the lighting values come from
 }
 
-/** 전광판 박스의 네 옆면에 붙는 화면이다. 표시 전용이며 시야 판정에는 쓰지 않는다. */
+/** Screens on the four sides of a scoreboard box. For display only, never used in the view check. */
 export interface ScreenSpec {
   obstacleId: string
-  side: { width: number; height: number } // ±Z를 향하는 두 면
-  end: { width: number; height: number } // ±X를 향하는 두 면
+  side: { width: number; height: number } // The two faces toward ±Z
+  end: { width: number; height: number } // The two faces toward ±X
 }
 
 export interface StadiumSpec {
   id: string
   name: string
-  note: string // 모델의 근거와 한계를 화면에 알리는 문장
-  research: string | null // 값의 근거를 적은 조사 문서의 저장소 경로. 가상 경기장은 null
+  note: string // Sentence shown in the app about the basis and limits of the model
+  research: string | null // Repository path of the research document behind the values. null for fictional venues
   sport: 'football' | 'basketball'
   field: { length: number; width: number }
-  goalLabels: { plusX: string; minusX: string } // 실제 방위에 맞춘 골대 이름
-  northTurn: number // 북쪽의 turn. 해의 방향을 정한다.
+  goalLabels: { plusX: string; minusX: string } // Goal names that match real directions
+  northTurn: number // turn of north. Sets the direction of the sun.
   lighting: MatchLighting
   tiers: TierSpec[]
   defaultFov: number

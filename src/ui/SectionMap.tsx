@@ -1,17 +1,17 @@
 import { type KeyboardEvent, useRef, useState } from 'react'
 import type { SectionMap as Map, SectionShape } from '../domain/sectionMap'
 
-// 지도 폭에 대한 글자 크기의 범위다. 더 작아야 들어가면 이름은 위쪽 안내에만 나온다.
+// Font size range relative to the map width. A name that only fits below it appears just in the header.
 const LABEL = { min: 0.013, max: 0.022 }
 
-/** 기울어진 구역 안에 가로로 쓴 글이 들어가는 크기다. 한글은 1em, 숫자와 영문은 0.6em으로 어림한다. */
+/** Largest font size for horizontal text inside a tilted section. Assumes characters are 0.6em wide on average. */
 function fitText(text: string, { along, depth, tilt }: SectionShape['size']) {
-  const ems = [...text].reduce((sum, char) => sum + (char > '\u00ff' ? 1 : 0.6), 0)
+  const ems = text.length * 0.6
   const [cos, sin] = [Math.abs(Math.cos(tilt)), Math.abs(Math.sin(tilt))]
   return 0.9 * Math.min(along / (ems * cos + sin), depth / (ems * sin + cos))
 }
 
-/** 전체 이름이 들어가지 않으면 번호만 쓴다. */
+/** Falls back to the number when the full name does not fit. */
 function labelText({ section, size }: SectionShape, mapWidth: number) {
   for (const text of [section, section.match(/\d+$/)?.[0]]) {
     if (!text) continue
@@ -27,7 +27,7 @@ interface SectionMapProps {
   onPick: (section: string) => void
 }
 
-/** 위에서 본 지도에서 구역을 고르는 대화상자와 여는 버튼이다. */
+/** The button and dialog for choosing a section on a map seen from above. */
 export function SectionMap({ map, selected, onPick }: SectionMapProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [pointed, setPointed] = useState<string | null>(null)
@@ -38,7 +38,7 @@ export function SectionMap({ map, selected, onPick }: SectionMapProps) {
     onPick(section)
     dialogRef.current?.close()
   }
-  // 구역이 많아 Tab은 고른 구역에만 멈추고, 이웃 구역으로는 화살표로 옮긴다.
+  // There are many sections, so Tab stops only at the chosen one and arrow keys move to its neighbors.
   const onKeyDown = (event: KeyboardEvent<SVGGElement>, section: string) => {
     const { previousElementSibling, nextElementSibling } = event.currentTarget
     const neighbor = {
@@ -56,21 +56,21 @@ export function SectionMap({ map, selected, onPick }: SectionMapProps) {
   return (
     <>
       <button type="button" onClick={() => dialogRef.current?.showModal()}>
-        지도에서 구역 고르기
+        Choose section on map
       </button>
       <dialog
         ref={dialogRef}
         className="section-map"
-        aria-label="구역 지도"
+        aria-label="Section map"
         onClose={() => setPointed(null)}
       >
         <header>
           <p>
-            <strong>{pointed ?? selected}구역</strong>
-            {pointed === null && ' 선택됨'}
+            <strong>Section {pointed ?? selected}</strong>
+            {pointed === null && ' selected'}
           </p>
           <button type="button" onClick={() => dialogRef.current?.close()}>
-            닫기
+            Close
           </button>
         </header>
         <svg viewBox={`${-halfWidth} ${-halfHeight} ${width} ${halfHeight * 2}`}>
@@ -94,7 +94,7 @@ export function SectionMap({ map, selected, onPick }: SectionMapProps) {
                 className={level % 2 ? 'section upper' : 'section'}
                 role="button"
                 tabIndex={section === selected ? 0 : -1}
-                aria-label={`${section}구역`}
+                aria-label={`Section ${section}`}
                 aria-pressed={section === selected}
                 onClick={() => pick(section)}
                 onKeyDown={(event) => onKeyDown(event, section)}
@@ -114,8 +114,8 @@ export function SectionMap({ map, selected, onPick }: SectionMapProps) {
           })}
         </svg>
         <p className="hint">
-          이 앱의 모델로 그린 지도입니다. 구역의 이름과 경계는 실제 입장권과 다르며 판매 여부는 나타내지
-          않습니다. 키보드에서는 화살표로 구역을 옮기고 Enter로 고릅니다.
+          This map is drawn from the app's own model. Section names and boundaries differ from real
+          tickets, and it does not show availability. With a keyboard, use arrow keys and Enter.
         </p>
       </dialog>
     </>

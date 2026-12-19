@@ -29,19 +29,19 @@ stadium.group.updateMatrixWorld(true)
 
 const worldPosition = (name: string) => {
   const object = stadium.group.getObjectByName(name)
-  if (!object) throw new Error(`${name} 객체가 없습니다.`)
+  if (!object) throw new Error(`There is no ${name} object.`)
   return object.getWorldPosition(new Vector3())
 }
 
 describe('createStadium', () => {
-  it('골대 중심 X는 ±52.5이고 중앙 원은 원점에 있다', () => {
+  it('goal centers are at X ±52.5 and the center circle is at the origin', () => {
     expect(worldPosition('goal-east').x).toBeCloseTo(52.5)
     expect(worldPosition('goal-west').x).toBeCloseTo(-52.5)
     expect(worldPosition('center-circle').x).toBeCloseTo(0)
     expect(worldPosition('center-circle').z).toBeCloseTo(0)
   })
 
-  it('좌석 메시는 1408개이고 ID 배열과 순서가 같다', () => {
+  it('there are 1408 seat instances in the same order as the ID array', () => {
     expect(stadium.seatMesh.count).toBe(1408)
     expect(stadium.seatIds).toHaveLength(1408)
     expect(stadium.seatIds[0]).toBe('oval-A-1-1')
@@ -49,7 +49,7 @@ describe('createStadium', () => {
 })
 
 describe('pickSeat', () => {
-  // 화면 왼쪽 위가 (100, 50)인 캔버스로 오프셋 처리까지 확인한다.
+  // The canvas's top left is at (100, 50), which also checks offset handling.
   const rect = { left: 100, top: 50, width: 800, height: 600 }
   const camera = new PerspectiveCamera(45, rect.width / rect.height, 0.1, 1000)
   camera.position.set(0, 60, 0)
@@ -66,16 +66,16 @@ describe('pickSeat', () => {
     }
   }
 
-  it.each(['oval-A-1-6', 'oval-A-1-7', 'oval-A-8-3'])('%s 위를 누르면 그 ID를 돌려준다', (id) => {
+  it.each(['oval-A-1-6', 'oval-A-1-7', 'oval-A-8-3'])('pressing on %s returns its ID', (id) => {
     expect(pickSeat(pointerAt(id), rect, camera, stadium.seatMesh, stadium.seatIds)).toBe(id)
   })
 
-  it('빈 공간은 null이다', () => {
+  it('empty space is null', () => {
     const pointer = { clientX: 101, clientY: 51 }
     expect(pickSeat(pointer, rect, camera, stadium.seatMesh, stadium.seatIds)).toBeNull()
   })
 
-  it('관중석 뒷벽에 가린 좌석은 고르지 않는다', () => {
+  it('seats hidden by the back wall of a stand are not picked', () => {
     const outside = new PerspectiveCamera(45, rect.width / rect.height, 0.1, 1000)
     outside.position.set(0, 2, 120)
     outside.lookAt(0, 1.8, 54)
@@ -87,10 +87,10 @@ describe('pickSeat', () => {
   })
 
   it.each([
-    ['기둥', [0, 12, -120], 'oval-A-1-6'],
-    // 동쪽 골대 기둥(z=3.72)이 시선 한가운데 걸리는 위치
-    ['골대', [25, 1.4, 7.44], 'oval-E-1-6'],
-  ] as const)('%s 뒤에 가린 좌석은 고르지 않는다', (_, eye, id) => {
+    ['pillar', [0, 12, -120], 'oval-A-1-6'],
+    // A position where the east goalpost (z=3.72) is right in the line of sight
+    ['goal', [25, 1.4, 7.44], 'oval-E-1-6'],
+  ] as const)('a seat hidden behind the %s is not picked', (_, eye, id) => {
     const [x, y, z] = seats.find((seat) => seat.id === id)!.position
     const low = new PerspectiveCamera(45, rect.width / rect.height, 0.1, 1000)
     low.position.set(eye[0], eye[1], eye[2])
@@ -103,11 +103,11 @@ describe('pickSeat', () => {
   })
 })
 
-describe('선수 모형', () => {
+describe('player figures', () => {
   const part = (group: { getObjectByName(name: string): unknown }, name: string) =>
     group.getObjectByName(name) as InstancedMesh
 
-  it('키 1.8m, 폭 0.5m, 깊이 0.3m이고 발이 지면에 닿는다', () => {
+  it('are 1.8 m tall, 0.5 m wide and 0.3 m deep, with feet on the ground', () => {
     const figure = createPlayerFigures([{ team: 0, position: [3, 0, -4], yaw: 0 }])
     const box = new Box3().setFromObject(figure)
     const size = box.getSize(new Vector3())
@@ -120,7 +120,7 @@ describe('선수 모형', () => {
     expect(center.z).toBeCloseTo(-4)
   })
 
-  it('몸 방향에 따라 다리까지 함께 돈다', () => {
+  it('turn with the body direction, legs included', () => {
     const figure = createPlayerFigures([{ team: 0, position: [3, 0, -4], yaw: Math.PI / 2 }])
     const size = new Box3().setFromObject(figure).getSize(new Vector3())
     expect(size.x).toBeCloseTo(0.3)
@@ -128,9 +128,9 @@ describe('선수 모형', () => {
   })
 
   it.each([
-    ['축구', oval, 22],
-    ['농구', chaseCenter, 10],
-  ] as const)('%s 경기장에 두 팀을 색으로 나눠 세운다', (_, spec, count) => {
+    ['football', oval, 22],
+    ['basketball', chaseCenter, 10],
+  ] as const)('a %s venue has two teams in different colors', (_, spec, count) => {
     const { group } = createStadium(spec, generateSeats(spec), 1)
     expect(part(group, 'player-heads').count).toBe(count)
     expect(part(group, 'player-legs').count).toBe(count * 2)
@@ -145,7 +145,7 @@ describe('선수 모형', () => {
     expect(colors.filter((color) => color === colors[0])).toHaveLength(count / 2)
   })
 
-  it('선수 뒤에 있는 좌석도 고를 수 있다', () => {
+  it('seats behind a player can still be picked', () => {
     const { group, seatMesh, seatIds, pickOccluders } = createStadium(oval, seats, 1)
     const seat = seats.find(({ id }) => id === 'oval-E-1-6')!
     const [x, y, z] = seat.position
@@ -164,7 +164,7 @@ describe('선수 모형', () => {
   })
 })
 
-describe('시간과 날씨', () => {
+describe('time and weather', () => {
   const combinations = TIMES.flatMap(({ id: time }) =>
     WEATHERS.map(({ id: weather }) => ({ time, weather })),
   )
@@ -174,11 +174,11 @@ describe('시간과 날씨', () => {
     return found
   }
 
-  it('조건을 바꿔도 같은 광원을 다시 쓰고, 해제하면 장면이 비워진다', () => {
+  it('changing conditions reuses the same lights, and dispose empties the scene', () => {
     const scene = new Scene()
     const environment = createEnvironment(scene, oval)
     const lights = lightsIn(scene)
-    expect(lights).toHaveLength(6) // 하늘, 해, 경기 조명 네 개
+    expect(lights).toHaveLength(6) // Sky, sun and four match lights
     for (const conditions of [...combinations, ...combinations]) {
       environment.set(conditions)
       expect(lightsIn(scene)).toEqual(lights)
@@ -189,7 +189,7 @@ describe('시간과 날씨', () => {
   })
 
   it.each([oval, seoulWorldCup, daeguImBankPark, allianzArena, chaseCenter])(
-    '$name의 경기 조명은 경기면 네 모서리를 온전히 비춘다',
+    'match lights at $name fully light the four corners of the field',
     (spec) => {
       const scene = new Scene()
       createEnvironment(scene, spec).set({ time: 'night', weather: 'clear' })
@@ -203,7 +203,7 @@ describe('시간과 날씨', () => {
         for (const x of [-0.5, 0.5]) {
           for (const z of [-0.5, 0.5]) {
             const corner = new Vector3(x * spec.field.length, 0, z * spec.field.width)
-            // 반그림자가 시작되기 전까지는 조도 계산과 실제 밝기가 같다.
+            // Before the penumbra starts, real brightness equals the illuminance calculation.
             const full = spot.angle * (1 - spot.penumbra)
             expect(corner.sub(spot.position).angleTo(axis)).toBeLessThanOrEqual(full + 1e-6)
           }
@@ -212,7 +212,7 @@ describe('시간과 날씨', () => {
     },
   )
 
-  it('안개는 좌석 시점의 비와 안개에서만 켜고 배경과 색이 같다', () => {
+  it('fog is on only in a seat during rain or fog and matches the background color', () => {
     const scene = new Scene()
     const environment = createEnvironment(scene, oval)
     environment.set({ time: 'day', weather: 'fog' })
@@ -229,7 +229,7 @@ describe('시간과 날씨', () => {
     expect(scene.fog).toBeNull()
   })
 
-  it('비는 올 때만 경기면 위에 내린다', () => {
+  it('rain falls only when it is raining, and only over the field', () => {
     const scene = new Scene()
     const environment = createEnvironment(scene, oval)
     const rain = scene.getObjectByName('rain') as LineSegments
@@ -242,7 +242,7 @@ describe('시간과 날씨', () => {
     expect(Math.max(-min.z, max.z)).toBeLessThanOrEqual(oval.field.width / 2)
   })
 
-  it('빗줄기는 떨어지는 동안 늘 같은 높이 범위 안에서 돈다', () => {
+  it('drops always cycle within the same height range', () => {
     const scene = new Scene()
     const environment = createEnvironment(scene, oval)
     environment.set({ time: 'day', weather: 'rain' })
@@ -257,13 +257,13 @@ describe('시간과 날씨', () => {
       const ys = heights(seconds)
       expect(Math.min(...ys)).toBeGreaterThanOrEqual(0)
       expect(Math.max(...ys)).toBeLessThanOrEqual(40)
-      // 어느 순간에도 위쪽과 아래쪽이 비지 않는다.
+      // Neither the top nor the bottom is ever empty.
       expect(ys.filter((y) => y < 10).length).toBeGreaterThan(ys.length / 8)
       expect(ys.filter((y) => y > 30).length).toBeGreaterThan(ys.length / 8)
     }
   })
 
-  it('켜진 조명만 표시하고 낮에는 끈다', () => {
+  it('shows only lights that are on and turns them off by day', () => {
     const scene = new Scene()
     const environment = createEnvironment(scene, oval)
     const lamps = scene.getObjectByName('match-lamps')!
@@ -273,11 +273,11 @@ describe('시간과 날씨', () => {
     expect(lamps.visible).toBe(true)
   })
 
-  it('실내 천장 조명은 그리드 안에 여러 줄로 달리고 좌석 시점에서만 보인다', () => {
+  it('indoor ceiling lamps hang in rows inside the grid and show only from a seat', () => {
     const scene = new Scene()
     const environment = createEnvironment(scene, chaseCenter)
     const lamps = scene.getObjectByName('match-lamps')!
-    expect(lamps.visible).toBe(false) // 조감에서는 코트를 가린다.
+    expect(lamps.visible).toBe(false) // They would cover the court in the overview.
     environment.setSeatView(true)
     expect(lamps.visible).toBe(true)
 
@@ -289,7 +289,7 @@ describe('시간과 날씨', () => {
     expect((lamps.children[0] as InstancedMesh).count).toBeGreaterThan(40)
   })
 
-  it('실내는 조건을 바꿔도 장면이 같다', () => {
+  it('the indoor scene is the same in every condition', () => {
     const scene = new Scene()
     const environment = createEnvironment(scene, chaseCenter)
     environment.setSeatView(true)

@@ -9,7 +9,7 @@ const seats = generateSeats(oval)
 const seatById = (id: string) => seats.find((seat) => seat.id === id)!
 
 describe('fitOverview', () => {
-  it.each([16 / 9, 1, 0.5])('화면비 %s에서 모든 좌석이 화면 안에 있다', (aspect) => {
+  it.each([16 / 9, 1, 0.5])('every seat is in view at aspect ratio %s', (aspect) => {
     const camera = new PerspectiveCamera(OVERVIEW_FOV, aspect, 0.1, 2000)
     fitOverview(camera, oval)
     camera.updateMatrixWorld(true)
@@ -29,14 +29,14 @@ describe('createCameraRig', () => {
   beforeEach(() => {
     camera = new PerspectiveCamera(OVERVIEW_FOV, 1.5, 0.1, 2000)
     controls = new OrbitControls(camera, null)
-    // 사용자가 회전·이동한 조감 상태
+    // An overview the user has rotated and panned
     camera.position.set(90, 120, -40)
     controls.target.set(5, 0, 3)
     controls.update()
     rig = createCameraRig(camera, controls, oval)
   })
 
-  it('좌석에 들어가면 눈 위치에서 중앙을 보고 컨트롤을 끈다', () => {
+  it('entering a seat looks at the center from the eye position and turns the controls off', () => {
     const seat = seatById('oval-A-1-6')
     rig.enterSeat(seat)
     expect(camera.position.toArray()).toEqual(seat.position)
@@ -47,7 +47,7 @@ describe('createCameraRig', () => {
     expect(camera.getWorldDirection(new Vector3()).distanceTo(expected)).toBeLessThan(1e-6)
   })
 
-  it('좌석 사이를 옮겨도 처음 조감으로 복귀하고 두 번 반복할 수 있다', () => {
+  it('returns to the first overview after moving between seats, twice in a row', () => {
     for (let round = 0; round < 2; round++) {
       rig.enterSeat(seatById('oval-A-1-6'))
       rig.enterSeat(seatById('oval-E-1-6'))
@@ -61,13 +61,13 @@ describe('createCameraRig', () => {
     }
   })
 
-  it('조감에서 복귀를 호출해도 카메라가 움직이지 않는다', () => {
+  it('leaving a seat while in the overview does not move the camera', () => {
     const before = camera.position.clone()
     rig.exitSeat()
     expect(camera.position.distanceTo(before)).toBeLessThan(1e-9)
   })
 
-  it('시선과 시야각을 바꿔도 위치는 그대로고 복귀하면 조감 시야각이다', () => {
+  it('changing the look direction and field of view keeps the position, and leaving restores the overview field of view', () => {
     const seat = seatById('oval-A-1-6')
     rig.enterSeat(seat)
     rig.lookAt([52.5, 1.22, 0])
@@ -84,7 +84,7 @@ describe('createCameraRig', () => {
     expect(camera.fov).toBe(OVERVIEW_FOV)
   })
 
-  it('조감에서는 시선과 시야각 변경을 무시한다', () => {
+  it('the overview ignores look direction and field of view changes', () => {
     const before = camera.quaternion.clone()
     rig.lookAt([0, 0, 50])
     rig.setFov(90)
@@ -93,7 +93,7 @@ describe('createCameraRig', () => {
   })
 })
 
-describe('화면비 변경', () => {
+describe('aspect ratio changes', () => {
   const setup = () => {
     const camera = new PerspectiveCamera(OVERVIEW_FOV, 16 / 9, 0.1, 2000)
     fitOverview(camera, oval)
@@ -108,7 +108,7 @@ describe('화면비 변경', () => {
     }).length
   }
 
-  it('가로에서 세로로 바꿔도 모든 좌석이 보이고 되돌리면 원래 거리다', () => {
+  it('every seat stays visible from landscape to portrait, and switching back restores the distance', () => {
     const { camera, controls, rig } = setup()
     const before = camera.position.clone()
     rig.setAspect(390 / 844)
@@ -118,7 +118,7 @@ describe('화면비 변경', () => {
     expect(camera.position.distanceTo(before)).toBeLessThan(1e-6)
   })
 
-  it('좌석 시점에서 바꾸면 눈 위치는 그대로고 복귀한 조감에 모든 좌석이 보인다', () => {
+  it('a change while seated keeps the eye position, and the restored overview shows every seat', () => {
     const { camera, rig } = setup()
     const seat = seatById('oval-A-1-6')
     rig.enterSeat(seat)
@@ -129,7 +129,7 @@ describe('화면비 변경', () => {
     expect(seatsOutside(camera)).toBe(0)
   })
 
-  it('사용자가 정한 방향과 상대 확대율을 유지한다', () => {
+  it('keeps the direction and relative zoom the user chose', () => {
     const { camera, controls, rig } = setup()
     const fitted = camera.position.length()
     camera.position.set(1, 1, 0).setLength(fitted / 2)

@@ -5,14 +5,14 @@ type Point = [number, number]
 
 export interface SectionShape {
   section: string
-  level: number // 첫 열 바닥이 낮은 층부터 0이다. 색을 나누는 데 쓴다.
+  level: number // 0 for the level with the lowest first-row floor. Used to alternate colors.
   outline: Point[]
   label: Point
-  // 가운데에서 잰 폭과 깊이, 폭 방향이 가로축과 이루는 각(라디안)이다. 이름표 크기를 정한다.
+  // Width and depth at the middle, and the angle of the width to the horizontal (radians). Sets the label size.
   size: { along: number; depth: number; tilt: number }
 }
 
-/** 위에서 본 평면이다. 가로는 X, 세로는 Z라 아래쪽이 +Z다. 단위는 m다. */
+/** A plan seen from above. X runs across and Z runs down, so +Z is at the bottom. Units are meters. */
 export interface SectionMap {
   sections: SectionShape[]
   field: { length: number; width: number }
@@ -21,19 +21,19 @@ export interface SectionMap {
   halfHeight: number
 }
 
-// 짧은 구역도 휘어 보이고, 한 변을 넘는 긴 구역도 모서리가 깎이지 않게 나눈다.
+// Fine enough for short sections to look curved and for sections longer than one side to keep their corners.
 const MIN_SAMPLES = 8
 const SAMPLES_PER_LAP = 256
 const MARGIN = 2
 
-/** 좌석과 같은 평면 곡선으로 구역의 바닥 모양을 만든다. 층이 겹치면 뒤에 오는 위층을 위에 그린다. */
+/** Builds section outlines from the same plan curves as the seats. Upper levels come later and draw on top where they overlap. */
 export function sectionMap(spec: StadiumSpec): SectionMap {
   const heights = [...new Set(spec.tiers.map(({ baseHeight }) => baseHeight))].sort((a, b) => a - b)
   const sections = spec.tiers.flatMap(({ plan, arc, sections, rows, rowDepth, baseHeight }) => {
     const level = heights.indexOf(baseHeight)
     const width = (arc.to - arc.from) / sections.length
     const samples = Math.max(MIN_SAMPLES, Math.ceil(width * SAMPLES_PER_LAP))
-    // 눈은 열 가운데에 있으므로 첫 열 앞과 마지막 열 뒤로 반 열씩 넓힌다.
+    // Eyes sit mid-row, so extend half a row before the first row and after the last.
     const front = -rowDepth / 2
     const back = (rows - 0.5) * rowDepth
     const at = (turn: number, depth: number): Point => {

@@ -1,9 +1,9 @@
 import type { Framing, ScreenView } from '../domain/scoreboard'
 
-const SIDE_LABEL = { side: '측면', end: '끝면' }
+const SIDE_LABEL = { side: 'side', end: 'end' }
 const FRAMING_LABEL: Record<Framing, { name: string; part: string; share: string }> = {
-  full: { name: '전신', part: '키', share: '전신이 화면 높이의 80%' },
-  closeUp: { name: '근접', part: '상반신', share: '상반신이 화면 높이의 90%' },
+  full: { name: 'Full body', part: 'Full body', share: 'a full body fills 80% of the screen height' },
+  closeUp: { name: 'Close-up', part: 'Upper body', share: 'an upper body fills 90% of the screen height' },
 }
 const FRAMINGS = Object.keys(FRAMING_LABEL) as Framing[]
 
@@ -15,7 +15,7 @@ interface ScoreboardSampleProps {
   onLook: () => void
 }
 
-/** 전광판 속 선수가 이 좌석에서 얼마나 크게 보이는지 코트 위 선수와 비교한다. */
+/** Compares how large a player on the scoreboard looks from this seat with a player on the court. */
 export function ScoreboardSample({
   screen,
   framing,
@@ -27,11 +27,11 @@ export function ScoreboardSample({
   const { height, angle, courtAngle } = screen.sizes[framing]
 
   return (
-    <div className="scoreboard-sample" role="group" aria-label="전광판 속 선수">
+    <div className="scoreboard-sample" role="group" aria-label="Players on the scoreboard">
       <button type="button" aria-pressed={looking} onClick={onLook}>
-        전광판 보기
+        Look at scoreboard
       </button>
-      <div className="looks framings" role="group" aria-label="화면 구도">
+      <div className="looks framings" role="group" aria-label="Screen framing">
         {FRAMINGS.map((id) => (
           <button
             key={id}
@@ -44,20 +44,20 @@ export function ScoreboardSample({
         ))}
       </div>
       <dl>
-        <dt>{SIDE_LABEL[screen.side]} 화면 속 {part}</dt>
-        <dd>{height.toFixed(1)}m</dd>
-        <dt>보이는 각도</dt>
+        <dt>{part} on the {SIDE_LABEL[screen.side]} screen</dt>
+        <dd>{height.toFixed(1)} m</dd>
+        <dt>Viewing angle</dt>
         <dd>{angle.toFixed(1)}°</dd>
-        <dt>코트 중앙 선수의 {part}</dt>
+        <dt>{part} at center court</dt>
         <dd>{courtAngle.toFixed(1)}°</dd>
       </dl>
       <p>
-        코트 중앙 선수의 <strong>{(angle / courtAngle).toFixed(1)}배</strong>로 보입니다.
+        Looks <strong>{(angle / courtAngle).toFixed(1)}×</strong> the size of a player at center court.
       </p>
       <p className="hint">
-        {share}를 채운다고 가정했습니다. 경기 전체를 넓게 잡은 화면에서는 선수가 더 작습니다.
-        전광판의 높이와 깊이도 추정입니다. 실제 전광판에 있는 바닥석용 안쪽 화면은 모델에 없어 바깥
-        화면만 비교합니다.
+        This assumes {share}. Players look smaller in wide shots of the whole game. The height and
+        depth of the scoreboard are also estimates. The real scoreboard has inner screens for courtside
+        seats that are not in the model, so only the outer screens are compared.
       </p>
     </div>
   )

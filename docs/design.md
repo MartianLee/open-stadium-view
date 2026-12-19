@@ -1,8 +1,8 @@
-# 경기장 모델 설계
+# Venue model design
 
-## 데이터 계약
+## Data contract
 
-아래는 구현할 TypeScript 인터페이스의 기준이다. 모든 길이는 m, 각도는 도 단위다. 원점은 피치 중앙, X는 골대 간 방향, Y는 위, Z는 그와 직각인 옆줄 관중석 방향이다.
+These TypeScript interfaces are the reference for the implementation. All lengths are in meters and angles in degrees. The origin is the center of the field, X runs goal to goal, Y is up, and Z points toward the sideline stands at a right angle to X.
 
 ```ts
 type Vec3 = [number, number, number]
@@ -13,78 +13,78 @@ interface Seat {
   section: string
   row: number
   seat: number
-  position: Vec3 // 착석한 관객의 눈 위치
-  yaw: number // 좌석이 등진 방향의 Y축 회전각(라디안)
+  position: Vec3 // Eye position of a seated spectator
+  yaw: number // Y rotation of the direction behind the seat (radians)
   lookAt: Vec3
-  fov: number // 수직 시야각
+  fov: number // Vertical field of view
 }
 
 interface Obstacle {
   id: string
   kind: 'rail' | 'pillar' | 'scoreboard'
   center: Vec3
-  size: Vec3 // 축에 정렬된 박스의 전체 폭, 높이, 깊이
+  size: Vec3 // Full width, height and depth of an axis-aligned box
 }
 
-/** 첫 열의 눈 위치가 지나는 평면 곡선이다. */
+/** Plan curve through the first row's eye positions. */
 type PlanSpec =
   | { kind: 'ellipse'; radiusX: number; radiusZ: number }
   | { kind: 'roundedRect'; halfX: number; halfZ: number; cornerRadius: number }
-  | { kind: 'chamferedRect'; halfX: number; halfZ: number; chamfer: number } // 45°로 자른 팔각형
+  | { kind: 'chamferedRect'; halfX: number; halfZ: number; chamfer: number } // Octagon with 45° corners
 
-/** 모든 열의 좌석 수가 같거나, 간격을 지키며 열 길이에 맞춰 늘어난다. */
+/** Either every row has the same number of seats, or rows gain seats with length at a fixed pitch. */
 type SeatingSpec =
   | { kind: 'fixed'; seatsPerRow: number }
   | { kind: 'pitch'; pitch: number }
 
-/** 같은 단면을 쓰는 관중석 한 덩어리다. 층이나 한쪽 스탠드를 나타낸다. */
+/** A block of stands sharing one profile: a level, or the stand on one side. */
 interface TierSpec {
   id: string
   plan: PlanSpec
-  // 바퀴 단위 구간이다. 0은 +Z, 0.25는 +X, 0.5는 -Z, 0.75는 -X 변의 가운데다.
+  // Span in turns. 0 is the middle of the +Z side, 0.25 of +X, 0.5 of -Z and 0.75 of -X.
   arc: { from: number; to: number }
-  sections: string[] // from에서 to로 가는 순서의 구역 이름. 경기장 안에서 겹치지 않는다.
-  sectionFill: number // 구역 폭에서 좌석이 차지하는 비율. 나머지는 통로다.
-  seating: SeatingSpec // 한 구역, 한 열의 좌석 수를 정한다.
+  sections: string[] // Section names in order from from to to. Unique within a venue.
+  sectionFill: number // Share of the section width taken by seats. The rest is aisle.
+  seating: SeatingSpec // Sets the number of seats in one row of one section.
   rows: number
   rowDepth: number
-  baseHeight: number // 첫 열 바닥 높이
+  baseHeight: number // Floor height of the first row
   rise: number
   eyeHeight: number
-  underside: 'ground' | 'slab' // 지면까지 채우거나 떠 있는 판으로 만든다.
+  underside: 'ground' | 'slab' // Filled down to the ground, or a floating slab.
 }
 
-/** 실내는 코트와 관중석을 나눠 천장에서 비춘다. 시간과 날씨의 영향을 받지 않는다. */
+/** Indoor venues light the court and seating separately from the ceiling. Time and weather have no effect. */
 interface IndoorLighting {
-  seatingLux: number // 관중석 구역의 평균 수평조도
-  grid: { length: number; width: number; height: number } // 조명을 다는 천장 그리드의 X, Z 폭과 높이
+  seatingLux: number // Average horizontal illuminance of the seating zone
+  grid: { length: number; width: number; height: number } // X and Z extent and height of the ceiling grid that holds the lights
 }
 
-/** 경기용 조명이다. 여러 등기구를 대표 광원 1~4개로 묶는다. */
+/** Match lighting. Groups many fixtures into 1 to 4 representative lights. */
 interface MatchLighting {
-  indoor: IndoorLighting | null // 실외는 null
-  horizontalLux: number // 경기면 평균 수평조도
-  fixtureCount: number | null // 등기구 수. 추정일 수 있으며 미상이면 null
-  lights: Array<{ position: Vec3; weight: number }> // weight는 상대 출력
-  note: string // 조명 값의 근거를 화면에 알리는 문장
+  indoor: IndoorLighting | null // null for outdoor venues
+  horizontalLux: number // Average horizontal illuminance on the field
+  fixtureCount: number | null // Number of fixtures. May be an estimate; null if unknown
+  lights: Array<{ position: Vec3; weight: number }> // weight is relative output
+  note: string // Sentence shown in the app about where the lighting values come from
 }
 
-/** 전광판 박스의 네 옆면에 붙는 화면이다. 표시 전용이며 시야 판정에는 쓰지 않는다. */
+/** Screens on the four sides of a scoreboard box. For display only, never used in the view check. */
 interface ScreenSpec {
   obstacleId: string
-  side: { width: number; height: number } // ±Z를 향하는 두 면
-  end: { width: number; height: number } // ±X를 향하는 두 면
+  side: { width: number; height: number } // The two faces toward ±Z
+  end: { width: number; height: number } // The two faces toward ±X
 }
 
 interface StadiumSpec {
   id: string
   name: string
-  note: string // 모델의 근거와 한계를 화면에 알리는 문장
-  research: string | null // 값의 근거를 적은 조사 문서의 저장소 경로. 가상 경기장은 null
+  note: string // Sentence shown in the app about the basis and limits of the model
+  research: string | null // Repository path of the research document behind the values. null for fictional venues
   sport: 'football' | 'basketball'
   field: { length: number; width: number }
-  goalLabels: { plusX: string; minusX: string } // 실제 방위에 맞춘 골대 이름
-  northTurn: number // 북쪽의 turn. 해의 방향을 정한다.
+  goalLabels: { plusX: string; minusX: string } // Goal names that match real directions
+  northTurn: number // turn of north. Sets the direction of the sun.
   lighting: MatchLighting
   tiers: TierSpec[]
   defaultFov: number
@@ -102,97 +102,97 @@ interface SeatPhotoSource {
 }
 ```
 
-로컬 공급자는 시드를 읽고 좌석을 생성한다. 향후 API도 동일한 반환 형식을 사용한다. 사진은 인터페이스만 두고 좌석 ID로 연결한다.
+The local source reads a seed and generates the seats. A future API would return the same format. Photos have only an interface and are linked by seat ID.
 
-## 평면 곡선과 층
+## Plan curves and levels
 
-- 관중석은 `TierSpec`의 목록이다. 층마다, 또는 좌우 구조가 다르면 스탠드마다 하나씩 둔다.
-- 위치는 바퀴 단위 `turn`으로 나타낸다. 0은 +Z, 0.25는 +X, 0.5는 -Z, 0.75는 -X 변의 가운데다. `arc`가 한 바퀴보다 짧으면 양 끝이 막힌 스탠드가 된다.
-- 타원은 각도를 균등하게 나누고, 둥근 사각형과 팔각형은 첫 열 둘레의 길이를 균등하게 나눈다. 뒷열은 첫 열을 바깥으로 평행하게 옮긴 곡선이다.
-- `seating`이 `fixed`이면 모든 열의 좌석 수가 같다. 구역 수 N, 구역 번호 i(0부터), 열당 좌석 수 M, 좌석 s(1부터)에 대해 turn = from + (to − from) × (i + 0.5 + sectionFill × (s − (M+1)/2) / M) / N 이다.
-- `seating`이 `pitch`이면 그 열의 구역 길이 × sectionFill 안에 간격을 지키며 들어가는 만큼 좌석을 놓는다. 뒷열이 길어지면 좌석도 늘어난다.
-- `underside`가 `ground`면 지면까지 채우고, `slab`이면 아래층 위에 떠 있는 판으로 만든다.
-- 농구의 골대 타겟은 림 중심이다. 높이는 3.048, 엔드라인에서 1.6002 안쪽이다.
+- The stands are a list of `TierSpec`. Each level has one, or each stand has one when the sides differ in structure.
+- Positions use `turn`, measured in revolutions. 0 is the middle of the +Z side, 0.25 of +X, 0.5 of -Z and 0.75 of -X. An `arc` shorter than one revolution makes a stand with closed ends.
+- An ellipse divides the angle evenly. A rounded rectangle and an octagon divide the first-row perimeter evenly by length. Back rows are the first-row curve offset outward in parallel.
+- With `fixed` `seating`, every row has the same number of seats. For N sections, section index i (from 0), M seats per row and seat s (from 1), turn = from + (to − from) × (i + 0.5 + sectionFill × (s − (M+1)/2) / M) / N.
+- With `pitch` `seating`, a row gets as many seats as fit within its section length × sectionFill at the given pitch. Longer back rows get more seats.
+- `ground` `underside` fills the stand down to the ground. `slab` makes it a floating slab above the level below.
+- Basketball goal targets are the rim centers, 3.048 high and 1.6002 inside the end line.
 
-## 실제 경기장 모델
+## Real venue models
 
-공개 자료의 수치와 추정치로 만든 단순 모델이다. 값의 출처와 확인·계산·추정 구분은 `docs/venues/`에 경기장별로 기록한다. 예매처 좌석배치도, 좌석 사진, 비공개 도면은 쓰지 않는다. 화면의 `note`로 근사 모델임을 알린다. 모든 모델은 `tests/describeVenue.ts`의 공통 검사를 통과해야 한다.
+These are simplified models built from public figures and estimates. Each venue's sources, and whether each value is confirmed, calculated or estimated, are recorded in `docs/venues/`. Ticket sellers' seating charts, seat photos and private drawings are not used. The `note` shown in the app says that the model is an approximation. Every model must pass the shared checks in `tests/describeVenue.ts`.
 
-## 가상 경기장 시드와 좌표 생성
+## Fictional stadium seed and seat coordinates
 
-- 경기장 ID는 `oval`, 피치는 105 × 68, 기본 FOV는 60°다.
-- 첫 열 반지름은 X 80, Z 54다. A부터 P까지 16구역, 각 8열, 열당 11석으로 총 1,408석이다. 열 깊이 0.85, 첫 바닥 높이 1, 열 단차 0.4, 눈높이 1.2를 사용한다.
-- 기둥 `P1`의 중심은 [0, 3, 50], 크기는 [0.6, 6, 0.6]이다. 난간 상단 바 `R1`의 중심은 [0, 2.1, 52], 크기는 [16, 0.08, 0.08]이다.
-- 구역 인덱스 i는 0부터, 열 r과 좌석 s는 1부터 시작한다. 구역 수 N, 열당 좌석 수 M에 대해 θ = 2π × (i + 0.9 × (s − (M+1)/2) / M) / N 이다. 구역 사이에는 통로를 남긴다.
-- d = (r−1) × rowDepth, 위치는 [(radiusX+d)sinθ, baseHeight+(r−1)rise+eyeHeight, (radiusZ+d)cosθ]다. 좌석 메시는 눈보다 낮게 배치한다.
-- ID는 `stadiumId-section-row-seat` 형식이다. 예를 들어 `oval-A-1-6`의 눈 위치는 [0, 2.2, 54]다. 기본 lookAt은 [0, 0, 0]이다.
+- The venue ID is `oval`, the pitch is 105 × 68, and the default field of view is 60°.
+- The first-row radii are X 80 and Z 54. There are 16 sections from A to P with 8 rows each and 11 seats per row, 1,408 seats in total. Row depth is 0.85, the first floor height is 1, the rise per row is 0.4 and the eye height is 1.2.
+- Pillar `P1` is centered at [0, 3, 50] with size [0.6, 6, 0.6]. The top rail bar `R1` is centered at [0, 2.1, 52] with size [16, 0.08, 0.08].
+- Section index i starts at 0; row r and seat s start at 1. For N sections and M seats per row, θ = 2π × (i + 0.9 × (s − (M+1)/2) / M) / N. This leaves aisles between sections.
+- With d = (r−1) × rowDepth, the position is [(radiusX+d)sinθ, baseHeight+(r−1)rise+eyeHeight, (radiusZ+d)cosθ]. Seat meshes sit below the eye.
+- IDs have the form `stadiumId-section-row-seat`. For example, the eye position of `oval-A-1-6` is [0, 2.2, 54]. The default lookAt is [0, 0, 0].
 
-## 선택과 카메라
+## Selection and camera
 
-조감에서는 피치와 전체 스탠드가 화면에 들어오도록 카메라를 맞춘다. 회전과 확대를 허용한다. 캔버스 기준 포인터 좌표를 정규화하고 좌석 InstancedMesh의 instanceId를 좌석 ID로 변환한다. 드래그가 끝날 때 클릭으로 처리하지 않는다. 관중석, 난간, 기둥, 골대 뒤의 좌석은 고르지 않지만, 조감에서 비쳐 보이는 전광판 뒤의 좌석은 고를 수 있다. 구역·열·번호 폼의 ‘시야 보기’도 같은 선택 함수를 호출한다.
+In the overview, the camera fits the pitch and all the stands in view. Rotation and zoom are allowed. Pointer coordinates are normalized to the canvas, and the instanceId of the seat InstancedMesh is converted to a seat ID. The end of a drag is not a click. Seats behind stands, rails, pillars and goals are not picked, but seats behind the scoreboard can be, because it is see-through in the overview. "View from seat" in the section, row and seat form calls the same selection function.
 
-폼의 ‘지도에서 구역 고르기’는 위에서 본 구역 지도를 연다. 도형은 `src/domain/sectionMap.ts`가 좌석과 같은 평면 곡선으로 만들고 UI는 그리기만 한다. 오른쪽이 +X, 아래쪽이 +Z라 조감과 방향이 같다. 층이 겹쳐 보이는 곳은 위층을 위에 그린다. 구역을 누르면 폼의 구역이 바뀌고, 그 구역에 없는 열이나 번호는 가장 가까운 값으로 조정된다. 보고 있는 좌석은 ‘시야 보기’를 누를 때까지 그대로다. 예매처의 배치도는 쓰지 않으며 판매 여부를 나타내지 않는다.
+"Choose section on map" in the form opens a map of the sections seen from above. `src/domain/sectionMap.ts` builds the outlines from the same plan curves as the seats, and the UI only draws them. Right is +X and down is +Z, matching the overview. Where levels overlap, the upper level is drawn on top. Pressing a section changes the section in the form, and a row or seat the section lacks snaps to the nearest value. The current seat stays the same until "View from seat" is pressed. The map does not use ticket sellers' seating charts or show availability.
 
-선택 시 조감 카메라 위치와 컨트롤 타겟을 저장하고 OrbitControls를 끈다. 카메라를 position에 놓고 lookAt을 적용한다. 중앙과 양 골대 사이에서 시선을 바꿀 수 있다. 축구는 골대 중앙 [±length/2, 1.22, 0], 농구는 림 중심 [±(length/2 − 1.6002), 3.048, 0]을 본다. FOV는 35~90°로 조절하고 투영 행렬을 갱신한다. 전체 보기로 복귀하면 조감의 카메라와 컨트롤을 복원한다.
+Selecting a seat saves the overview camera position and the control target and turns OrbitControls off. The camera moves to position and applies lookAt. The look direction can switch between the center and both goals: the middle of the goal at [±length/2, 1.22, 0] in football, and the rim center at [±(length/2 − 1.6002), 3.048, 0] in basketball. The field of view can be set from 35° to 90°, and the projection matrix is updated. Returning to the overview restores its camera and controls.
 
-## 주소와 공유
+## Address and sharing
 
-화면 상태를 주소에 담아 같은 좌석을 다시 열 수 있게 한다. 주소는 `?stadium=oval&seat=oval-A-1-6&time=night&weather=rain` 형식이다.
+The address holds the view state so the same seat can be opened again. It looks like `?stadium=oval&seat=oval-A-1-6&time=night&weather=rain`.
 
-- `seat`은 좌석 ID 그대로다. `stadium`이 없으면 좌석 ID의 앞부분으로 경기장을 찾는다. `time`은 day·evening·night, `weather`는 clear·cloudy·rain·fog이며 기본값은 생략한다.
-- 경기장이나 좌석이 바뀌면 방문 기록을 남기고, 시간과 날씨만 바뀌면 지금 기록을 고친다.
-- 없는 좌석이나 경기장은 비슷한 것으로 바꾸지 않고 찾지 못했다고 알린다.
-- 시선, 시야각, 전광판 구도, 무작위인 선수 배치는 담지 않는다. 판정은 이 값들과 상관없다.
-- ‘결과 복사’는 `SeatReport`를 글로 바꿔 판정, 거리, 한계, 조사 문서, 주소를 함께 클립보드에 넣는다. 외부로 보내지 않는다.
+- `seat` is the seat ID as is. Without `stadium`, the start of the seat ID identifies the venue. `time` is day, evening or night, and `weather` is clear, cloudy, rain or fog. Default values are left out.
+- Changing the venue or seat adds a history entry. Changing only the time or weather edits the current entry.
+- An unknown seat or venue is reported as not found, not replaced with a similar one.
+- Look direction, field of view, scoreboard framing and the random player placement are left out. None of them affects the verdict.
+- "Copy result" turns the `SeatReport` into text and puts the verdict, distances, limits, research document and address on the clipboard. Nothing is sent elsewhere.
 
-`scripts/seat.mjs`는 같은 데이터와 `inspectSeat`로 브라우저 없이 보고서를 만든다. 앱의 TypeScript를 그대로 쓰려고 Vite로 불러오며 포트는 열지 않는다.
+`scripts/seat.mjs` builds reports from the same data and `inspectSeat` without a browser. It loads the app's TypeScript through Vite and opens no port.
 
-## 선수 모형
+## Player figures
 
-좌석에서 거리와 크기를 가늠하기 위한 표시 전용 모형이다. 키 1.80, 폭 0.50, 깊이 0.30은 가정값이며 실제 인물이나 구단을 나타내지 않는다. 축구는 팀당 11명, 농구는 팀당 5명을 1m 격자에서 겹치지 않게 무작위로 뽑는다. 배치는 `StadiumSpec`의 `sport`와 `field`, 정수 시드로 정해지고 데이터 계약에는 저장하지 않는다. 시드는 장면을 만들 때 한 번 뽑으므로 좌석, 시선, 시야각을 바꿔도 배치가 유지되고 경기장을 다시 열면 바뀐다. 시야 판정의 장애물과 좌석 선택의 가림 대상에는 넣지 않는다.
+These display-only figures help judge distance and size from a seat. The height of 1.80, width of 0.50 and depth of 0.30 are assumptions, and the figures do not represent real people or clubs. Football has 11 players per team and basketball has 5, picked at random from a 1 m grid without overlap. The placement depends on the `sport` and `field` of the `StadiumSpec` and an integer seed, and is not stored in the data contract. The seed is drawn once when the scene is created, so the placement stays the same when the seat, look direction or field of view changes, and changes when the venue is reopened. Players are not obstacles in the view check and do not hide seats from picking.
 
-## 경기 시간과 날씨
+## Match time and weather
 
-같은 좌석을 다른 조건에서 비교하기 위한 표시다. 시간은 낮·저녁·밤, 날씨는 맑음·흐림·비·안개이고 기본은 낮·맑음이다. 밝기와 해의 고도는 모두 화면 비교용 가정값이다.
+These settings compare the same seat under different conditions. Time is day, evening or night. Weather is clear, cloudy, rain or fog. The default is a clear day. All brightness values and sun heights are assumptions for visual comparison.
 
-| 시간 | 해의 방향 | 해 | 하늘 | 경기 조명 출력 |
+| Time | Sun direction | Sun | Sky | Match light output |
 |---|---|---|---|---|
-| 낮 | 남쪽 50° | 2 | 2 | 0% |
-| 저녁 | 서쪽 10° | 0.6 | 0.8 | 50% |
-| 밤 | 없음 | 0 | 0.25 | 100% |
+| Day | South, 50° | 2 | 2 | 0% |
+| Evening | West, 10° | 0.6 | 0.8 | 50% |
+| Night | None | 0 | 0.25 | 100% |
 
-- 해의 방향은 `northTurn`으로 정한다. 흐림·비·안개는 해의 세기에 0.35·0.2·0.15를 곱한다.
-- 경기 조명은 `lighting`의 대표 광원을 쓴다. 경기면을 5 × 5로 나눈 칸의 중심에서 weight × 높이 ÷ 거리³을 광원별로 더하고, 그 평균을 K라 한다. 광원의 세기는 horizontalLux × weight ÷ K × 출력 × (2 ÷ 1500)이다. 경기 조명만 보면 경기장끼리의 조도 비는 평균 조도의 비와 같고, 1500 lux가 세기 2다. 화면의 밝기에는 하늘빛과 재질도 더해지므로 같은 비가 되지는 않는다.
-- 실내 경기장은 `lighting.indoor`가 있으며 시간과 날씨에 상관없이 두 구역으로 비춘다. 코트 구역은 대표 광원을 천장 그리드에 달아 위 식으로 계산한다. 관중석 구역은 천장 전체에 퍼진 빛으로 보고, 해 없이 하늘의 세기를 seatingLux × (2 ÷ 1500)으로 둔다. 이 빛은 코트에도 닿는다. 천장의 등 배열은 빛을 내지 않는 표시이며, 조감에서는 코트를 가리지 않게 숨긴다.
-- 경기 조명은 거리 제곱에 반비례하는 SpotLight다. 경기면 네 모서리까지 온전히 비추고 그 바깥은 어두워진다. 광원 자리에는 표시용 구를 둔다. 그림자는 계산하지 않아 지붕이나 관중석이 해를 막지 않는다.
-- 흐림·비·안개는 배경을 회색으로 35·50·65% 섞는다. 비와 안개는 배경색 안개의 밀도 d를 0.004, 0.01로 둔다. 시선 방향으로 잰 깊이 r에서 남는 대비는 exp(−(d × r)²)이며, 화면 중앙의 100m에서 비는 약 85%, 안개는 약 37%다. 화면 가장자리는 같은 거리라도 깊이가 짧아 조금 더 또렷하다. 실제 기상 가시거리를 재현한 값이 아니다.
-- 안개는 좌석 시점에서만 켠다. 조감은 멀리서 보므로 켜면 좌석을 고를 수 없다.
-- 비는 경기면 위에만 내린다. 시스템에서 움직임 줄이기를 켜면 멈춘 빗줄기를 보여 준다.
-- 시간과 날씨는 시야 판정과 좌석 선택에 영향을 주지 않는다.
+- `northTurn` sets the sun's direction. Cloudy, rain and fog multiply the sun's intensity by 0.35, 0.2 and 0.15.
+- Match lighting uses the representative lights in `lighting`. Divide the field into 5 × 5 cells, sum weight × height ÷ distance³ over the lights at each cell center, and call the average K. A light's intensity is horizontalLux × weight ÷ K × output × (2 ÷ 1500). For match lighting alone, the ratio between venues equals the ratio of their average illuminance, and 1500 lux is intensity 2. Sky light and materials also add to on-screen brightness, so its ratio differs.
+- Indoor venues have `lighting.indoor` and light two zones regardless of time and weather. The court zone hangs the representative lights at the ceiling grid and uses the formula above. The seating zone is treated as light spread over the whole ceiling, with no sun and a sky intensity of seatingLux × (2 ÷ 1500). This light also reaches the court. The lamp array on the ceiling is only a display that gives off no light, and it is hidden in the overview so it does not cover the court.
+- Match lights are SpotLights that fall off with distance squared. They fully light the four corners of the field and fade beyond them. A sphere marks each light's position. Shadows are not computed, so roofs and stands do not block the sun.
+- Cloudy, rain and fog mix 35%, 50% and 65% gray into the background. Rain and fog use background-colored fog with density d of 0.004 and 0.01. The contrast left at depth r along the look direction is exp(−(d × r)²), which at 100 m in the center of the view is about 85% in rain and 37% in fog. At the edges of the view, the same distance has less depth, so it looks slightly clearer. These values do not reproduce real meteorological visibility.
+- Fog is on only in the view from a seat. The overview is far away, so fog would make seats impossible to pick.
+- Rain falls only over the field. With the system's reduced-motion setting on, the rain stands still.
+- Time and weather do not affect the verdict or seat picking.
 
-## 전광판 화면
+## Scoreboard screens
 
-`screens`가 있는 경기장은 해당 장애물 박스의 네 옆면 중앙에 선수 모형의 정지 이미지를 띄운다. 표시 전용이며 판정과 좌석 선택의 가림 대상에 넣지 않는다. 화면은 좌석 시점에서만 보이고, 전광판이 비치는 조감에서는 숨긴다. 이미지는 장면을 만들 때 별도 장면에서 패널 비율 두 가지와 구도 두 가지, 네 장을 한 번만 찍고, WebGL 컨텍스트가 복구되면 다시 찍는다. 재질은 조명과 안개의 영향을 받지 않는다.
+Venues with `screens` show still images of a player figure centered on the four sides of that obstacle's box. The screens are display only and are not included in verdicts or in what hides seats from picking. They appear only in the view from a seat and are hidden in the overview, where the scoreboard is see-through. Four images, for two panel ratios and two framings, are captured once in a separate scene when the scene is created, and again when the WebGL context is restored. Their material ignores lights and fog.
 
-구도는 둘 다 가정이다.
+Both framings are assumptions.
 
-| 구도 | 화면에 담는 부위 | 화면 높이에서 차지하는 비율 |
+| Framing | Part shown on the screen | Share of the screen height |
 |---|---|---|
-| 전신 | 발끝부터 정수리까지 1.8 | 80%, 위아래 여백 10%씩 |
-| 근접 | 높이 0.8에서 자른 상반신 1.0 | 90%, 위 여백 10% |
+| Full body | 1.8, from the feet to the top of the head | 80%, with 10% margins above and below |
+| Close-up | 1.0 of upper body, cut at a height of 0.8 | 90%, with a 10% margin above |
 
-좌석의 기준 면은 화면 중심에서 눈으로 가는 방향과 바깥 법선이 가장 가까운 면이다. 보이는 각도는 눈에서 그 부위의 아래 끝과 정수리로 가는 두 벡터 a, b에 대해 atan2(|a × b|, a · b)이며, 비스듬히 올려다볼 때 줄어드는 크기까지 반영한다. 비교 대상은 코트 중앙 [0, 0, 0]에 선 1.8 선수의 같은 부위다. 무작위로 선 선수의 위치와 현재 시선, FOV는 이 값에 영향을 주지 않는다. 계산은 `src/domain/scoreboard.ts`가 맡고 UI는 결과만 표시한다.
+A seat's reference face is the one whose outward normal is closest to the direction from the screen center to the eye. The viewing angle is atan2(|a × b|, a · b) for the vectors a and b from the eye to the bottom of the visible part and the top of the head, so it includes the shrinking seen when looking up at a slant. The comparison is the same part of a 1.8 player standing at center court [0, 0, 0]. The positions of the randomly placed players, the current look direction and the field of view do not affect these values. `src/domain/scoreboard.ts` does the calculation and the UI only shows the result.
 
-## 시야 검사
+## View check
 
-좌석 선택 시 눈 위치에서 세 타겟까지 각각 정규화된 방향으로 Raycaster를 쏜다. near는 0.001, far는 타겟 거리에서 0.001을 뺀 값이다. 장면의 월드 행렬을 먼저 갱신하고 장애물 메시만 검사한다. 각 타겟의 첫 교차 장애물 ID를 기록한다.
+When a seat is selected, a Raycaster is cast from the eye in the normalized direction of each of the three targets. near is 0.001 and far is the target distance minus 0.001. The scene's world matrices are updated first, and only obstacle meshes are checked. The ID of the first obstacle hit is recorded for each target.
 
-결과는 `SeatReport` 하나로 만들고 화면, 상태 알림, 복사하는 글, 명령줄이 함께 쓴다.
+The result is a single `SeatReport` shared by the app, the status message, the copied text and the command line.
 
-| 판정 | 조건 |
+| Verdict | Condition |
 |---|---|
-| `blocked` 일부 시야 방해 | 한 곳이라도 가린다. 가려진 타겟과 장애물명을 표시한다. |
-| `clear` 방해 없음 | 검사한 장애물이 있고 모두 열려 있다. 검사한 장애물 수를 표시한다. |
-| `no-obstacles` 판정할 장애물 없음 | 모델에 장애물이 없다. 가리는 것이 없다는 뜻이 아니다. |
+| `blocked` Partly obstructed | At least one target is blocked. Shows the blocked targets and the obstacle names. |
+| `clear` No obstruction | Obstacles were checked and every target is open. Shows the number of obstacles checked. |
+| `no-obstacles` No obstacles to check | The model has no obstacles. This does not mean nothing blocks the view. |
 
-판정을 전하는 문장에는 언제나 추정임을 함께 적는다. 현재 시선과 FOV는 판정에 영향을 주지 않는다. 선수, 관중, 실제 시설물의 가시성은 보장하지 않는다.
+Every sentence that gives a verdict also says it is an estimate. The current look direction and field of view do not affect the verdict. It does not guarantee that players, crowds or real structures leave the view clear.

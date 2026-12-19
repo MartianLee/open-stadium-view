@@ -1,7 +1,7 @@
-# Open Stadium View 작업 지침
+# Open Stadium View working rules
 
-1. [작업 큐](docs/superpowers/plans/2026-12-16-stadium-view.md)의 첫 미완료 티켓 하나만 수행한다. [설계](docs/design.md)의 관련 절과 중단 메모를 확인한다. 검증 후 해당 티켓만 갱신하고 종료한다. 다음 티켓 실행, 재귀 호출, 별도 에이전트 실행은 하지 않는다.
-2. Vite + React + TypeScript + Three.js, npm, Vitest를 기본으로 한다. 기존 문서를 보존하고 필요한 설정 파일만 추가한다. 각 폴더에 첫 파일을 추가할 때 해당 .gitkeep을 제거한다.
-3. 외부 예매처 좌석배치도, 좌석 시야 사진, 비공개 도면, 실시간 예매·가격 데이터를 사용하지 않는다. 실제 경기장은 공개 자료의 수치만 쓰고, `docs/venues/`에 출처와 확인·계산·추정 구분을 기록한 뒤 자체 파라미터와 기본 도형으로 생성한다. DB, 서버, 사진 업로드는 범위 밖이다.
-4. 좌석 ID 하나로 선택 상태를 관리한다. UI가 시드를 직접 읽거나 좌표를 재계산하지 않게 한다. 장애물 렌더링과 판정은 같은 메시를 쓴다.
-5. 좌표와 판정은 테스트를 먼저 작성한다. 작업을 마치면 테스트, 빌드, 브라우저 확인 결과를 구분해 보고한다. 실행하지 못한 항목은 체크하지 않고 이유를 기록한다.
+1. Do only the first open ticket in the [ticket queue](docs/superpowers/plans/2026-12-16-stadium-view.md). Check the related sections of the [design](docs/design.md) and the handoff notes. After verification, update only that ticket and stop. Do not run the next ticket, call yourself recursively, or start separate agents.
+2. Use Vite + React + TypeScript + Three.js, npm and Vitest. Keep existing documents and add only the configuration files you need. When you add the first file to a folder, remove its .gitkeep.
+3. Do not use ticket sellers' seating charts, photos of the view from seats, private drawings, or live booking and price data. For real venues, use only figures from public sources. Record the sources and whether each value is confirmed, calculated or estimated in `docs/venues/`, then generate the venue from our own parameters and basic shapes. Databases, servers and photo uploads are out of scope.
+4. Manage the selection with a single seat ID. The UI must not read seeds directly or recompute coordinates. Obstacle rendering and verdicts use the same meshes.
+5. Write tests first for coordinates and verdicts. When you finish, report the test, build and browser results separately. Do not check off anything you could not run, and record why.

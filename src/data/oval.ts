@@ -2,12 +2,12 @@ import type { StadiumSpec } from '../domain/types'
 
 export const oval: StadiumSpec = {
   id: 'oval',
-  name: '가상 타원 경기장',
-  note: '자체 파라미터로 만든 가상의 경기장입니다.',
+  name: 'Fictional Oval Stadium',
+  note: 'A fictional stadium built from made-up parameters.',
   research: null,
   sport: 'football',
   field: { length: 105, width: 68 },
-  goalLabels: { plusX: '동쪽 골대', minusX: '서쪽 골대' },
+  goalLabels: { plusX: 'East goal', minusX: 'West goal' },
   northTurn: 0.5,
   lighting: {
     indoor: null,
@@ -19,13 +19,13 @@ export const oval: StadiumSpec = {
       { position: [-60, 30, 40], weight: 1 },
       { position: [-60, 30, -40], weight: 1 },
     ],
-    note: '조명 위치와 밝기는 가정값입니다.',
+    note: 'Light positions and brightness are assumptions.',
   },
   tiers: [
     {
       id: 'main',
       plan: { kind: 'ellipse', radiusX: 80, radiusZ: 54 },
-      // A구역의 가운데가 +Z에 오도록 반 구역만큼 앞에서 시작한다.
+      // Start half a section early so the middle of section A lies on +Z.
       arc: { from: -1 / 32, to: 31 / 32 },
       sections: [...'ABCDEFGHIJKLMNOP'],
       sectionFill: 0.9,

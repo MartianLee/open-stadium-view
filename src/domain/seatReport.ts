@@ -1,6 +1,6 @@
 import type { TargetId } from './targets'
 
-/** 장애물이 없는 모델은 가리는 것이 없다고 말할 근거가 없어 clear와 나눈다. */
+/** A model without obstacles gives no grounds to say nothing blocks the view, so keep it apart from clear. */
 export type Verdict = 'blocked' | 'clear' | 'no-obstacles'
 
 export interface SeatReport {
@@ -8,8 +8,8 @@ export interface SeatReport {
     id: string
     name: string
     model: 'fictional' | 'approximate'
-    note: string // 모델의 근거와 한계
-    research: string | null // 값의 출처와 확인·계산·추정 구분을 적은 문서
+    note: string // Basis and limits of the model
+    research: string | null // Document with sources and the confirmed, calculated or estimated status of each value
   }
   seat: { id: string; section: string; row: number; number: number }
   verdict: Verdict
@@ -17,55 +17,55 @@ export interface SeatReport {
   targets: Array<{
     id: TargetId
     label: string
-    distance: number // 눈에서 지점까지의 직선거리(m)
+    distance: number // Straight-line distance from the eye to the point (m)
     obstacle: { id: string; name: string } | null
   }>
   limits: string
 }
 
 export const VERDICT_LABEL: Record<Verdict, string> = {
-  blocked: '일부 시야 방해',
-  clear: '방해 없음',
-  'no-obstacles': '판정할 장애물 없음',
+  blocked: 'Partly obstructed',
+  clear: 'No obstruction',
+  'no-obstacles': 'No obstacles to check',
 }
 
 export const LIMITS =
-  '중앙과 양 골대, 세 지점만 검사한 추정입니다. 앞사람, 선수 모형, 모델에 없는 시설물, 조명과 날씨는 반영하지 않습니다.'
+  'An estimate that checks only three points: the center and both goals. People in front, player figures, structures missing from the model, lighting and weather are not considered.'
 
 export const seatName = ({ section, row, number }: SeatReport['seat']) =>
-  `${section}구역 ${row}열 ${number}번`
+  `Section ${section}, Row ${row}, Seat ${number}`
 
-/** 판정의 근거를 문장 목록으로 만든다. */
+/** Explains the verdict as a list of sentences. */
 export function explainVerdict({ verdict, checkedObstacles, targets }: SeatReport): string[] {
   if (verdict === 'no-obstacles') {
-    return ['모델에 장애물이 없어 가리는 것이 있는지 알 수 없습니다.']
+    return ['The model has no obstacles, so it cannot tell whether anything blocks the view.']
   }
   if (verdict === 'clear') {
-    return [`모델에 넣은 장애물 ${checkedObstacles}개가 세 지점을 가리지 않습니다.`]
+    return [`Modeled obstacles checked: ${checkedObstacles}. None blocks any of the three points.`]
   }
   return targets.flatMap(({ label, obstacle }) =>
-    obstacle ? [`${label}: ${obstacle.name}에 가림`] : [],
+    obstacle ? [`${label}: blocked by ${obstacle.name}`] : [],
   )
 }
 
-/** 화면 낭독기에 알리는 한 줄이다. 이 줄만 읽어도 추정임을 알 수 있게 한다. */
+/** One line for screen readers. It must be clear from this line alone that the result is an estimate. */
 export function announceReport(report: SeatReport): string {
   const reasons = explainVerdict(report).join(', ').replace(/\.$/, '')
   const verdict = VERDICT_LABEL[report.verdict]
-  return `${seatName(report.seat)}, ${verdict}. ${reasons}. 단순 모델의 추정입니다.`
+  return `${seatName(report.seat)}: ${verdict}. ${reasons}. Estimate from a simplified model.`
 }
 
-/** 다른 사람이나 AI에게 그대로 건넬 수 있도록 근거와 한계를 함께 적는다. */
+/** Includes the basis and limits so it can be handed to another person or an AI as is. */
 export function formatReport(report: SeatReport, link?: string): string {
   const { stadium, seat, verdict, targets, limits } = report
   return [
-    `${stadium.name} ${seatName(seat)} (${seat.id})`,
-    `판정: ${VERDICT_LABEL[verdict]}`,
+    `${stadium.name}, ${seatName(seat)} (${seat.id})`,
+    `Verdict: ${VERDICT_LABEL[verdict]}`,
     ...explainVerdict(report).map((reason) => `- ${reason}`),
-    `거리: ${targets.map(({ label, distance }) => `${label} ${distance.toFixed(1)}m`).join(', ')}`,
-    `한계: ${limits}`,
-    `모델: ${stadium.note}`,
-    ...(stadium.research ? [`근거: 저장소의 ${stadium.research}`] : []),
-    ...(link ? [`화면: ${link}`] : []),
+    `Distance: ${targets.map(({ label, distance }) => `${label} ${distance.toFixed(1)} m`).join(', ')}`,
+    `Limits: ${limits}`,
+    `Model: ${stadium.note}`,
+    ...(stadium.research ? [`Sources: ${stadium.research} in the repository`] : []),
+    ...(link ? [`View: ${link}`] : []),
   ].join('\n')
 }

@@ -2,14 +2,14 @@ import { BoxGeometry, Mesh, MeshLambertMaterial } from 'three'
 import type { Obstacle } from '../domain/types'
 
 const KIND_LABEL: Record<Obstacle['kind'], string> = {
-  rail: '난간',
-  pillar: '기둥',
-  scoreboard: '전광판',
+  rail: 'rail',
+  pillar: 'pillar',
+  scoreboard: 'scoreboard',
 }
 
 export const obstacleName = ({ kind, id }: Obstacle) => `${KIND_LABEL[kind]} ${id}`
 
-/** 화면 표시와 시야 판정에 함께 쓰는 메시다. mesh.name이 장애물 ID다. */
+/** Meshes shared by the display and the view check. mesh.name is the obstacle ID. */
 export function createObstacleMeshes(obstacles: Obstacle[]): Mesh[] {
   return obstacles.map(({ id, kind, center, size }) => {
     const mesh = new Mesh(

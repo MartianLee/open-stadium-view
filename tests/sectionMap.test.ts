@@ -4,7 +4,7 @@ import { sectionMap } from '../src/domain/sectionMap'
 
 type Point = [number, number]
 
-/** 점에서 오른쪽으로 그은 반직선이 변과 만나는 횟수로 안팎을 가린다. */
+/** Tells inside from outside by counting how often a ray to the right crosses the edges. */
 function contains(outline: Point[], [x, y]: Point) {
   let inside = false
   outline.forEach(([ax, ay], index) => {
@@ -14,14 +14,14 @@ function contains(outline: Point[], [x, y]: Point) {
   return inside
 }
 
-describe.each(localStadium.list())('$name 구역 지도', ({ id }) => {
-  it('모든 구역이 좌석 생성 순서대로 한 번씩 나온다', async () => {
+describe.each(localStadium.list())('$name section map', ({ id }) => {
+  it('lists every section once, in seat generation order', async () => {
     const { spec, seats } = await localStadium.load(id)
     const names = sectionMap(spec).sections.map(({ section }) => section)
     expect(names).toEqual([...new Set(seats.map(({ section }) => section))])
   })
 
-  it('좌석과 이름표는 자기 구역 도형 안에 있다', async () => {
+  it("seats and labels lie inside their own section's outline", async () => {
     const { spec, seats } = await localStadium.load(id)
     const shapes = new Map(sectionMap(spec).sections.map((shape) => [shape.section, shape]))
     const outside = seats
@@ -33,7 +33,7 @@ describe.each(localStadium.list())('$name 구역 지도', ({ id }) => {
     }
   })
 
-  it('도형은 지도 범위 안에 있고 경기 공간과 겹치지 않는다', async () => {
+  it('outlines stay within the map and do not overlap the field', async () => {
     const { spec } = await localStadium.load(id)
     const { sections, halfWidth, halfHeight, field } = sectionMap(spec)
     expect(field).toEqual(spec.field)

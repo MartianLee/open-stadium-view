@@ -22,10 +22,10 @@ export function App() {
   const [initial] = useState(readAddress)
   const [stadiumId, setStadiumId] = useState(initial.stadiumId)
   const [loaded, setLoaded] = useState<{ spec: StadiumSpec; seats: Seat[] } | null>(null)
-  // 새 경기장을 불러오는 동안 이전 경기장의 좌석을 고를 수 없게 한다.
+  // Seats of the previous venue must not be selectable while a new venue loads.
   const stadium = loaded?.spec.id === stadiumId ? loaded : null
   const [error, setError] = useState<string | null>(null)
-  // 좌석 ID가 있으면 좌석 시점, 없으면 조감이다.
+  // A seat ID means the view from that seat; null means the overview.
   const [selectedId, setSelectedId] = useState(initial.seatId)
   const [conditions, setConditions] = useState(initial.conditions)
   const [sight, setSight] = useState<{
@@ -37,7 +37,7 @@ export function App() {
   const selected = stadium?.seats.find((seat) => seat.id === selectedId) ?? null
   const missingSeat = stadium !== null && selectedId !== null && !selected
 
-  // 뒤로 가기와 앞으로 가기로 돌아온 주소를 화면에 적용한다.
+  // Apply the address restored by the back and forward buttons.
   useEffect(() => {
     const restore = () => {
       const view = readAddress()
@@ -49,7 +49,7 @@ export function App() {
     return () => window.removeEventListener('popstate', restore)
   }, [])
 
-  // 경기장이나 좌석이 바뀌면 방문 기록을 남기고, 시간과 날씨만 바뀌면 지금 기록을 고친다.
+  // A new venue or seat adds a history entry; a time or weather change only edits the current one.
   useEffect(() => {
     const before = readAddress()
     const search = formatViewState({ stadiumId, seatId: selectedId, conditions }, STADIUM_IDS)
@@ -61,14 +61,14 @@ export function App() {
 
   useEffect(() => {
     let active = true
-    // 좌석만 옮길 때는 지우지 않는다. 3D 화면을 열지 못한 상태가 그대로이기 때문이다.
+    // Not cleared when only the seat changes, because a failed 3D view stays failed.
     setError(null)
     localStadium.load(stadiumId).then(
       (next) => active && setLoaded(next),
       (reason: unknown) => {
         if (!active) return
         setLoaded(null)
-        setError(`경기장을 불러오지 못했습니다. ${reason}`)
+        setError(`Could not load the venue. ${reason}`)
       },
     )
     return () => {
@@ -81,7 +81,7 @@ export function App() {
     try {
       viewerRef.current = createViewer(containerRef.current, stadium, setSelectedId)
     } catch (reason) {
-      setError(`3D 화면을 열지 못했습니다. WebGL 2를 지원하는 브라우저인지 확인하세요. ${reason}`)
+      setError(`Could not open the 3D view. Check that your browser supports WebGL 2. ${reason}`)
       return
     }
     return () => {
@@ -90,7 +90,7 @@ export function App() {
     }
   }, [stadium])
 
-  // 장면을 다시 만들면 처음 조건으로 돌아가므로 경기장이 바뀔 때도 전한다.
+  // A rebuilt scene starts with the default conditions, so send them when the venue changes too.
   useEffect(() => {
     viewerRef.current?.setEnvironment(conditions)
   }, [stadium, conditions])
@@ -109,21 +109,21 @@ export function App() {
     })
   }, [selected])
 
-  // 경기장을 다시 열어도 고른 구도를 새 화면에 적용한다.
+  // Apply the chosen framing to the new screens when a venue is reopened.
   useEffect(() => viewerRef.current?.showFraming(framing), [framing, stadium])
 
   const exitSeat = () => {
     setSelectedId(null)
-    // 누른 버튼이 패널과 함께 사라지므로 포커스를 폼으로 옮긴다.
+    // The pressed button disappears with the panel, so move focus to the form.
     pickerButtonRef.current?.focus()
   }
 
-  // 주소창에는 앱과 무관한 값이 붙어 있을 수 있어 화면 상태만으로 공유할 주소를 만든다.
+  // The address bar may hold values unrelated to the app, so build the shared URL from the view state only.
   const { origin, pathname } = window.location
   const shareUrl =
     origin + pathname + formatViewState({ stadiumId, seatId: selectedId, conditions }, STADIUM_IDS)
 
-  // 이전 좌석의 판정이 잠깐이라도 보이지 않도록 ID가 맞을 때만 쓴다.
+  // Use the verdict only when the ID matches, so the previous seat's never shows even briefly.
   const current = selected && sight?.report.seat.id === selected.id ? sight : null
 
   return (
@@ -132,19 +132,19 @@ export function App() {
         className="viewer"
         ref={containerRef}
         role="img"
-        aria-label="3D 경기장. 좌석 선택 폼으로도 같은 좌석을 고를 수 있습니다."
+        aria-label="3D stadium. The seat form selects the same seats."
       />
-      <p className="visually-hidden" role="status" aria-label="시야 판정">
+      <p className="visually-hidden" role="status" aria-label="View verdict">
         {current && announceReport(current.report)}
       </p>
       <aside className="sidebar">
         <h1>Open Stadium View</h1>
         {error && <p role="alert">{error}</p>}
         {missingSeat && (
-          <p role="alert">주소의 좌석 {selectedId}을(를) 이 경기장 모델에서 찾지 못했습니다.</p>
+          <p role="alert">Seat {selectedId} from the address does not exist in this venue model.</p>
         )}
         <label>
-          경기장
+          Venue
           <select
             value={stadiumId}
             onChange={(event) => {
@@ -154,7 +154,7 @@ export function App() {
           >
             {!STADIUM_IDS.includes(stadiumId) && (
               <option value={stadiumId} disabled>
-                없는 경기장
+                Unknown venue
               </option>
             )}
             {STADIUMS.map(({ id, name }) => (
@@ -199,7 +199,7 @@ export function App() {
           />
         )}
         {!selected && !error && (
-          <p className="hint">드래그로 회전하고 휠로 확대한 뒤 좌석을 클릭하세요.</p>
+          <p className="hint">Drag to rotate, scroll to zoom, then click a seat.</p>
         )}
       </aside>
     </main>

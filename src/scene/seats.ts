@@ -6,7 +6,7 @@ const SEAT_HEIGHT = 0.8
 const MAX_WIDTH = 0.8
 const MAX_DEPTH = 0.55
 
-/** 좌석을 한 메시로 묶는다. seatIds[instanceId]가 그 인스턴스의 좌석 ID다. */
+/** Groups seats into one mesh. seatIds[instanceId] is the seat ID of that instance. */
 export function createSeatMesh(spec: StadiumSpec, seats: Seat[]) {
   const mesh = new InstancedMesh(
     new BoxGeometry(1, 1, 1),
@@ -15,7 +15,7 @@ export function createSeatMesh(spec: StadiumSpec, seats: Seat[]) {
   )
   mesh.name = 'seats'
 
-  // 좌석 간격과 열 깊이가 층마다 다르므로 상자 크기도 층에 맞춘다.
+  // Seat pitch and row depth differ by level, so size the boxes per level.
   const bySection = new Map(
     spec.tiers.flatMap((tier) => {
       const width = Math.min(MAX_WIDTH, seatSpacing(tier) * 0.85)
@@ -30,7 +30,7 @@ export function createSeatMesh(spec: StadiumSpec, seats: Seat[]) {
   const placement = new Object3D()
   seats.forEach((seat, index) => {
     const shape = bySection.get(seat.section)
-    if (!shape) throw new Error(`${seat.section}구역이 속한 층이 없습니다.`)
+    if (!shape) throw new Error(`No level contains section ${seat.section}.`)
     const [x, eyeY, z] = seat.position
     placement.position.set(x, eyeY - shape.eyeHeight + SEAT_HEIGHT / 2, z)
     placement.rotation.y = seat.yaw

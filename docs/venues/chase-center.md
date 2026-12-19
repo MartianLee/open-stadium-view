@@ -1,289 +1,291 @@
-# 체이스 센터(Chase Center) 농구 배치 조사
+# Chase Center basketball layout research
 
-## 1. 한 줄 요약
+## 1. Summary
 
-샌프란시스코의 18,064석 농구 전용 설계 아레나다. 코트, 건물 높이, 전광판 패널 크기는 공개 자료로 확인했다. 열 수, 경사, 단 높이, 좌석 폭은 공개 수치를 찾지 못해 이 문서의 관중석 단면은 대부분 추정이다.
+A purpose-built basketball arena in San Francisco with 18,064 seats. The court, building height and scoreboard panel sizes are confirmed by public sources. No public figures were found for row counts, angles, step heights or seat widths, so most of the stand profile in this document is estimated.
 
-구분 표기
+Labels
 
-- **확인**: 직접 연 자료에 적힌 값(단위 환산 포함)
-- **계산**: 확인된 값에서 산술로 얻은 값
-- **추정**: 공개 수치가 없어 정한 값. 실측값으로 인용하면 안 된다.
+- **Confirmed**: a value given in a source that was opened directly (including unit conversion)
+- **Calculated**: a value obtained arithmetically from confirmed values
+- **Estimated**: a value set because no public figure exists. Do not cite it as a measurement.
 
-좌표: 원점은 코트 중앙 바닥, X는 골대 간 방향, Y는 위, Z는 사이드라인 방향. 단위는 m, 도.
+Coordinates: the origin is the floor at center court, X runs between the hoops, Y is up and Z points toward the sideline. Units are meters and degrees.
 
-## 2. 핵심 수치
+## 2. Key figures
 
-| 항목 | 값 | 구분 | 출처 | 비고 |
+| Item | Value | Status | Source | Notes |
 |---|---|---|---|---|
-| 정식 명칭 / 도시 | Chase Center / 샌프란시스코 | 확인 | 5 | 미션베이 29~32블록 |
-| 개장 | 2019-09-06 | 확인 | 5 | 첫 NBA 정규 경기 2019-10-24 |
-| 설계 | MANICA Architecture(디자인), Gensler(인테리어) | 확인 | 5, 6 | 실시설계 Kendall/Heaton은 5에만 있음 |
-| 구조 | Magnusson Klemencic Associates | 확인 | 5, 7 | |
-| 농구 수용 인원 | 18,064석 | 확인 | 1, 2, 10 | 최대 수용치. 스위트·코트사이드의 포함 여부를 나눠 적은 자료는 없음 |
-| 콘서트 수용 인원 | 약 18,500 (계획) / 19,500 | 확인 | 1 / 5 | 참고용. 6절 참조 |
-| 코트 길이 | 28.651 | 확인 | 5b | 94 ft. 공식 도면에서는 길이 표기를 읽지 못함 |
-| 코트 폭 | 15.240 | 확인 | 3, 5b | 50 ft |
-| 림 높이(상단) | 3.048 | 확인 | 3 | 10 ft |
-| 림 안지름 | 0.457 | 확인 | 3 | 18 in |
-| 림 중심 - 베이스라인 거리 | 1.600 | 확인 | 3 | 5 ft 3 in(공식 도면) |
-| 림 중심 좌표 | [±12.725, 3.048, 0] | 계산 | 3, 5b | 47 ft - 5 ft 3 in = 41.75 ft |
-| 백보드 크기 | 1.829 × 1.067 | 확인 | 3 | 6 ft × 3.5 ft |
-| 백보드 앞면 - 베이스라인 거리 | 1.219 | 확인 | 3 | 4 ft(공식 도면) |
-| 백보드 앞면 X | ±13.106 | 계산 | 3, 5b | 검산: 4 ft + 6 in + 9 in = 5 ft 3 in |
-| 에이프런 최소 폭, 엔드라인 | 2.438 | 확인 | 3 | 8 ft 이상 |
-| 에이프런 최소 폭, 사이드라인 | 1.524 | 확인 | 3 | 5 ft 이상. 좌석까지의 실제 거리는 아님 |
-| 골대 지지대 옆 비움 폭 | 1.219 | 확인 | 14 | 4 ft. 2014년에 3 ft에서 확대 |
-| 건물 평면 | 대략 원형 | 확인 | 1, 4 | |
-| 건물 높이(지붕 정점) | 41.15 | 확인 | 1, 2, 4, 8 | 135 ft. 샌프란시스코 시 기준면(SFD) 기준이며 코트 바닥 기준이 아님 |
-| 건물 바닥 면적 | 약 17,200 m² | 확인 | 4 | 4.25 에이커 |
-| 등가 원 지름 | 약 148 | 계산 | 4 | 2√(17,199/π). 외벽 기준이며 관중석 지름이 아님 |
-| 주 지붕 트러스 최대 경간 | 109.1 | 확인 | 7 | 358 ft. 8은 350 ft(106.7) |
-| 지붕 트러스 높이 | 12.8 | 확인 | 7 | 42 ft. 8은 40 ft(12.2) |
-| 지붕 중앙 개구부 | 27.4 × 18.3 | 확인 | 7 | 90 × 60 ft. 전광판 격납용 |
-| 캣워크 높이(바닥 위) | 약 30 | 추정 | 11 | 칼럼의 "약 10층 높이"를 층당 3.05로 환산 |
-| 최상단 좌석 높이 | 약 27 | 추정 | 11 | 같은 칼럼의 "캣워크보다 약 10 ft 아래" |
-| 중앙 전광판 최대 폭 | 25.22 | 확인 | 9 | 82 ft 9 in. 6은 82 ft |
-| 중앙 전광판 LED 면적 | 901 m² | 확인 | 9, 12 | 9,699 ft² |
-| 중앙 전광판 무게 | 약 74.8 t | 확인 | 15 | 165,000 lb |
-| 클럽 스위트 | 44실 | 확인 | 10, 13 | 실당 티켓 16장(13) |
-| 코트사이드 라운지 | 32실 | 확인 | 10, 13 | 실당 12~16석, 좌석은 하단 보울 안 |
-| 시어터 박스 | 60실 × 4석 | 확인 | 10 | 13은 코트 양쪽에 30실씩으로 설명 |
+| Official name / city | Chase Center / San Francisco | Confirmed | 5 | Mission Bay Blocks 29 to 32 |
+| Opening | 2019-09-06 | Confirmed | 5 | First NBA regular-season game on 2019-10-24 |
+| Design | MANICA Architecture (design), Gensler (interiors) | Confirmed | 5, 6 | Kendall/Heaton as architect of record appears only in 5 |
+| Structure | Magnusson Klemencic Associates | Confirmed | 5, 7 | |
+| Basketball capacity | 18,064 seats | Confirmed | 1, 2, 10 | Maximum capacity. No source says separately whether suites and courtside seats are included |
+| Concert capacity | About 18,500 (planned) / 19,500 | Confirmed | 1 / 5 | For reference. See section 6 |
+| Court length | 28.651 | Confirmed | 5b | 94 ft. The length label could not be read on the official drawing |
+| Court width | 15.240 | Confirmed | 3, 5b | 50 ft |
+| Rim height (top) | 3.048 | Confirmed | 3 | 10 ft |
+| Inner rim diameter | 0.457 | Confirmed | 3 | 18 in |
+| Rim center to baseline | 1.600 | Confirmed | 3 | 5 ft 3 in (official drawing) |
+| Rim center coordinates | [±12.725, 3.048, 0] | Calculated | 3, 5b | 47 ft - 5 ft 3 in = 41.75 ft |
+| Backboard size | 1.829 × 1.067 | Confirmed | 3 | 6 ft × 3.5 ft |
+| Backboard face to baseline | 1.219 | Confirmed | 3 | 4 ft (official drawing) |
+| Backboard face X | ±13.106 | Calculated | 3, 5b | Check: 4 ft + 6 in + 9 in = 5 ft 3 in |
+| Minimum apron width, end line | 2.438 | Confirmed | 3 | At least 8 ft |
+| Minimum apron width, sideline | 1.524 | Confirmed | 3 | At least 5 ft. Not the real distance to the seats |
+| Clear width beside the basket support | 1.219 | Confirmed | 14 | 4 ft. Widened from 3 ft in 2014 |
+| Building plan | Roughly circular | Confirmed | 1, 4 | |
+| Building height (top of roof) | 41.15 | Confirmed | 1, 2, 4, 8 | 135 ft. Measured from San Francisco City Datum (SFD), not the court floor |
+| Building footprint | About 17,200 m² | Confirmed | 4 | 4.25 acres |
+| Equivalent circle diameter | About 148 | Calculated | 4 | 2√(17,199/π). Based on the outer wall, not the diameter of the stands |
+| Longest span of the main roof trusses | 109.1 | Confirmed | 7 | 358 ft. Source 8 gives 350 ft (106.7) |
+| Roof truss height | 12.8 | Confirmed | 7 | 42 ft. Source 8 gives 40 ft (12.2) |
+| Opening in the middle of the roof | 27.4 × 18.3 | Confirmed | 7 | 90 × 60 ft. For storing the scoreboard |
+| Catwalk height (above the floor) | About 30 | Estimated | 11 | Converts the column's "about 10 stories" at 3.05 per story |
+| Highest seat | About 27 | Estimated | 11 | "About 10 ft below the catwalk" in the same column |
+| Maximum width of the center scoreboard | 25.22 | Confirmed | 9 | 82 ft 9 in. Source 6 gives 82 ft |
+| LED area of the center scoreboard | 901 m² | Confirmed | 9, 12 | 9,699 ft² |
+| Weight of the center scoreboard | About 74.8 t | Confirmed | 15 | 165,000 lb |
+| Club suites | 44 rooms | Confirmed | 10, 13 | 16 tickets per room (13) |
+| Courtside lounges | 32 rooms | Confirmed | 10, 13 | 12 to 16 seats per room, located in the lower bowl |
+| Theater boxes | 60 rooms × 4 seats | Confirmed | 10 | Source 13 describes 30 on each side of the court |
 
-## 3. 층별 정보
+## 3. Information by level
 
-공개 자료에서 확인된 내용이다. 빈 값은 4절에서 추정으로 채운다.
+This is what public sources confirm. Section 4 fills the gaps with estimates.
 
-| 층 | 공식 구역 번호 | 좌석 수 | 구분 | 출처 | 비고 |
+| Level | Official section numbers | Seats | Status | Source | Notes |
 |---|---|---|---|---|---|
-| 코트사이드 | VIP AA, VIP BB | 찾지 못함 | 확인(번호) | 16 | JP Morgan Club 이용 좌석 |
-| 하단 앞쪽 | 2~23 | 찾지 못함 | 확인(번호) | 16 | Chase Club 이용, 경기장 바닥과 직접 연결 |
-| 하단 100번대 | 101~106, 113~118, 126~129 | 찾지 못함 | 확인(번호) | 16 | 나머지 번호는 공식 페이지에서 확인하지 못함 |
-| 클럽 스위트 | - | 704 | 계산 | 10, 13 | 44 × 16장. 발코니 좌석만 세면 44 × 12 = 528 |
-| 시어터 박스 | - | 240 | 계산 | 10 | 60 × 4. NBA.com은 최상층으로 설명 |
-| 상단 200번대 | 201, 210, 217, 225 존재 | 약 5,000 | 확인 | 6, 17 | 좌석 수는 잡지 기사의 어림값 |
+| Courtside | VIP AA, VIP BB | Not found | Confirmed (numbers) | 16 | Seats with JP Morgan Club access |
+| Front of the lower level | 2 to 23 | Not found | Confirmed (numbers) | 16 | Chase Club access, directly connected to the event floor |
+| Lower 100s | 101 to 106, 113 to 118, 126 to 129 | Not found | Confirmed (numbers) | 16 | The other numbers were not found on the official page |
+| Club suites | - | 704 | Calculated | 10, 13 | 44 × 16 tickets. Counting only balcony seats gives 44 × 12 = 528 |
+| Theater boxes | - | 240 | Calculated | 10 | 60 × 4. NBA.com describes them as the top level |
+| Upper 200s | 201, 210, 217 and 225 exist | About 5,000 | Confirmed | 6, 17 | The seat count is a rough figure from a magazine article |
 
-| 항목 | 값 | 구분 | 근거 |
+| Item | Value | Status | Basis |
 |---|---|---|---|
-| 하단 + 코트사이드 합계 | 약 12,120석 | 계산 | 18,064 - 5,000 - 704 - 240 |
-| 100번대 한 바퀴 구역 수 | 24 | 추정 | 두 사이드라인 클럽 구역이 101~106과 113~118이다. 마주 본다고 보면 번호 차 12가 반 바퀴다. |
-| 열 수, 경사각, 단 높이·깊이 | 찾지 못함 | - | Architect 기사는 "비교적 가파르다"고만 설명(6) |
-| 첫 열 높이, 층별 수평 시작·끝 거리 | 찾지 못함 | - | |
-| 좌석 폭과 간격 | 찾지 못함 | - | 오라클 아레나보다 넓은 좌석이 많다는 설명만 있음(11) |
+| Lower level + courtside total | About 12,120 seats | Calculated | 18,064 - 5,000 - 704 - 240 |
+| Sections in one ring of 100s | 24 | Estimated | The club sections on the two sidelines are 101 to 106 and 113 to 118. If they face each other, a difference of 12 is half a turn. |
+| Row counts, angles, step heights and depths | Not found | - | The Architect article only says "relatively steep" (6) |
+| First-row height and horizontal start and end by level | Not found | - | |
+| Seat width and pitch | Not found | - | Only a statement that many seats are wider than at Oracle Arena (11) |
 
-대칭 여부: 완전한 대칭이 아니다. 상단의 Modelo Cantina가 북쪽 베이스라인 위로 나와 있다(6). 이 설명에 따르면 X축은 남북 방향이다.
+Symmetry: the arena is not fully symmetric. The Modelo Cantina in the upper level juts out above the north baseline (6). According to this description, the X axis runs north-south.
 
-## 4. 모델링용 권장 파라미터
+## 4. Recommended model parameters
 
-### 4.1 평면 규칙
+### 4.1 Plan rules
 
-타원을 쓰지 않는다. 첫 열에 맞춘 타원(반지름 17.2, 9.6)은 코트 모서리 안쪽을 지난다. (14.33/17.2)² + (7.62/9.6)² = 1.32로 1보다 크기 때문이다. 대신 모서리가 둥근 직사각형을 바깥으로 평행 이동한다.
+Do not use an ellipse. An ellipse fitted to the first row (radii 17.2 and 9.6) passes inside the court corners, because (14.33/17.2)² + (7.62/9.6)² = 1.32 is greater than 1. Instead, offset a rectangle with rounded corners outward in parallel.
 
-| 기호 | 값 | 구분 | 도출 |
+| Symbol | Value | Status | Derivation |
 |---|---|---|---|
-| A (기준선 X 반폭) | 17.2 | 추정 | 14.326 + 에이프런 2.438 + 여유 0.44 |
-| B (기준선 Z 반폭) | 9.6 | 추정 | 7.620 + 에이프런 1.524 + 여유 0.46 |
-| R (기준 모서리 반지름) | 2.0 | 추정 | 코트 모서리를 침범하지 않는 작은 값 |
-| eyeHeight | 1.2 | 추정 | 기존 `oval` 설정과 같은 값 |
+| A (X half-width of the baseline curve) | 17.2 | Estimated | 14.326 + apron 2.438 + margin 0.44 |
+| B (Z half-width of the baseline curve) | 9.6 | Estimated | 7.620 + apron 1.524 + margin 0.46 |
+| R (reference corner radius) | 2.0 | Estimated | A small value that does not cut into the court corners |
+| eyeHeight | 1.2 | Estimated | Same as the existing `oval` setting |
 
-- 오프셋 d인 열의 반폭은 A+d, B+d이고 모서리 반지름은 R+d다.
-- 둘레는 P(d) = 4(A-R) + 4(B-R) + 2π(R+d) = 91.2 + 2π(2+d)이다.
-- 열 r(1부터)의 값: d = d0 + (r-1)·tread, 바닥 높이 = h0 + (r-1)·rise, 눈높이 = 바닥 높이 + 1.2
-- 구역은 둘레를 같은 길이로 나눈다. 구역당 좌석 수 = floor((P(d)/구역 수 - 통로) × 개방률 / 좌석 간격)
-- 개방률은 출입구, 벤치, 기록석, 라운지로 빠지는 몫이다.
+- The half-widths of a row at offset d are A+d and B+d, and the corner radius is R+d.
+- The perimeter is P(d) = 4(A-R) + 4(B-R) + 2π(R+d) = 91.2 + 2π(2+d).
+- For row r (from 1): d = d0 + (r-1)·tread, floor height = h0 + (r-1)·rise, eye height = floor height + 1.2
+- Sections divide the perimeter into equal lengths. Seats per section = floor((P(d)/section count - aisle) × openness / seat pitch)
+- Openness accounts for space lost to entrances, benches, the scorer's table and lounges.
 
-### 4.2 층별 값
+### 4.2 Values by level
 
-아래 값은 모두 **추정**이다. 예외는 스위트 44실, 박스 60실(확인)과 그 좌석 합계(계산)다.
+All values below are **estimated**, except the 44 suites and 60 boxes (confirmed) and their seat totals (calculated).
 
-| 기호 | 층 | 구역 수 | 열 수 | d0 | tread | h0 | rise | 경사각 | 좌석 간격 | 통로 | 개방률 |
+| Symbol | Level | Sections | Rows | d0 | tread | h0 | rise | Angle | Seat pitch | Aisle | Openness |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| F | 코트사이드 | 4 | 3 | 0.0 | 0.90 | 0.00 | 0.20 | 12.5 | 0.56 | 1.2 | 0.60 |
-| L1 | 하단 앞쪽(2~23) | 22 | 13 | 3.0 | 0.86 | 0.80 | 0.36 | 22.7 | 0.51 | 1.2 | 0.95 |
-| L2 | 하단 100번대 | 24 | 22 | 14.4 | 0.84 | 5.54 | 0.42 | 26.6 | 0.51 | 1.2 | 0.96 |
-| S | 클럽 스위트 | 44 | 2 | 30.0 | 0.95 | 16.80 | 0.45 | 25.3 | 0.60 | - | 실당 열별 8석 |
-| B | 시어터 박스 | 60 | 1 | 32.0 | 1.00 | 18.20 | 0 | 0 | 0.60 | - | 실당 4석 |
-| U | 상단 200번대 | 25 | 11 | 33.0 | 0.84 | 19.50 | 0.58 | 34.6 | 0.51 | 1.2 | 0.78 |
+| F | Courtside | 4 | 3 | 0.0 | 0.90 | 0.00 | 0.20 | 12.5 | 0.56 | 1.2 | 0.60 |
+| L1 | Front of the lower level (2 to 23) | 22 | 13 | 3.0 | 0.86 | 0.80 | 0.36 | 22.7 | 0.51 | 1.2 | 0.95 |
+| L2 | Lower 100s | 24 | 22 | 14.4 | 0.84 | 5.54 | 0.42 | 26.6 | 0.51 | 1.2 | 0.96 |
+| S | Club suites | 44 | 2 | 30.0 | 0.95 | 16.80 | 0.45 | 25.3 | 0.60 | - | 8 seats per row per room |
+| B | Theater boxes | 60 | 1 | 32.0 | 1.00 | 18.20 | 0 | 0 | 0.60 | - | 4 seats per room |
+| U | Upper 200s | 25 | 11 | 33.0 | 0.84 | 19.50 | 0.58 | 34.6 | 0.51 | 1.2 | 0.78 |
 
-| 기호 | Z 시작~끝 | X 시작~끝 | 바닥 높이 시작~끝 | 첫 열 / 끝 열 좌석 | 좌석 합계 |
+The app names the sections Courtside, Front (L1), Lower (L2), Suite, Box and Upper, each followed by a serial number. These are not the official section names.
+
+| Symbol | Z start to end | X start to end | Floor height start to end | Seats in first / last row | Total seats |
 |---|---|---|---|---|---|
-| F | 9.60~11.40 | 17.20~19.00 | 0.00~0.40 | 104 / 116 | 332 |
-| L1 | 12.60~22.92 | 20.20~30.52 | 0.80~5.12 | 176 / 286 | 2,970 |
-| L2 | 24.00~41.64 | 31.60~49.24 | 5.54~14.36 | 288 / 504 | 8,880 |
-| S | 39.60~40.55 | 47.20~48.15 | 16.80~17.25 | 352 / 352 | 704 |
+| F | 9.60 to 11.40 | 17.20 to 19.00 | 0.00 to 0.40 | 104 / 116 | 332 |
+| L1 | 12.60 to 22.92 | 20.20 to 30.52 | 0.80 to 5.12 | 176 / 286 | 2,970 |
+| L2 | 24.00 to 41.64 | 31.60 to 49.24 | 5.54 to 14.36 | 288 / 504 | 8,880 |
+| S | 39.60 to 40.55 | 47.20 to 48.15 | 16.80 to 17.25 | 352 / 352 | 704 |
 | B | 41.60 | 49.20 | 18.20 | 240 | 240 |
-| U | 42.60~51.00 | 50.20~58.60 | 19.50~25.30 | 425 / 500 | 5,050 |
-| **합계** | | | | | **18,176** |
+| U | 42.60 to 51.00 | 50.20 to 58.60 | 19.50 to 25.30 | 425 / 500 | 5,050 |
+| **Total** | | | | | **18,176** |
 
-**좌석 수 검산: 18,176 - 18,064 = +112석(+0.62%).** 열 수와 개방률을 총수용 인원과 상단 약 5,000석에 맞춰 조정했으므로, 합계가 맞는다고 해서 열 수나 경사가 실제와 같다는 뜻은 아니다.
+**Seat count check: 18,176 - 18,064 = +112 seats (+0.62%).** The row counts and openness were adjusted to fit the total capacity and the roughly 5,000 upper seats, so a matching total does not mean that the row counts or angles match the real arena.
 
-앱은 열마다 통로 1.2 m를 빼는 대신 층별 평균 구역 길이로 정한 충전율을 모든 열에 써서 18,153석을 만든다. 18,064석보다 89석(0.5%) 많다.
+Instead of subtracting a 1.2 m aisle from every row, the app applies one fill ratio per level, set from the average section length, to every row. This gives 18,153 seats, 89 (0.5%) more than 18,064.
 
-도출 근거(한 줄씩)
+Derivation, one line each
 
-- **구역 수**: L1은 공식 번호 2~23을 모두 있다고 보고 센 값, L2는 3절의 반 바퀴 추정, U는 201~225가 연속이라고 본 값이다.
-- **열 수**: 하단 약 12,120석과 상단 약 5,000석을 둘레 P(d)에 나눠 채우는 데 필요한 값이다.
-- **경사**: 앞사람 눈 위로 지나는 시선 여유(C값, 가까운 사이드라인 기준)를 계산해 정했다. L1 5~12 mm, L2 36~71 mm, U 67~81 mm다. F는 음수라 앞사람에게 가릴 수 있다.
-- **상단 높이**: 맨 윗열 눈높이 26.5가 칼럼에서 환산한 약 27과 비슷하도록 맞췄다.
-- **스위트**: 하단 위로 돌출했다는 보도(18)에 따라 L2 뒤쪽 3개 열 위에 겹쳤다. 바닥판 두께를 0.4로 보면 하부는 16.4이고, L2 마지막 열 머리 높이 16.36보다 조금 높다.
-- **좌석 간격과 통로**: 공개 수치가 없어 정한 값이다.
+- **Section counts**: L1 counts every official number from 2 to 23, L2 is the half-turn estimate from section 3, and U assumes that 201 to 225 are continuous.
+- **Row counts**: what is needed to fill about 12,120 lower seats and about 5,000 upper seats along the perimeter P(d).
+- **Angles**: set by calculating how far the sight line passes above the eyes of the person in front (the C-value, to the near sideline). L1 is 5 to 12 mm, L2 36 to 71 mm and U 67 to 81 mm. F is negative, so the person in front may block the view.
+- **Upper level height**: set so that the last-row eye height of 26.5 is close to the roughly 27 converted from the column.
+- **Suites**: following a report that they project above the lower level (18), they overlap the last 3 rows of L2. With a floor slab 0.4 thick, the underside is at 16.4, slightly above the 16.36 head height in the last L2 row.
+- **Seat pitch and aisles**: set because no public figures exist.
 
-### 4.3 코트, 천장, 배치
+### 4.3 Court, ceiling and layout
 
-| 항목 | 값 | 구분 | 도출 |
+| Item | Value | Status | Derivation |
 |---|---|---|---|
-| 시야 타겟 | [0, 0, 0], [±12.725, 3.048, 0] | 계산 | 코트 중앙과 두 림 중심 |
-| 백보드 중심 | [±13.13, 3.43, 0] | 추정 | 하단 높이를 2.90으로 봄. 앞면 X는 확인값 |
-| 백보드 크기 [X, Y, Z] | [0.05, 1.067, 1.829] | 추정 | 두께만 추정, 폭과 높이는 확인 |
-| 트러스 하부 높이(코트 위) | 33 | 추정 | 캣워크 약 30보다 조금 위 |
-| 지붕 상부 높이(코트 위) | 46 | 추정 | 33 + 트러스 12.8 |
-| 외벽 반지름 | 74 | 계산 | 등가 원 지름 148의 절반 |
-| 101~106 구역 중심 | +Z 사이드라인 | 추정 | 실제 동서 방향은 확인하지 못함 |
-| 113~118 구역 중심 | -Z 사이드라인 | 추정 | 위 구역의 맞은편 |
+| View targets | [0, 0, 0], [±12.725, 3.048, 0] | Calculated | Center court and both rim centers |
+| Backboard center | [±13.13, 3.43, 0] | Estimated | Assumes a bottom height of 2.90. The X of the face is confirmed |
+| Backboard size [X, Y, Z] | [0.05, 1.067, 1.829] | Estimated | Only the thickness is estimated; width and height are confirmed |
+| Truss underside (above the court) | 33 | Estimated | Slightly above the catwalk at about 30 |
+| Roof top (above the court) | 46 | Estimated | 33 + truss of 12.8 |
+| Outer wall radius | 74 | Calculated | Half of the equivalent circle diameter of 148 |
+| Center of sections 101 to 106 | +Z sideline | Estimated | The real east-west direction was not confirmed |
+| Center of sections 113 to 118 | -Z sideline | Estimated | Opposite the sections above |
 
-관중석 끝은 X 58.6, Z 51.0이라 외벽 반지름 74 안에 들어간다. 다만 X 방향 폭 117.2는 트러스 최대 경간 109.1보다 크다. 트러스 방향과 지지점 위치를 모르므로 이 차이는 해소하지 못했다.
+The stands end at X 58.6 and Z 51.0, inside the outer wall radius of 74. However, the X width of 117.2 is larger than the longest truss span of 109.1. The truss direction and support positions are unknown, so this difference could not be resolved.
 
-### 4.4 경기 조명
+### 4.4 Match lighting
 
-2026-12-18 조사. 조명 방식과 천장 그리드의 높이는 운영사 기술 안내서로 확인했다. 조명이 그 높이에 달린다는 자료는 없다. 이 구장의 조도와 등기구 수는 찾지 못했다.
+Researched on 2026-12-18. The operator's technical guide confirms the lighting method and the height of the ceiling grid. No source says that the lights hang at that height. The illuminance and fixture count for this arena were not found.
 
-| 항목 | 값 | 구분 | 근거 |
+| Item | Value | Status | Basis |
 |---|---|---|---|
-| 조명 방식 | Musco LED 스포츠 조명, 코트와 관중석 두 구역 | 확인 | 21, 12쪽 |
-| 천장 그리드 높이 | 29.4 m | 확인 | 바닥에서 리깅 그리드까지 96 ft 6 in (21, 10쪽) |
-| 천장 그리드 크기 | 84.4 × 54.9 m | 확인 | 277 × 180 ft (21, 10쪽). 긴 쪽을 X로 놓은 것은 추정 |
-| 조명 높이 | 29.4 m | 추정 | 조명이 그리드 높이에 달린다고 가정 |
-| 코트 수평조도 | 2,150 lux | 추정 | NBA 기준 충족을 보증한 테네시대 경기장의 200 foot-candle(22)을 환산. FIBA 1등급의 1,500~3,000 lux(20) 안에 든다 |
-| 관중석 구역 조도 | 1,200 lux | 추정 | 공개 자료 없음. 관중석이 어둡게 보이지 않도록 코트의 약 56%로 가정 |
-| 등기구 수 | 미상 | | 공개 자료 없음 |
-| 대표 광원 | [±15, 29.4, ±15] 네 곳, 균등 | 추정 | 전광판 링(X ±12.6, Z ±8.0) 바깥에서 코트를 둘러싸는 배치 |
-| 화면의 천장 등 배열 | 네 줄 | 추정 | 실내임을 보이는 표시. 실제 배열이 아니다 |
+| Lighting method | Musco LED sports lighting in two zones, court and seating | Confirmed | 21, p. 12 |
+| Ceiling grid height | 29.4 m | Confirmed | 96 ft 6 in from the floor to the rigging grid (21, p. 10) |
+| Ceiling grid size | 84.4 × 54.9 m | Confirmed | 277 × 180 ft (21, p. 10). Placing the long side along X is estimated |
+| Light height | 29.4 m | Estimated | Assumes the lights hang at the grid height |
+| Horizontal illuminance on the court | 2,150 lux | Estimated | Converts 200 foot-candles at the University of Tennessee arena, guaranteed to meet NBA standards (22). Within the 1,500 to 3,000 lux of FIBA Level 1 (20) |
+| Seating zone illuminance | 1,200 lux | Estimated | No public source. Assumed to be about 56% of the court so that the seating does not look dark |
+| Fixtures | Unknown | | No public source |
+| Representative lights | Four at [±15, 29.4, ±15], equal | Estimated | Arranged around the court outside the scoreboard ring (X ±12.6, Z ±8.0) |
+| Ceiling lamps shown in the app | Four rows | Estimated | A display that shows the venue is indoors. Not the real arrangement |
 
-실내라 시간과 날씨에 상관없이 조명이 같다고 본다. NBA에는 경기 중 관중석을 어둡게 하는 구장이 있다(23). 체이스 센터의 경기 중 관중석 밝기는 자료를 찾지 못했고, 두 구역을 모두 켠 상태로 그린다.
+Because the arena is indoors, the lighting is treated as the same at any time and in any weather. Some NBA arenas darken the seating during games (23). No source was found for how bright the seating at Chase Center is during games, so the app shows both zones fully lit.
 
-## 5. 시야 방해 요소
+## 5. Things that can block the view
 
-### 중앙 전광판
+### Center scoreboard
 
-확인된 패널 크기(출처 19, 폭 × 높이)
+Confirmed panel sizes (source 19, width × height)
 
-| 패널 | 수 | 원문 | m |
+| Panel | Count | Original | m |
 |---|---|---|---|
-| 측면 | 2 | 57 ft 4.5 in × 34 ft 9 in | 17.49 × 10.59 |
-| 끝면 | 2 | 27 ft 4.5 in × 34 ft 9 in | 8.34 × 10.59 |
-| 모서리 | 4 | 9 ft 3 in~3 ft 8 in × 34 ft 7.5 in | 2.82~1.12 × 10.55 |
-| 상부 링 | 1 | 236 ft 8 in × 8 ft 6.25 in | 72.14 × 2.60 |
+| Side | 2 | 57 ft 4.5 in × 34 ft 9 in | 17.49 × 10.59 |
+| End | 2 | 27 ft 4.5 in × 34 ft 9 in | 8.34 × 10.59 |
+| Corner | 4 | 9 ft 3 in to 3 ft 8 in × 34 ft 7.5 in | 2.82 to 1.12 × 10.55 |
+| Upper ring | 1 | 236 ft 8 in × 8 ft 6.25 in | 72.14 × 2.60 |
 
-모델에는 축 정렬 박스 두 개를 쓴다.
+The model uses two axis-aligned boxes.
 
-| ID | 중심 | 크기 [X, Y, Z] | 구분 | 도출 |
+| ID | Center | Size [X, Y, Z] | Status | Derivation |
 |---|---|---|---|---|
-| SB-body | [0, 17.97, 0] | [20.3, 11.93, 11.1] | 추정 | 측면·끝면 폭에 모서리 패널의 45° 투영을 더함. 높이는 전체 14.53에서 링 2.60을 뺌 |
-| SB-halo | [0, 25.23, 0] | [25.22, 2.60, 16.05] | 추정 | 폭 25.22와 링 높이는 확인, 깊이 16.05는 6절의 해석 |
+| SB-body | [0, 17.97, 0] | [20.3, 11.93, 11.1] | Estimated | Adds the 45° projection of the corner panels to the side and end widths. The height is the overall 14.53 minus the 2.60 ring |
+| SB-halo | [0, 25.23, 0] | [25.22, 2.60, 16.05] | Estimated | The 25.22 width and the ring height are confirmed; the 16.05 depth follows the reading in section 6 |
 
-하단 높이 12.0은 **추정**이다. 경기 중 매달린 높이는 공개 자료에서 찾지 못했다. 위 모델에서 각 열을 둘레 240개 지점으로 나눠 세 타겟까지의 시선을 검사했다.
+The bottom height of 12.0 is **estimated**. No public source gives the height at which it hangs during games. In the model above, each row was divided into 240 points around its perimeter and the sight lines to the three targets were checked.
 
-| 전광판 하단 높이 | 가려지는 층 |
+| Scoreboard bottom height | Blocked levels |
 |---|---|
-| 8 | S, B, U 일부 |
-| 9 | B, U 일부 |
-| 10 | U 일부 |
-| 11, 12 | 없음 |
+| 8 | Part of S, B and U |
+| 9 | Part of B and U |
+| 10 | Part of U |
+| 11, 12 | None |
 
-그래서 12.0을 권장한다. 상단은 26.53으로 캣워크 약 30보다 낮다. 이 결과는 추정 단면에만 해당한다.
+12.0 is therefore recommended. The top is then at 26.53, below the catwalk at about 30. This result applies only to the estimated profile.
 
-### 전광판 속 선수 크기
+### Player size on the scoreboard
 
-측면과 끝면 패널에 선수 모형을 띄워 좌석에서 보이는 크기를 비교한다. 패널 크기는 확인된 값이고, 박스 옆면 중앙이라는 위치와 전광판의 높이·깊이는 추정이다. 실제 경기에서 화면에 잡히는 선수의 비율은 공개 근거를 찾지 못해 **가정**으로 정했다.
+A player figure is shown on the side and end panels to compare how large it looks from a seat. The panel sizes are confirmed, while centering them on the box sides and the scoreboard's height and depth are estimated. No public source was found for how much of the screen players fill in real games, so it is set as an **assumption**.
 
-| 구도 | 가정 | 화면 속 높이(계산) |
+| Framing | Assumption | Height on the screen (calculated) |
 |---|---|---|
-| 전신 | 키 1.8이 화면 높이의 80% | 10.59 × 0.8 = 8.47 |
-| 근접 | 상반신 1.0이 화면 높이의 90% | 10.59 × 0.9 = 9.53 |
+| Full body | A height of 1.8 fills 80% of the screen height | 10.59 × 0.8 = 8.47 |
+| Close-up | An upper body of 1.0 fills 90% of the screen height | 10.59 × 0.9 = 9.53 |
 
-아래 각도는 모두 추정 단면에서 **계산**한 값이다. 괄호는 코트 중앙에 선 선수의 같은 부위가 보이는 각도다.
+All the angles below are **calculated** from the estimated profile. The values in parentheses are the angles of the same part of a player standing at center court.
 
-| 좌석(모두 1번) | 기준 면 | 전신 | 배수 | 근접 | 배수 |
+| Seat (all seat 1) | Reference face | Full body | Ratio | Close-up | Ratio |
 |---|---|---|---|---|---|
-| 코트사이드1구역 1열 | 측면 | 10.8° (9.2°) | 1.2 | 13.0° (5.1°) | 2.6 |
-| 하단뒤1구역 11열 | 측면 | 16.8° (2.9°) | 5.8 | 19.1° (1.6°) | 11.8 |
-| 하단뒤7구역 11열 | 끝면 | 15.3° (2.4°) | 6.3 | 17.4° (1.4°) | 12.8 |
-| 상단1구역 11열 | 측면 | 10.3° (1.6°) | 6.4 | 11.5° (0.9°) | 12.8 |
+| Section Courtside1, Row 1 | Side | 10.8° (9.2°) | 1.2 | 13.0° (5.1°) | 2.6 |
+| Section Lower1, Row 11 | Side | 16.8° (2.9°) | 5.8 | 19.1° (1.6°) | 11.8 |
+| Section Lower7, Row 11 | End | 15.3° (2.4°) | 6.3 | 17.4° (1.4°) | 12.8 |
+| Section Upper1, Row 11 | Side | 10.3° (1.6°) | 6.4 | 11.5° (0.9°) | 12.8 |
 
-- 첫 열은 전광판을 가파르게 올려다보므로 가까워도 선수가 작게 보인다.
-- 경기 전체를 넓게 잡은 화면에서는 선수가 위 값보다 작다.
-- 실제 전광판에는 바닥석을 향해 기울인 안쪽 화면이 따로 있다(확인, 19). 위치와 각도를 알 수 없어 모델에 넣지 않았다. 코트사이드 관객은 이 화면을 볼 수 있으므로 위의 첫 열 값은 바깥 패널에만 해당한다.
-- 모서리 패널과 상부 링에는 선수를 띄우지 않는다.
+- The first row looks up at the scoreboard steeply, so the player looks small even though it is close.
+- In wide shots of the whole game, players are smaller than the values above.
+- The real scoreboard has separate inner screens tilted toward the courtside seats (confirmed, 19). Their position and angle are unknown, so they are not in the model. Courtside spectators can see these screens, so the first-row values above apply only to the outer panels.
+- No players are shown on the corner panels or the upper ring.
 
-### 그 밖의 요소
+### Other elements
 
-| 요소 | 내용 | 구분 | 출처 |
+| Element | Description | Status | Source |
 |---|---|---|---|
-| 캣워크와 전광판 | 일부 상단 좌석에서 특정 화면이 부분적으로 가려진다. 코트가 가려진다는 설명은 아니다. | 확인 | 9 |
-| 보조 전광판(gantry board) | 사이드라인과 베이스라인 위에 4개. 크기와 높이는 찾지 못해 모델에서 뺀다. | 확인(존재) | 9 |
-| 기둥 | 시야에 기둥이 없다고 밝힌 공신력 있는 자료를 찾지 못했다. 모델에는 넣지 않는다. | 추정 | - |
-| 난간 | 높이 자료 없음. U 첫 열 앞 0.6 지점에 높이 0.66으로 둔다. | 추정 | - |
-| 골대 지지대 | 크기 자료 없음. 중심 [±16.0, 1.4, 0], 크기 [1.8, 2.8, 1.0]으로 둔다. | 추정 | - |
+| Catwalk and scoreboard | From some upper seats, certain screens are partly hidden. The source does not say that the court is hidden. | Confirmed | 9 |
+| Auxiliary scoreboards (gantry boards) | 4 above the sidelines and baselines. Left out of the model because their size and height were not found. | Confirmed (existence) | 9 |
+| Pillars | No authoritative source says the view is free of pillars. They are not in the model. | Estimated | - |
+| Rails | No height data. Placed 0.6 in front of the first U row with a height of 0.66. | Estimated | - |
+| Basket supports | No size data. Placed at center [±16.0, 1.4, 0] with size [1.8, 2.8, 1.0]. | Estimated | - |
 
-U 첫 열에서 가까운 사이드라인을 보는 시선은 난간 위치에서 바닥 위 0.84를 지난다. 난간 높이가 0.66이나 0.81이면 가리지 않고, 0.91 이상이면 가린다.
+The sight line from the first U row to the near sideline passes the rail 0.84 above the floor. A rail height of 0.66 or 0.81 does not block it, and 0.91 or more does.
 
-## 6. 출처 간 불일치와 찾지 못한 항목
+## 6. Conflicts between sources and missing items
 
-| 항목 | 서로 다른 값 | 권장 | 이유 |
+| Item | Conflicting values | Recommended | Reason |
 |---|---|---|---|
-| 농구 수용 인원 | 18,064 / 18,500(7b, 8) / 16,000(9) | 18,064 | 환경평가 문서와 NBA.com이 일치. 나머지는 공사 중 보도이거나 단독 수치 |
-| 콘서트 수용 인원 | 약 18,500(1) / 19,500(5) | 모델에 쓰지 않음 | 계획값과 운영값의 차이로 보이나 확인하지 못함 |
-| 전광판 크기 | 폭 82 ft 9 in × 높이 52 ft 8 in(9) / 82 × 59 ft(6) | 평면 82 ft 9 in × 52 ft 8 in, 높이 47 ft 8 in | 아래 설명 |
-| 트러스 경간 | 358 ft(7) / 350 ft(8) | 358 ft | 준공 후 토목학회 기사 |
-| 트러스 높이 | 42 ft(7) / 40 ft(8) | 42 ft | 위와 같음 |
-| 전체 면적 | 750,000(1) / 775,000(2) / 약 100만(7b) ft² | 모델에 쓰지 않음 | 포함 범위가 다름 |
-| 스위트 위치 | 하단 위로 돌출한 링(18) / "모든 층에 스위트"(10) | 하단과 상단 사이 | 10은 라운지와 박스까지 합친 설명 |
+| Basketball capacity | 18,064 / 18,500 (7b, 8) / 16,000 (9) | 18,064 | The environmental documents and NBA.com agree. The others are reports from during construction or single figures |
+| Concert capacity | About 18,500 (1) / 19,500 (5) | Not used in the model | Looks like a difference between planned and operating values, but this was not confirmed |
+| Scoreboard size | 82 ft 9 in wide × 52 ft 8 in high (9) / 82 × 59 ft (6) | Plan of 82 ft 9 in × 52 ft 8 in, height of 47 ft 8 in | See below |
+| Truss span | 358 ft (7) / 350 ft (8) | 358 ft | Article by the civil engineering society after completion |
+| Truss height | 42 ft (7) / 40 ft (8) | 42 ft | Same as above |
+| Total floor area | 750,000 (1) / 775,000 (2) / about 1 million (7b) ft² | Not used in the model | They cover different areas |
+| Suite position | A ring projecting above the lower level (18) / "suites on every level" (10) | Between the lower and upper levels | Source 10 describes lounges and boxes together |
 
-**전광판 높이 해석.** Sound & Communications의 "A System for Champions"는 검색 결과 발췌에서 82'9" × 52'8" × 47'8"(폭 × 길이 × 높이)로 나왔다. 본문은 열리지 않아 직접 확인하지 못했다. 이 순서라면 52 ft 8 in는 높이가 아니라 깊이다. 확인된 패널 높이의 합 43 ft 3.25 in도 47 ft 8 in 안에 들어간다. 다만 이것만으로 확정할 수는 없으므로 깊이 16.05와 높이 14.53은 추정으로 다룬다.
+**Reading the scoreboard height.** In a search excerpt, "A System for Champions" in Sound & Communications gave 82'9" × 52'8" × 47'8" (width × length × height). The article itself would not open, so this was not confirmed directly. In that order, 52 ft 8 in is the depth, not the height. The confirmed panel heights add up to 43 ft 3.25 in, which also fits within 47 ft 8 in. This alone is not conclusive, so the 16.05 depth and 14.53 height are treated as estimates.
 
-찾지 못한 항목
+Not found
 
-- 층별 열 수, 경사각, 단 높이와 깊이, 좌석 폭과 간격
-- 하단 좌석 수의 공식 집계, 구역별 좌석 수
-- 첫 열에서 사이드라인과 베이스라인까지의 실제 거리
-- 코트 바닥의 해발 또는 SFD 기준 높이. 따라서 코트에서 지붕까지의 높이도 확정할 수 없다.
-- 경기 중 전광판 하단 높이, 난간 높이
-- 107~112, 119~125 구역의 공식 설명. 126~129가 24구역 링 밖의 어느 위치인지도 확인하지 못해 모델에서 뺐다.
+- Row counts, angles, step heights and depths, and seat width and pitch by level
+- An official total for lower seats, and seats by section
+- The real distance from the first row to the sideline and baseline
+- The height of the court floor above sea level or SFD. The height from the court to the roof therefore cannot be settled either.
+- The scoreboard's bottom height during games, and rail heights
+- Official descriptions of sections 107 to 112 and 119 to 125. Where sections 126 to 129 lie outside the ring of 24 sections was not confirmed either, so they are left out of the model.
 
-자료 열람의 한계
+Limits of the research
 
-- 환경영향평가 초안(DSEIR) 1권은 파일이 커서 열지 못했다. 목차에 층별 평면도가 있는 것으로 검색되므로, 값을 보완할 때 가장 먼저 볼 자료다.
-- NBA 2026-27 규칙집 PDF는 응답이 없어 공식 규칙 1조 웹페이지와 그 안의 코트 도면을 사용했다.
-- 티켓 판매처와 좌석 시야 사진 사이트의 열 수 정보는 검색 결과에 보였으나 사용하지 않았다.
+- Volume 1 of the draft environmental impact report (DSEIR) was too large to open. Searches show that its contents include floor plans by level, so it is the first source to check when filling in values.
+- The NBA 2026-27 rulebook PDF did not respond, so the official Rule 1 web page and its court drawing were used.
+- Search results showed row counts from ticket sellers and seat-view photo sites, but they were not used.
 
-## 7. 출처
+## 7. Sources
 
-접속일은 모두 2026-12-18이다.
+All were accessed on 2026-12-18.
 
-| 번호 | 제목 | 발행 | URL | 뒷받침하는 내용 |
+| No. | Title | Publisher | URL | Supports |
 |---|---|---|---|---|
-| 1 | Event Center and Mixed-Use Development at Mission Bay Blocks 29-32, NOP/Initial Study | 샌프란시스코 OCII·도시계획국 | https://archives.sfplanning.org/documents/9329-GSW%20Mission%20Bay%20Draft%20NOP-Initial%20Study.pdf | 18,064석, 135 ft와 기준면, 원형 평면, 콘서트 18,500 |
-| 2 | CEQA Findings, Event Center and Mixed-Use Development | SFMTA | https://www.sfmta.com/media/4795/download | 18,064석, 135 ft, 775,000 gsf |
-| 3 | Rule No. 1: Court Dimensions - Equipment(코트 도면 포함) | NBA | https://official.nba.com/rule-no-1-court-dimensions-equipment/ | 코트 폭, 림, 백보드, 에이프런 |
-| 4 | Chase Center guide: architecture | San Francisco Chronicle | https://projects.sfchronicle.com/guides/chase-center/architecture/ | 원형, 135 ft, 4.25 에이커 |
-| 5 | Chase Center | Wikipedia | https://en.wikipedia.org/wiki/Chase_Center | 개장일, 설계·구조 회사, 콘서트 19,500 |
-| 5b | Basketball court | Wikipedia | https://en.wikipedia.org/wiki/Basketball_court | NBA 코트 94 × 50 ft |
-| 6 | Luxury (and Layups) at the Chase Center | Architect Magazine | https://www.architectmagazine.com/Design/luxury-and-layups-at-the-chase-center_o/ | 설계사, 상단 약 5,000석, 가파른 시선, Modelo Cantina 위치, 82 × 59 ft |
-| 7 | Chase Center arena in San Francisco excels above and below ground | ASCE Civil Engineering | https://www.asce.org/publications-and-news/civil-engineering-source/civil-engineering-magazine/issues/magazine-issue/article/2020/12/chase-center-arena-in-san-francisco-excels-above-and-below-ground | 트러스 경간과 높이, 지붕 개구부 |
-| 7b | Chase Center halftime | Mortenson | https://www.mortenson.com/news-insights/chase-center-halftime | 구조 회사, 공사 중 수용 인원 18,500 |
-| 8 | Warriors Basketball Arena Stays in Lead at Halftime | ENR | https://enr.com/articles/44887-warriors-basketball-arena-stays-in-lead-at-halftime | 135 ft, 350 ft 경간, 40 ft 트러스 |
-| 9 | Golden State Warriors Offer First Look at Chase Center | Sports Video Group | https://www.sportsvideo.org/2019/08/27/golden-state-warriors-offer-first-look-at-chase-center-new-home-of-the-nbas-largest-centerhung-videoboard/ | 전광판 크기와 면적, 상단의 화면 가림, 보조 전광판 |
-| 10 | Golden State Warriors' new Chase Center | NBA.com | https://www.nba.com/news/golden-state-warriors-new-chase-center-features-photos-tour | 18,064석, 라운지 32, 스위트 44, 박스 60 |
-| 11 | Chase Center: Seven things you didn't know | San Francisco Chronicle(칼럼) | https://www.sfchronicle.com/sports/ostler/article/Chase-Center-Seven-things-you-didn-t-know-13509807.php | 캣워크와 최상단 좌석의 어림 높이, 좌석 폭 비교. 유머 칼럼이라 정밀도가 낮음 |
-| 12 | Samsung partnership scoreboard | Golden State Warriors | https://www.nba.com/warriors/news/samsung-partnership-scoreboard-20191005 | LED 면적 9,699 ft² |
-| 13 | Chase Center guide: tickets(좌석 종류 해설) | San Francisco Chronicle | https://projects.sfchronicle.com/guides/chase-center/tickets | 스위트당 16장, 라운지당 12~16석, 박스 구성 |
-| 14 | NBA: More space behind baskets | ABC7 | https://abc7news.com/post/nba-more-space-behind-baskets/281837/ | 골대 지지대 옆 4 ft |
-| 15 | Samsung Chase Center | rAVe Pubs | https://www.ravepubs.com/samsung-chase-center | 전광판 무게 |
-| 16 | Golden State Warriors Premium Seating | Chase Center | https://chasecenter.com/premium-experiences/premium-seating/warriors/ | 2~23, 101~106, 113~118, 126~129 구역 |
-| 17 | Chase Center Accessible Services | Chase Center | https://chasecenter.com/plan-your-visit/accessible-services | 201, 210, 217, 225 구역 |
-| 18 | A Tour of the Chase Center | NBC Bay Area | https://nbcbayarea.com/news/sports/the-new-warriors-ground-a-tour-of-the-chase-center-in-san-francisco/1986136 | 스위트 발코니 12석과 하단 위 돌출, 하키 배치를 배제한 설계 |
-| 19 | NBA's Warriors Light Up LED-laden New Home Court | Sixteen:Nine / invidis | https://invidis.com/sixteen-nine/2019/10/21/nbas-warriors-light-up-led-laden-new-home-court-building-in-san-francisco/ | 전광판 패널별 크기 |
-| 20 | Official Basketball Rules 2026 – Basketball Equipment, 12.2 Table 5 | FIBA, 2026-07 | https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-equipment-v1-0.pdf | 코트 평균 수평조도 1,500~3,000 lux (일반 기준) |
-| 21 | Chase Center Tech Pack (2023-07 개정) | Chase Center / Venue Coalition | https://venuecoalition.com/wp-content/uploads/2024/08/Chase-Center-Tech-Pack-2024.pdf | 두 구역 LED 조명, 리깅 그리드 높이와 크기 |
-| 22 | University of Tennessee Arena Gets LED Upgrade | LEDinside | https://ledinside.com/node/view/19712 | 코트 200 foot-candle, NCAA·NBA·NHL 기준 충족 보증. 다른 경기장의 값 |
-| 23 | Lakers "Lights Out" 글 | 18stripes | https://18stripes.com/?p=15127 | 2006-07 시즌부터 관중석을 어둡게 한 사례. 블로그 |
+| 1 | Event Center and Mixed-Use Development at Mission Bay Blocks 29-32, NOP/Initial Study | San Francisco OCII and Planning Department | https://archives.sfplanning.org/documents/9329-GSW%20Mission%20Bay%20Draft%20NOP-Initial%20Study.pdf | 18,064 seats, 135 ft and its reference level, circular plan, 18,500 for concerts |
+| 2 | CEQA Findings, Event Center and Mixed-Use Development | SFMTA | https://www.sfmta.com/media/4795/download | 18,064 seats, 135 ft, 775,000 gsf |
+| 3 | Rule No. 1: Court Dimensions - Equipment (with court drawing) | NBA | https://official.nba.com/rule-no-1-court-dimensions-equipment/ | Court width, rim, backboard, apron |
+| 4 | Chase Center guide: architecture | San Francisco Chronicle | https://projects.sfchronicle.com/guides/chase-center/architecture/ | Circular shape, 135 ft, 4.25 acres |
+| 5 | Chase Center | Wikipedia | https://en.wikipedia.org/wiki/Chase_Center | Opening date, design and structural firms, 19,500 for concerts |
+| 5b | Basketball court | Wikipedia | https://en.wikipedia.org/wiki/Basketball_court | NBA court of 94 × 50 ft |
+| 6 | Luxury (and Layups) at the Chase Center | Architect Magazine | https://www.architectmagazine.com/Design/luxury-and-layups-at-the-chase-center_o/ | Architects, about 5,000 upper seats, steep sight lines, Modelo Cantina position, 82 × 59 ft |
+| 7 | Chase Center arena in San Francisco excels above and below ground | ASCE Civil Engineering | https://www.asce.org/publications-and-news/civil-engineering-source/civil-engineering-magazine/issues/magazine-issue/article/2020/12/chase-center-arena-in-san-francisco-excels-above-and-below-ground | Truss span and height, roof opening |
+| 7b | Chase Center halftime | Mortenson | https://www.mortenson.com/news-insights/chase-center-halftime | Structural firm, capacity of 18,500 during construction |
+| 8 | Warriors Basketball Arena Stays in Lead at Halftime | ENR | https://enr.com/articles/44887-warriors-basketball-arena-stays-in-lead-at-halftime | 135 ft, 350 ft span, 40 ft trusses |
+| 9 | Golden State Warriors Offer First Look at Chase Center | Sports Video Group | https://www.sportsvideo.org/2019/08/27/golden-state-warriors-offer-first-look-at-chase-center-new-home-of-the-nbas-largest-centerhung-videoboard/ | Scoreboard size and area, hidden screens from the upper level, auxiliary scoreboards |
+| 10 | Golden State Warriors' new Chase Center | NBA.com | https://www.nba.com/news/golden-state-warriors-new-chase-center-features-photos-tour | 18,064 seats, 32 lounges, 44 suites, 60 boxes |
+| 11 | Chase Center: Seven things you didn't know | San Francisco Chronicle (column) | https://www.sfchronicle.com/sports/ostler/article/Chase-Center-Seven-things-you-didn-t-know-13509807.php | Rough heights of the catwalk and the highest seats, seat width comparison. A humor column, so not precise |
+| 12 | Samsung partnership scoreboard | Golden State Warriors | https://www.nba.com/warriors/news/samsung-partnership-scoreboard-20191005 | LED area of 9,699 ft² |
+| 13 | Chase Center guide: tickets (explains seat types) | San Francisco Chronicle | https://projects.sfchronicle.com/guides/chase-center/tickets | 16 tickets per suite, 12 to 16 seats per lounge, box layout |
+| 14 | NBA: More space behind baskets | ABC7 | https://abc7news.com/post/nba-more-space-behind-baskets/281837/ | 4 ft beside the basket support |
+| 15 | Samsung Chase Center | rAVe Pubs | https://www.ravepubs.com/samsung-chase-center | Scoreboard weight |
+| 16 | Golden State Warriors Premium Seating | Chase Center | https://chasecenter.com/premium-experiences/premium-seating/warriors/ | Sections 2 to 23, 101 to 106, 113 to 118 and 126 to 129 |
+| 17 | Chase Center Accessible Services | Chase Center | https://chasecenter.com/plan-your-visit/accessible-services | Sections 201, 210, 217 and 225 |
+| 18 | A Tour of the Chase Center | NBC Bay Area | https://nbcbayarea.com/news/sports/the-new-warriors-ground-a-tour-of-the-chase-center-in-san-francisco/1986136 | 12 suite balcony seats projecting above the lower level, a design that rules out a hockey layout |
+| 19 | NBA's Warriors Light Up LED-laden New Home Court | Sixteen:Nine / invidis | https://invidis.com/sixteen-nine/2019/10/21/nbas-warriors-light-up-led-laden-new-home-court-building-in-san-francisco/ | Size of each scoreboard panel |
+| 20 | Official Basketball Rules 2026 – Basketball Equipment, 12.2 Table 5 | FIBA, 2026-07 | https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-equipment-v1-0.pdf | Average horizontal court illuminance of 1,500 to 3,000 lux (general standard) |
+| 21 | Chase Center Tech Pack (revised 2023-07) | Chase Center / Venue Coalition | https://venuecoalition.com/wp-content/uploads/2024/08/Chase-Center-Tech-Pack-2024.pdf | Two-zone LED lighting, height and size of the rigging grid |
+| 22 | University of Tennessee Arena Gets LED Upgrade | LEDinside | https://ledinside.com/node/view/19712 | 200 foot-candles on the court, guaranteed to meet NCAA, NBA and NHL standards. A value from another arena |
+| 23 | Lakers "Lights Out" article | 18stripes | https://18stripes.com/?p=15127 | An example of darkening the seating since the 2006-07 season. A blog |

@@ -5,7 +5,7 @@ import type { Seat, StadiumSpec } from '../domain/types'
 import { obstacleName } from './obstacles'
 import { checkVisibility } from './visibility'
 
-/** 현재 시선과 시야각에 상관없이 눈 위치에서 세 지점을 검사한다. 화면과 명령줄이 함께 쓴다. */
+/** Checks the three points from the eye, whatever the current look direction and field of view. Shared by the app and the command line. */
 export function inspectSeat(spec: StadiumSpec, seat: Seat, obstacleMeshes: Mesh[]): SeatReport {
   const targets = getTargets(spec)
   const results = checkVisibility(seat.position, targets, obstacleMeshes)

@@ -1,13 +1,13 @@
 import { type Conditions, DEFAULT_CONDITIONS, TIMES, WEATHERS } from './environment'
 
-/** 주소로 주고받는 화면 상태다. 시선, 시야각, 선수 배치는 담지 않는다. */
+/** View state carried in the address. Look direction, field of view and player placement are left out. */
 export interface ViewState {
   stadiumId: string
   seatId: string | null
   conditions: Conditions
 }
 
-/** 없는 경기장이나 좌석도 그대로 돌려준다. 다른 좌석으로 바꾸면 잘못 알려주게 된다. */
+/** Returns unknown venues and seats as they are. Swapping in another seat would mislead people. */
 export function parseViewState(search: string, stadiumIds: string[]): ViewState {
   const params = new URLSearchParams(search)
   const seatId = params.get('seat') || null
@@ -25,7 +25,7 @@ export function parseViewState(search: string, stadiumIds: string[]): ViewState 
   }
 }
 
-/** 처음 여는 화면과 같은 값은 빼고 ?로 시작하는 주소를 만든다. */
+/** Builds an address starting with ?, leaving out values that match the initial view. */
 export function formatViewState(
   { stadiumId, seatId, conditions: { time, weather } }: ViewState,
   stadiumIds: string[],

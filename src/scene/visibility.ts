@@ -4,7 +4,7 @@ import type { Vec3 } from '../domain/types'
 
 const EPSILON = 0.001
 
-/** 눈과 타겟 사이에서 처음 만나는 장애물의 ID를 돌려준다. */
+/** Returns the ID of the first obstacle between the eye and the target. */
 export function findBlocker(eye: Vec3, target: Vec3, obstacleMeshes: Mesh[]): string | null {
   for (const mesh of obstacleMeshes) mesh.updateWorldMatrix(true, false)
   const origin = new Vector3(...eye)

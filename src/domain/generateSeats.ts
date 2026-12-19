@@ -1,7 +1,7 @@
 import { measureArc, planPoint } from './plan'
 import type { Seat, StadiumSpec, TierSpec } from './types'
 
-/** 층 → 구역 → 열 → 좌석 번호 순서로 좌석을 만든다. */
+/** Creates seats in level → section → row → seat number order. */
 export function generateSeats(spec: StadiumSpec): Seat[] {
   const seats: Seat[] = []
 
@@ -34,7 +34,7 @@ export function generateSeats(spec: StadiumSpec): Seat[] {
   return seats
 }
 
-/** 구역의 양 끝에 통로를 남기고 한 열의 좌석이 놓일 지점을 정한다. */
+/** Places one row's seats, leaving aisles at both ends of the section. */
 function rowTurns({ plan, seating, sectionFill }: TierSpec, from: number, to: number, depth: number) {
   if (seating.kind === 'fixed') {
     const { seatsPerRow } = seating

@@ -29,7 +29,7 @@ import {
 } from '../domain/environment'
 import type { IndoorLighting, StadiumSpec } from '../domain/types'
 
-// 색과 밀도는 시각 비교용 가정값이다.
+// Colors and densities are assumptions for visual comparison.
 const SKY: Record<TimeId, number> = { day: 0xbfd4e6, evening: 0xd68b70, night: 0x10182c }
 const CLOUD: Record<TimeId, number> = { day: 0x87929c, evening: 0x87929c, night: 0x3a424c }
 const INDOOR = 0x3b424d
@@ -37,14 +37,14 @@ const CLOUDINESS = { clear: 0, cloudy: 0.35, rain: 0.5, fog: 0.65 }
 const FOG_DENSITY = { clear: 0, cloudy: 0, rain: 0.004, fog: 0.01 }
 const PENUMBRA = 0.15
 
-const CEILING_ROWS = [-24, -12, 12, 24] // 전광판을 피한 줄의 Z. 표시용 가정
+const CEILING_ROWS = [-24, -12, 12, 24] // Z of the lamp rows, clear of the scoreboard. A display assumption
 const CEILING_SPACING = 4
 const RAIN_COUNT = 2500
 const RAIN_HEIGHT = 40
 const RAIN_SPEED = 9
-const RAIN_STREAK = 0.45 // 1/20초 동안 떨어지는 길이
+const RAIN_STREAK = 0.45 // Length fallen in 1/20 second
 
-/** 해, 하늘, 경기 조명, 안개, 비를 만들고 조건이 바뀌면 값만 고친다. */
+/** Creates the sun, sky, match lights, fog and rain, then only changes their values when conditions change. */
 export function createEnvironment(scene: Scene, spec: StadiumSpec) {
   const { indoor, lights } = spec.lighting
   const sky = new HemisphereLight(0xffffff, 0x7c8a78)
@@ -70,7 +70,7 @@ export function createEnvironment(scene: Scene, spec: StadiumSpec) {
     sun.position.set(...sunDirection(spec, time))
     const intensities = matchLightIntensities(spec, levels.match)
     spots.forEach((spot, index) => (spot.intensity = intensities[index]))
-    // 실내 조감은 천장 위에서 내려다보므로 조명이 코트를 가리지 않게 숨긴다.
+    // The indoor overview looks down from above the ceiling, so hide the lamps to keep the court visible.
     lamps.visible = levels.match > 0 && (!indoor || seatView)
     rain.visible = !indoor && weather === 'rain'
 
@@ -78,7 +78,7 @@ export function createEnvironment(scene: Scene, spec: StadiumSpec) {
     else background.set(SKY[time]).lerp(new Color(CLOUD[time]), CLOUDINESS[weather])
     fog.color.copy(background)
     fog.density = indoor ? 0 : FOG_DENSITY[weather]
-    // 조감은 멀리서 보므로 안개를 켜면 좌석을 고를 수 없다.
+    // The overview is far away, so fog would make seats impossible to pick.
     scene.fog = seatView && fog.density > 0 ? fog : null
   }
   apply()
@@ -92,7 +92,7 @@ export function createEnvironment(scene: Scene, spec: StadiumSpec) {
       seatView = next
       apply()
     },
-    /** 빗줄기마다 바닥에 닿으면 꼭대기에서 다시 떨어지게 한다. */
+    /** Each drop restarts at the top when it reaches the ground. */
     fall(seconds: number) {
       if (!rain.visible) return
       const position = rain.geometry.getAttribute('position')
@@ -125,7 +125,7 @@ function createSpot({ field }: StadiumSpec, position: Vector3) {
     ),
   )
   const axis = corners.reduce((sum, corner) => sum.add(corner), new Vector3()).normalize()
-  // 네 모서리까지 온전한 밝기로 비추고 그 바깥에서 어두워진다.
+  // Light all four corners at full brightness and fade only beyond them.
   const reach = Math.max(...corners.map((corner) => corner.angleTo(axis)))
   const angle = Math.min(reach / (1 - PENUMBRA), Math.PI / 2)
   const spot = new SpotLight(0xffffff, 0, 0, angle, 1 - reach / angle)
@@ -148,7 +148,7 @@ function createLamps(spots: SpotLight[]) {
   return lamps
 }
 
-/** 실내 조명은 천장 그리드에 줄지어 단 납작한 등으로 보인다. 빛은 spots와 sky가 낸다. */
+/** Indoor lights appear as flat lamps in rows on the ceiling grid. The light itself comes from spots and sky. */
 function createCeilingLamps({ grid }: IndoorLighting) {
   const perRow = Math.floor((grid.length - 2) / CEILING_SPACING) + 1
   const mesh = new InstancedMesh(

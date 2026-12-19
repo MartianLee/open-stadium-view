@@ -20,15 +20,15 @@ import type { StadiumSpec } from '../domain/types'
 import { createPlayerFigures } from './players'
 
 const IMAGE_HEIGHT = 1024
-// 몸통 옆면이 조금 보여야 입체로 읽힌다. 수평으로 찍으므로 키에는 영향이 없다.
+// A little of the torso's side must show for it to read as solid. The shot is horizontal, so height is unaffected.
 const FIGURE_YAW = 0.5
 
 type Shooter = Pick<WebGLRenderer, 'getRenderTarget' | 'setRenderTarget' | 'render'>
 
 /**
- * 전광판 옆면에 선수 모형의 정지 이미지를 띄운다. 이미지는 만들 때 한 번 찍고,
- * 그래픽 장치가 초기화돼 이미지가 사라지면 capture로 다시 찍는다.
- * 화면 표시에만 쓰고 시야 판정과 좌석 선택에는 넣지 않는다.
+ * Shows still images of a player figure on the scoreboard's sides. They are captured once at creation,
+ * and capture takes them again if a graphics reset wipes them.
+ * For display only; left out of the view check and seat picking.
  */
 export function createScoreboard(renderer: Shooter, spec: StadiumSpec) {
   const group = new Group()
@@ -55,7 +55,7 @@ export function createScoreboard(renderer: Shooter, spec: StadiumSpec) {
       full: plan('full', width / height),
       closeUp: plan('closeUp', width / height),
     })
-    // 마주 보는 두 면은 크기가 같으므로 이미지를 함께 쓴다.
+    // Opposite faces are the same size, so they share an image.
     const images = { side: planBoth(spec.screens.side), end: planBoth(spec.screens.end) }
 
     for (const { side, center, normal, width, height } of screens) {
@@ -99,7 +99,7 @@ export function createScoreboard(renderer: Shooter, spec: StadiumSpec) {
   }
 }
 
-/** 시각 계산과 같은 세로 범위를 담도록 선수를 수평으로 찍는 카메라다. */
+/** A camera that shoots the player horizontally, covering the same vertical range as the angle calculation. */
 function createFramingCamera(framing: Framing, aspect: number) {
   const { bottom, height } = FRAMINGS[framing]
   const halfWidth = (height * aspect) / 2

@@ -1,102 +1,102 @@
 # Open Stadium View
 
-경기장을 고르고 좌석의 눈높이 시야를 보며, 장애물이 주요 지점을 가리는지 확인하는 웹 앱이다. 가상 경기장과, 공개 자료로 만든 실제 경기장의 단순 모델이 들어 있다. 실제 경기장 모델은 실측 도면이 아니며 해당 경기장이나 구단과 관련이 없다.
+A web app that shows the eye-level view from a stadium seat and checks whether obstacles block key points. It includes a fictional stadium and simplified models of real venues built from public information. The real-venue models are not survey drawings, and this project is not affiliated with those venues or their clubs.
 
-## 설치와 실행
+## Install and run
 
-Node.js 22.12 이상의 22 버전, 24 버전, 또는 26 이상이 필요하다.
+You need Node.js 22.12 or later in the 22 line, version 24, or version 26 or later.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-터미널에 나온 주소(기본값 `http://localhost:5173`)를 WebGL 2를 지원하는 브라우저에서 연다.
+Open the address shown in the terminal (`http://localhost:5173` by default) in a browser that supports WebGL 2.
 
-| 명령 | 역할 |
+| Command | What it does |
 | --- | --- |
-| `npm run dev` | 개발 서버 실행 |
-| `npm test` | 좌표, 카메라, 조명, 시야 판정 테스트 |
-| `npm run build` | 타입 검사 후 `dist/`에 빌드 |
+| `npm run dev` | Starts the development server |
+| `npm test` | Tests coordinates, camera, lighting and view checks |
+| `npm run build` | Type-checks, then builds into `dist/` |
 
-## 사용법
+## How to use
 
-1. ‘경기장’ 목록에서 볼 경기장을 고른다.
-2. 조감에서 드래그로 회전하고 휠로 확대한 뒤 좌석을 클릭한다. 왼쪽 폼에서 구역·열·번호를 고르고 ‘시야 보기’를 눌러도 된다. ‘지도에서 구역 고르기’를 누르면 위에서 본 지도에서 구역을 고를 수 있다.
-3. 좌석 시점에서 판정을 확인한다. 중앙과 양 골대로 시선을 바꾸고 시야각을 35~90°로 조절할 수 있다.
-4. ‘시간’과 ‘날씨’를 바꿔 같은 좌석을 낮·저녁·밤, 맑음·흐림·비·안개로 비교한다. 체이스 센터는 실내라 경기 조명으로 고정된다.
-5. 체이스 센터에서는 ‘전광판 보기’로 중앙 전광판을 보고 화면 속 선수의 크기를 코트 위 선수와 비교한다. 구도는 전신과 근접 중에서 고른다.
-6. ‘전체 보기’를 누르면 들어오기 전의 조감으로 돌아간다.
+1. Choose a venue from the "Venue" list.
+2. In the overview, drag to rotate, scroll to zoom, then click a seat. You can also pick a section, row and seat in the form on the left and press "View from seat". "Choose section on map" lets you pick a section on a map seen from above.
+3. Check the verdict from the seat. You can look at the center or either goal and set the field of view from 35° to 90°.
+4. Change "Time" and "Weather" to compare the same seat by day, in the evening and at night, and in clear, cloudy, rainy and foggy weather. Chase Center is indoors, so it always uses game lighting.
+5. At Chase Center, "Look at scoreboard" turns to the center scoreboard so you can compare the player on the screen with players on the court. Choose a full-body or close-up framing.
+6. "Back to overview" returns to the overview you left.
 
-## 링크와 AI 활용
+## Links and AI
 
-- 좌석을 고르면 주소가 바뀐다. 그 주소를 열면 같은 경기장, 좌석, 시간, 날씨가 나온다. 선수 배치와 시선은 담기지 않는다.
-- ‘결과 복사’는 판정, 거리, 한계, 근거 문서, 주소를 글로 복사한다. 쓰고 있는 AI에 여러 좌석의 결과를 붙여 넣고 비교를 부탁할 수 있다. 앱은 어떤 내용도 외부로 보내지 않는다.
-- 브라우저 없이 판정을 조회할 수 있다. 화면과 같은 코드를 쓴다.
+- Choosing a seat changes the address. Opening that address shows the same venue, seat, time and weather. Player placement and look direction are not included.
+- "Copy result" copies the verdict, distances, limits, research document and address as text. You can paste results for several seats into the AI you use and ask it to compare them. The app does not send anything anywhere.
+- You can look up verdicts without a browser. The command uses the same code as the app.
 
 ```bash
 node scripts/seat.mjs oval-A-1-6 oval-E-1-6
 ```
 
-`list`로 경기장과 구역을 보고, `--json`으로 프로그램이 읽을 형식을 얻는다. AI 에이전트를 위한 안내는 [AGENTS.md](AGENTS.md)에 있다.
+`list` shows venues and sections, and `--json` prints a format for programs. Guidance for AI agents is in [AGENTS.md](AGENTS.md).
 
-## 경기장 모델의 근거
+## Where the venue models come from
 
-| 경기장 | 근거 |
+| Venue | Basis |
 | --- | --- |
-| 가상 타원 경기장 | 판정 예시용으로 지어낸 치수 |
-| 서울월드컵경기장 | [조사 문서](docs/venues/seoul-world-cup.md) |
-| 대구iM뱅크파크 | [조사 문서](docs/venues/daegu-im-bank-park.md) |
-| 알리안츠 아레나 | [조사 문서](docs/venues/allianz-arena.md) |
-| 체이스 센터 (농구) | [조사 문서](docs/venues/chase-center.md) |
+| Fictional Oval Stadium | Made-up dimensions for demonstrating verdicts |
+| Seoul World Cup Stadium | [Research document](docs/venues/seoul-world-cup.md) |
+| Daegu iM Bank Park | [Research document](docs/venues/daegu-im-bank-park.md) |
+| Allianz Arena | [Research document](docs/venues/allianz-arena.md) |
+| Chase Center (basketball) | [Research document](docs/venues/chase-center.md) |
 
-- 조사 문서는 값마다 확인, 계산, 추정을 구분하고 출처를 적는다. 열 수, 경사각, 단 높이처럼 시야를 좌우하는 값에도 추정이 많다.
-- 구역 이름은 모델에서 붙인 것이며 실제 입장권의 구역과 다르다.
-- 예매처 좌석배치도, 좌석에서 찍은 사진, 실시간 예매·가격 데이터는 쓰지 않는다.
+- The research documents mark each value as confirmed, calculated or estimated and list the sources. Many values that decide the view, such as row counts, stand angles and step heights, are estimates.
+- Section names come from the models and differ from those on real tickets.
+- The project does not use ticket sellers' seating charts, photos taken from seats, or live booking and price data.
 
-## 판정 재현
+## Reproduce the verdicts
 
-‘가상 타원 경기장’을 고른 뒤 폼에서 아래 좌석을 차례로 고르면 세 가지 결과를 볼 수 있다.
+Choose "Fictional Oval Stadium" and pick these seats in the form to see three results.
 
-| 구역 | 열 | 번호 | 결과 |
+| Section | Row | Seat | Result |
 | --- | --- | --- | --- |
-| A | 1 | 6 | 일부 시야 방해, 중앙이 난간 R1에 가림 |
-| A | 8 | 6 | 일부 시야 방해, 중앙이 기둥 P1에 가림 |
-| E | 1 | 6 | 방해 없음 |
+| A | 1 | 6 | Partly obstructed, center blocked by rail R1 |
+| A | 8 | 6 | Partly obstructed, center blocked by pillar P1 |
+| E | 1 | 6 | No obstruction |
 
-## 판정 한계
+## Limits of the verdicts
 
-- 눈 위치에서 경기장 중앙과 양 골대(축구는 골대 중앙, 농구는 림 중심), 세 지점까지의 직선만 검사한다. 다른 곳이 가려져도 ‘방해 없음’이 나올 수 있다.
-- 서울월드컵경기장과 대구iM뱅크파크는 장애물의 크기와 위치를 함께 확인하지 못해 모델에 장애물이 없다. 대구의 보조 전광판은 크기와 대략의 구역만 확인했다. 그래서 ‘방해 없음’이 아니라 ‘판정할 장애물 없음’으로 나온다.
-- 모델에 넣은 난간, 기둥, 전광판만 장애물로 본다. 알리안츠 아레나와 체이스 센터에는 크기를 뒷받침하는 자료가 있는 전광판만 넣었고 그 위치는 일부 추정이므로, ‘방해 없음’이 실제로 가리는 것이 없다는 뜻은 아니다. 앞사람, 좌석, 관중석 구조물은 판정에 넣지 않는다.
-- 경기장의 선수는 거리와 크기를 가늠하기 위한 모형이다. 키 1.8m는 가정이고 위치는 경기장을 열 때마다 무작위로 정한다. 선수가 지점을 가려도 판정은 바뀌지 않는다.
-- 시간과 날씨는 밝기와 대비를 비교하기 위한 표시다. 해의 고도, 안개 농도, 조명의 평면 위치는 가정이나 추정이고 그림자와 지붕은 그리지 않는다. 안개로 잘 보이지 않아도 판정은 바뀌지 않는다.
-- 밤에는 경기 조명의 세기를 경기장별 평균 조도에 맞춘다. 하늘빛과 재질이 더해지므로 화면 밝기가 조도에 그대로 비례하지는 않는다. 서울은 공개된 측정값, 알리안츠는 공개된 주 카메라 방향 값, 대구는 K리그 기준의 하한을 썼다.
-- 체이스 센터는 실내라 코트와 관중석을 나눠 천장에서 비춘다. 이 방식과 천장 그리드의 높이는 공개 자료로 확인했지만, 조명이 그 높이에 달린다는 것과 두 구역의 밝기는 추정이다.
-- 전광판 속 선수는 같은 모형을 띄운 정지 이미지다. 화면에서 차지하는 비율(전신 80%, 상반신 90%)은 가정이고 전광판의 높이와 깊이는 추정이므로, 표시한 각도와 배수도 추정이다. 화면은 판정에 넣지 않는다. 실제 전광판에 있는 바닥석용 안쪽 화면은 모델에 없어 바깥 화면만 비교한다.
-- 현재 시선과 시야각은 판정에 영향을 주지 않는다.
-- 실제 경기장은 현재 모델에서 모든 좌석의 판정이 같다. 알리안츠 아레나와 체이스 센터는 모두 ‘방해 없음’, 서울과 대구는 모두 ‘판정할 장애물 없음’이다. 판정으로 좌석의 우열을 가릴 수 없다. 체이스 센터는 전광판 하단 높이를 12m로 추정한 결과이며, 10m로 낮추면 상단 574석이 가려진다.
-- 가상 타원 경기장의 장애물은 A구역 앞에만 있어 1,408석 중 22석만 시야 방해로 나온다.
-- 모든 결과는 단순 모델의 추정이며 실제 좌석의 시야를 보장하지 않는다.
+- The check covers only straight lines from the eye to three points: the center of the field and both goals (the middle of the goal in football, the center of the rim in basketball). "No obstruction" can appear even when something else is hidden.
+- The Seoul World Cup Stadium and Daegu iM Bank Park models have no obstacles, because we could not confirm both the size and the position of any. For the auxiliary scoreboard in Daegu, only the size and rough area are confirmed. These venues therefore show "No obstacles to check" instead of "No obstruction".
+- Only the rails, pillars and scoreboards in a model count as obstacles. Allianz Arena and Chase Center include only scoreboards whose size is backed by a source, and their positions are partly estimated. "No obstruction" does not mean that nothing blocks the view in the real venue. People in front, seats and stand structures are not checked.
+- The players on the field are figures for judging distance and size. Their 1.8 m height is an assumption, and their positions are random each time a venue is opened. A player in front of a point does not change the verdict.
+- Time and weather are only for comparing brightness and contrast. The sun's height, fog density and plan positions of lights are assumptions or estimates, and shadows and roofs are not drawn. Poor visibility in fog does not change the verdict.
+- At night, match lighting is matched to each venue's average illuminance. Sky light and materials add to it, so on-screen brightness is not exactly proportional. Seoul uses a published measurement, Allianz Arena a published main-camera value, and Daegu the K League minimum.
+- Chase Center is indoors, so the court and seating are lit separately from the ceiling. Public documents confirm this method and the height of the ceiling grid. That the lights hang at that height, and the brightness of the two zones, are estimates.
+- Players on the scoreboard are still images of the same figure. The share of the screen they fill (80% for a full body, 90% for an upper body) is an assumption, and the scoreboard's height and depth are estimates, so the angles and ratios shown are estimates too. The screens are not part of the verdict. The real scoreboard has inner screens for courtside seats. They are not in the model, so only the outer screens are compared.
+- The current look direction and field of view do not affect the verdict.
+- Every seat in a real venue currently gets the same verdict: "No obstruction" at Allianz Arena and Chase Center, and "No obstacles to check" in Seoul and Daegu. Verdicts cannot rank seats. The Chase Center result depends on an estimated scoreboard bottom height of 12 m. At 10 m, 574 upper seats would be blocked.
+- In the Fictional Oval Stadium, obstacles stand only in front of section A, so just 22 of 1,408 seats are obstructed.
+- Every result is an estimate from a simplified model and does not guarantee the view from a real seat.
 
-## 폴더 구조
+## Folders
 
-| 경로 | 역할 |
+| Path | Contents |
 | --- | --- |
-| `src/domain/` | 데이터 타입, 좌석 생성, 구역 지도, 판정 보고서, 주소, 시간과 날씨 |
-| `src/data/` | 경기장별 파라미터와 로컬 데이터 공급자 |
-| `src/scene/` | Three.js 장면, 카메라, 조명, 좌석 선택, 시야 검사 |
-| `src/ui/` | 시간·날씨와 좌석 선택 폼, 정보 패널 |
-| `tests/` | 좌표, 카메라, 시야 판정 테스트 |
-| [docs/design.md](docs/design.md) | 좌표계, 데이터 계약, 카메라와 판정 규칙 |
-| [docs/venues/](docs/venues/) | 실제 경기장의 조사 문서와 출처 |
-| [작업 큐](docs/superpowers/plans/2026-12-16-stadium-view.md) | 구현 티켓과 검증 기록 |
-| `scripts/` | 좌석 조회, 다음 티켓 보기 |
-| [AGENTS.md](AGENTS.md) | AI 에이전트를 위한 사용과 기여 안내 |
-| [CLAUDE.md](CLAUDE.md) | 모든 에이전트가 따르는 작업 규칙 |
+| `src/domain/` | Data types, seat generation, section map, verdict report, address, time and weather |
+| `src/data/` | Parameters for each venue and the local data source |
+| `src/scene/` | Three.js scene, camera, lighting, seat picking and view check |
+| `src/ui/` | Time, weather and seat forms, and the information panel |
+| `tests/` | Tests for coordinates, camera and view checks |
+| [docs/design.md](docs/design.md) | Coordinate system, data contract, camera and verdict rules |
+| [docs/venues/](docs/venues/) | Research documents and sources for real venues |
+| [Ticket queue](docs/superpowers/plans/2026-12-16-stadium-view.md) | Implementation tickets and verification records |
+| `scripts/` | Seat lookup and the next ticket |
+| [AGENTS.md](AGENTS.md) | How AI agents use and contribute to this project |
+| [CLAUDE.md](CLAUDE.md) | Working rules for every agent |
 
-`node scripts/next.mjs`는 작업 큐의 다음 미완료 티켓을 보여 준다. `--run`을 붙이면 설치된 Claude Code로 그 티켓을 실행하며, 이때 본인 계정의 사용량이 쓰인다.
+`node scripts/next.mjs` shows the next open ticket in the queue. With `--run`, it runs that ticket in your installed Claude Code, which uses your own account's quota.
 
-## 라이선스
+## License
 
 [MIT](LICENSE)

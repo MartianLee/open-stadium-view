@@ -10,7 +10,7 @@ type CanvasRect = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>
 const raycaster = new Raycaster()
 const ndc = new Vector2()
 
-/** 포인터 아래의 좌석 ID를 돌려준다. 좌석이 없거나 occluders에 가리면 null이다. */
+/** Returns the seat ID under the pointer, or null when there is no seat or an occluder hides it. */
 export function pickSeat(
   pointer: Pointer,
   rect: CanvasRect,

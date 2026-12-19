@@ -1,203 +1,203 @@
-# 대구iM뱅크파크 모델링 자료
+# Daegu iM Bank Park modeling data
 
-## 1. 한 줄 요약
+## 1. Summary
 
-대구FC가 쓰는 약 1만 2,400석의 축구전용구장이다. 관중석이 그라운드에서 약 7 m 떨어져 있고 경사가 가파르며 네 면에 지붕이 있다. 열 수, 경사각, 단 높이, 건물 높이와 외곽 치수는 공개 자료에서 찾지 못해 4절의 값은 대부분 추정이다.
+A football stadium with about 12,400 seats, home of Daegu FC. The stands are about 7 m from the pitch, the angle is steep, and all four sides have a roof. Public sources do not give the row counts, angles, step heights, building height or outer dimensions, so most values in section 4 are estimated.
 
-구분 표기:
-- **확인**: 출처 본문에 값이 있다. 출처가 하나뿐이면 비고에 적었다.
-- **계산**: 확인값이나 모델값으로 산술 계산했다.
-- **추정**: 모델을 채우려고 정한 값이며 실제 치수가 아니다.
+Labels:
+- **Confirmed**: the source text gives the value. If there is only one source, the notes say so.
+- **Calculated**: worked out arithmetically from confirmed or model values.
+- **Estimated**: set to complete the model; not a real dimension.
 
-## 2. 핵심 수치
+## 2. Key figures
 
-| 항목 | 값 | 구분 | 출처 | 비고 |
+| Item | Value | Status | Source | Notes |
 |---|---|---|---|---|
-| 현재 명칭 | 대구iM뱅크파크 (구단 표기 대구iM뱅크PARK) | 확인 | 1, 2 | 2025년 1월 변경 발표. 2026년 6월과 12월 기사도 같은 이름을 쓴다 |
-| 이전 명칭 | DGB대구은행파크 (2019~2025) | 확인 | 1, 3 | 건설 중 가칭과 AFC 대회 명칭은 대구 포레스트 아레나 |
-| 위치, 종목 | 대구 북구 고성로 191, 축구 | 확인 | 3 | 옛 대구시민운동장 주경기장 자리 |
-| 완공, 첫 경기 | 2019-01-19, 2019-03-09 | 확인 | 4, 5 | 위키백과는 완공을 1월 18일로 적는다 |
-| 좌석 수 (개장 시) | 12,415석 | 확인 | 4, 5, 6 | 관람석 수. 입석 포함 여부는 나와 있지 않다 |
-| 좌석 수 (이후) | 12,419석 | 확인 | 7, 8 | 8번은 2023년 원정석 증설 뒤를 "12,419+50석"으로 적는다 |
-| 최대 수용 | 15,000명 | 확인 | 9, 10 | 무엇을 포함하는지 설명이 없다. 6절 참고 |
-| 경기 규격 | 105 × 68 m | 추정 | 11 | K리그 권고 규격. 이 구장의 실측값은 찾지 못했다 |
-| 필드(잔디면) 크기 | 117 × 83 m | 확인 | 3 | 위키백과만의 값. 경기선이 아니라 잔디면으로 해석했다 |
-| 경기선에서 잔디 끝까지 | 골라인 쪽 6.0 m, 터치라인 쪽 7.5 m | 계산 | 3, 11 | (117−105)/2, (83−68)/2 |
-| 그라운드에서 관중석까지 | 7 m | 확인 | 4, 6, 9, 12, 13 | 여러 언론이 같은 값을 쓴다. SBS는 "최소 7m"로 적는다. 기준선은 어느 기사에도 없다 |
-| 층 구성 | 지상 3층, 관람석은 1층과 2층 | 확인 | 4, 14, 15 | 최상단 3층에 복도와 테이블석이 있다 (16) |
-| 연면적 | 25,472 m² 또는 25,261 m² | 확인 | 4, 10 / 9, 15 | 준공 뒤 자료인 25,472 m²를 우선한다 |
-| 관중석 경사 | "가파름", 각도 미공개 | 확인 | 5 | 국내 다른 전용구장보다 가파르다는 현장 기사. 각도는 없다 |
-| 바닥과 골조 | 경량 알루미늄 바닥, 철골 | 확인 | 6, 14 | |
-| 지붕 | 네 면 모두 | 확인 | 13, 15, 17 | SBS는 좌석을 거의 다 덮는다고 설명한다. 높이와 깊이는 미공개 |
-| 보조 전광판 | 가로 14 m × 세로 7 m, W석과 N석 사이 | 확인 | 18 | 단일 출처. 2020년 설치 |
-| 외곽 치수, 건물 높이 | 찾지 못함 | - | - | 4절에서 추정 |
+| Current name | Daegu iM Bank Park (대구iM뱅크파크; the club writes 대구iM뱅크PARK) | Confirmed | 1, 2 | Change announced in January 2025. Articles from June and December 2026 use the same name |
+| Earlier name | DGB Daegu Bank Park (2019 to 2025) | Confirmed | 1, 3 | The working name during construction and the name at AFC competitions was Daegu Forest Arena |
+| Location, sport | 191 Goseong-ro, Buk-gu, Daegu; football | Confirmed | 3 | Site of the main stadium of the former Daegu Civic Stadium |
+| Completion, first match | 2019-01-19, 2019-03-09 | Confirmed | 4, 5 | Wikipedia gives January 18 for completion |
+| Seats (at opening) | 12,415 | Confirmed | 4, 5, 6 | Spectator seats. Whether standing places are included is not stated |
+| Seats (later) | 12,419 | Confirmed | 7, 8 | Source 8 writes "12,419+50" after away seats were added in 2023 |
+| Maximum capacity | 15,000 | Confirmed | 9, 10 | What it includes is not explained. See section 6 |
+| Pitch size | 105 × 68 m | Estimated | 11 | K League recommended size. No measurement of this stadium was found |
+| Field (turf) size | 117 × 83 m | Confirmed | 3 | Only on Wikipedia. Read as the turf, not the pitch lines |
+| Pitch lines to the edge of the turf | 6.0 m at the goal line, 7.5 m at the touchline | Calculated | 3, 11 | (117−105)/2, (83−68)/2 |
+| Pitch to stands | 7 m | Confirmed | 4, 6, 9, 12, 13 | Several outlets use the same value. SBS writes "at least 7 m". No article says where it is measured from |
+| Levels | 3 floors above ground, with seating on levels 1 and 2 | Confirmed | 4, 14, 15 | The top, third floor has a walkway and table seats (16) |
+| Total floor area | 25,472 m² or 25,261 m² | Confirmed | 4, 10 / 9, 15 | 25,472 m², from sources after completion, takes priority |
+| Stand angle | "Steep", angle not published | Confirmed | 5 | An on-site article saying it is steeper than other football stadiums in Korea. No angle is given |
+| Floor and frame | Lightweight aluminum floor, steel frame | Confirmed | 6, 14 | |
+| Roof | All four sides | Confirmed | 13, 15, 17 | SBS says it covers almost every seat. Height and depth are not published |
+| Auxiliary scoreboard | 14 m wide × 7 m high, between the W and N stands | Confirmed | 18 | Single source. Installed in 2020 |
+| Outer dimensions, building height | Not found | - | - | Estimated in section 4 |
 
-## 3. 스탠드별 정보
+## 3. Information by stand
 
-N석과 S석은 골대 뒤, E석과 W석은 터치라인 쪽이다.
+The N and S stands are behind the goals, and the E and W stands are along the touchlines.
 
-| 스탠드 | 공개 정보 | 구분 | 출처 | 비고 |
+| Stand | Public information | Status | Source | Notes |
 |---|---|---|---|---|
-| S (홈 응원석) | 스탠딩 구역 포함, 골대 뒤, 개장 시 전체 비지정석 | 확인 | 13, 19, 20 | 현재 스탠딩 정원은 찾지 못했다 |
-| S (계획) | 스탠딩 약 500명 확대, 안전 난간 신설 | 확인 | 2, 20 | 2026-12-07 발표. 국비 공모 결과 전이므로 모델에 넣지 않는다 |
-| N | N1~N5 구역. 원정석과 중립응원석이 있다 | 확인 | 21, 22 | |
-| N 원정석 | 572석에 25석씩 2줄을 더해 622석 | 확인 | 8 | 추가 좌석은 최상단 복도에 있다 |
-| E | 약 3,000석 | 확인 | 19 | 단일 출처 |
-| E9·E10 | 기존 약 500석을 164석의 테이블석으로 교체 | 확인 | 16 | 교체 전 기준 구역당 평균 약 250석 (계산) |
-| W | 700석 | 확인 | 19 | 단일 출처. 전체 좌석인지 시즌권 대상인지 불명확하다 |
-| S·E·N 최상단 | 2인 테이블석 111개, 222석 | 확인 | 16 | 2024년 도입 |
-| 1층 / 2층 색상 | 하늘색 / 남색 | 확인 | 6, 14 | 개장 전 발표 기준 |
-| 층별 열 수, 좌석 수, 경사, 첫 열 높이 | 찾지 못함 | - | - | 4절에서 추정 |
+| S (home supporters) | Includes a standing area, behind the goal, all unreserved at opening | Confirmed | 13, 19, 20 | The current standing capacity was not found |
+| S (planned) | About 500 more standing places and new safety rails | Confirmed | 2, 20 | Announced on 2026-12-07. Left out of the model because the result of the national funding application is still pending |
+| N | Sections N1 to N5. Has away and neutral supporter seats | Confirmed | 21, 22 | |
+| N away seats | 622 seats: 572 plus 2 rows of 25 | Confirmed | 8 | The extra seats are on the top walkway |
+| E | About 3,000 seats | Confirmed | 19 | Single source |
+| E9 and E10 | About 500 existing seats replaced with 164 table seats | Confirmed | 16 | Average of about 250 seats per section before the change (calculated) |
+| W | 700 seats | Confirmed | 19 | Single source. Unclear whether this is every seat or only those for season tickets |
+| Top of S, E and N | 111 two-person tables, 222 seats | Confirmed | 16 | Introduced in 2024 |
+| Level 1 / level 2 color | Sky blue / navy | Confirmed | 6, 14 | As announced before opening |
+| Rows, seats, angle and first-row height by level | Not found | - | - | Estimated in section 4 |
 
-## 4. 모델링용 권장 파라미터
+## 4. Recommended model parameters
 
-### 좌표와 평면
+### Coordinates and plan
 
-원점은 피치 중앙이다. +X는 N석, −X는 S석, +Y는 위, +Z는 E석, −Z는 W석 방향이다. 직선 스탠드 4개와 45° 모서리 4개로 이루어진 팔각형 볼을 쓴다.
+The origin is the center of the pitch. +X points to the N stand, −X to the S stand, +Y up, +Z to the E stand and −Z to the W stand. The bowl is an octagon of 4 straight stands and 4 corners at 45°.
 
-| 파라미터 | 값 | 구분 | 근거 |
+| Parameter | Value | Status | Basis |
 |---|---|---|---|
-| 피치 | 105 × 68 | 추정 | K리그 권고 규격 (11) |
-| 경기선에서 스탠드 앞 모서리까지 | 네 면 모두 7.0 | 추정 | 보도값 7 m를 네 면에 똑같이 적용 |
-| E/W 앞 모서리 | z = ±41.0, x = −49~+49 | 계산 | 34 + 7, 구역 폭 9.8 × 10 / 2 |
-| N/S 앞 모서리 | x = ±59.5, z = −30.5~+30.5 | 계산 | 52.5 + 7, 구역 폭 12.2 × 5 / 2 |
-| 모서리 스탠드 앞면 중심 | (±54.25, ±35.75), 길이 14.85 | 계산 | (49, 41)과 (59.5, 30.5)를 잇는 선 |
-| 모서리 스탠드가 물러나는 방향 | (±1, ±1)/√2 | 추정 | 모서리 형태 자료가 없어 45°로 단순화 |
-| 좌석 중심 간격 | 0.50 | 추정 | FIFA 권장 최소값 (23) |
-| 열 깊이 | 0.80 | 추정 | FIFA 권장 최소값 (23) |
-| 앉은 눈높이 | 바닥 + 1.20 | 추정 | `docs/design.md`의 기존 값 |
+| Pitch | 105 × 68 | Estimated | K League recommended size (11) |
+| Pitch lines to the front edge of the stands | 7.0 on all four sides | Estimated | Applies the reported 7 m equally to all four sides |
+| E/W front edge | z = ±41.0, x = −49 to +49 | Calculated | 34 + 7, section width 9.8 × 10 / 2 |
+| N/S front edge | x = ±59.5, z = −30.5 to +30.5 | Calculated | 52.5 + 7, section width 12.2 × 5 / 2 |
+| Center of the corner stand front | (±54.25, ±35.75), length 14.85 | Calculated | Line joining (49, 41) and (59.5, 30.5) |
+| Direction in which corner stands recede | (±1, ±1)/√2 | Estimated | Simplified to 45° because there is no data on the corner shape |
+| Seat pitch between centers | 0.50 | Estimated | FIFA recommended minimum (23) |
+| Row depth | 0.80 | Estimated | FIFA recommended minimum (23) |
+| Seated eye height | Floor + 1.20 | Estimated | Existing value in `docs/design.md` |
 
-### 층별 단면 (모든 스탠드 공통)
+### Profile by level (shared by all stands)
 
-깊이는 스탠드 앞 모서리에서 뒤쪽으로 잰 수평 거리다.
+Depth is the horizontal distance back from the front edge of the stand.
 
-| 파라미터 | 1층 | 2층 | 구분 | 근거 |
+| Parameter | Level 1 | Level 2 | Status | Basis |
 |---|---|---|---|---|
-| 열 수 | 7 | 11 | 추정 | 한 열 668석일 때 12,415 / 668 = 18.6이므로 18열로 잡고 나눔 |
-| 깊이 시작~끝 | 0~5.6 | 7.6~16.4 | 계산 | 열 수 × 0.8, 사이 통로 2.0은 추정 |
-| 첫 열 바닥 높이 | 1.50 | 5.50 | 추정 | 1층은 앞 난간과 광고판 위 시야 확보용. 2층은 1층 끝 열 3.90 + 1.60 |
-| 단 높이 | 0.40 | 0.52 | 추정 | "가파름"이라는 보도를 반영 |
-| 경사각 | 26.6° | 33.0° | 계산 | atan(0.40/0.80), atan(0.52/0.80). 영국의 좌석 상한 35° 이내 (24) |
-| 마지막 열 바닥 높이 | 3.90 | 10.70 | 계산 | 첫 열 + (열 수 − 1) × 단 높이 |
-| 마지막 열 눈높이 | 5.10 | 11.90 | 계산 | 바닥 + 1.20 |
+| Rows | 7 | 11 | Estimated | With 668 seats per row, 12,415 / 668 = 18.6, so 18 rows are split between the levels |
+| Depth start to end | 0 to 5.6 | 7.6 to 16.4 | Calculated | Rows × 0.8; the 2.0 walkway in between is estimated |
+| First-row floor height | 1.50 | 5.50 | Estimated | Level 1 allows a view over the front rail and advertising boards. Level 2 is the last level 1 row at 3.90 + 1.60 |
+| Rise per row | 0.40 | 0.52 | Estimated | Reflects reports that it is "steep" |
+| Angle | 26.6° | 33.0° | Calculated | atan(0.40/0.80), atan(0.52/0.80). Within the UK seating limit of 35° (24) |
+| Last-row floor height | 3.90 | 10.70 | Calculated | First row + (rows − 1) × rise |
+| Last-row eye height | 5.10 | 11.90 | Calculated | Floor + 1.20 |
 
-열 r의 좌석 깊이는 `시작 깊이 + (r − 0.5) × 0.8`이다. 이 단면으로 계산한 C값은 1층이 66~98 mm, 2층이 106~154 mm다. 기준점은 앞 모서리에서 7 m 떨어진 경기선이다. 앞사람 머리 위로 경기선이 보이는 단면이지만 실제 구장의 C값은 아니다.
+The seat depth of row r is `start depth + (r − 0.5) × 0.8`. The C-values calculated from this profile are 66 to 98 mm for level 1 and 106 to 154 mm for level 2. The reference point is the pitch line 7 m from the front edge. In this profile the pitch line is visible above the head of the person in front, but these are not the C-values of the real stadium.
 
-### 스탠드별 좌석
+### Seats by stand
 
-| 스탠드 | 구역 × 열당 좌석 | 구역 폭 (통로 포함) | 1층 7열 | 2층 11열 | 합계 | 구분 |
+| Stand | Sections × seats per row | Section width (with aisle) | Level 1, 7 rows | Level 2, 11 rows | Total | Status |
 |---|---|---|---|---|---|---|
-| E | 10 × 17 | 9.8 | 1,190 | 1,870 | 3,060 | 추정 |
-| W | 10 × 17 | 9.8 | 1,190 | 1,870 | 3,060 | 추정 |
-| N | 5 × 22 | 12.2 | 770 | 1,210 | 1,980 | 추정 |
-| S | 5 × 22 | 12.2 | 770 | 1,210 | 1,980 | 추정 |
-| 모서리 4개 | 각 1 × 27 | 14.85 | 756 | 1,188 | 1,944 | 추정 |
-| 합계 | 열당 668 | | 4,676 | 7,348 | **12,024** | 계산 |
+| E | 10 × 17 | 9.8 | 1,190 | 1,870 | 3,060 | Estimated |
+| W | 10 × 17 | 9.8 | 1,190 | 1,870 | 3,060 | Estimated |
+| N | 5 × 22 | 12.2 | 770 | 1,210 | 1,980 | Estimated |
+| S | 5 × 22 | 12.2 | 770 | 1,210 | 1,980 | Estimated |
+| 4 corners | 1 × 27 each | 14.85 | 756 | 1,188 | 1,944 | Estimated |
+| Total | 668 per row | | 4,676 | 7,348 | **12,024** | Calculated |
 
-- **구현과의 차이**: 앱은 열당 좌석을 고정하지 않고 간격 0.5와 충전율 0.813으로 뒷열을 늘려 12,386석을 만든다. 12,415석보다 29석(0.2%) 적다.
-- **수용 인원 대조**: 12,415석보다 391석(3.1%), 12,419석보다 395석(3.2%) 적다. 총량을 맞추도록 열 수를 정했으므로 이 일치가 열 수의 근거가 되지는 않는다.
-- **E석**: 모델 3,060석은 보도된 "3000여 개"와 맞는다. E9·E10은 모델 612석으로, 교체 전 약 500석보다 많다.
-- **W석**: 모델 3,060석은 보도된 700석과 크게 다르다. 이유는 6절에 적었다. 700석을 전체로 보려면 W를 10구역 × 17석 × 4열(680석)로 바꾼다. 이때 총합은 9,644석이다.
-- **N석 구역 수**는 확인값이다. E석 10구역은 E10이라는 구역명에서 잡았고, W석과 S석은 각각 E석과 N석에 맞춘 대칭이다.
+- **Difference from the implementation**: The app does not fix the seats per row. It lengthens back rows with a pitch of 0.5 and a fill ratio of 0.813, which gives 12,386 seats, 29 (0.2%) fewer than 12,415.
+- **Compared with capacity**: 391 (3.1%) fewer than 12,415 and 395 (3.2%) fewer than 12,419. The row count was chosen to fit the total, so this match is not evidence for the row count.
+- **E stand**: The model's 3,060 seats fit the reported "3,000 or so". E9 and E10 have 612 seats in the model, more than the roughly 500 before the replacement.
+- **W stand**: The model's 3,060 seats differ greatly from the reported 700. Section 6 gives the reason. To treat 700 as the whole stand, change W to 10 sections × 17 seats × 4 rows (680 seats). The overall total is then 9,644 seats.
+- **The number of N sections** is confirmed. The 10 E sections come from the section name E10, and the W and S stands mirror the E and N stands.
 
-### 스탠딩, 지붕, 외곽
+### Standing area, roof and outer shape
 
-| 파라미터 | 값 | 구분 | 근거 |
+| Parameter | Value | Status | Basis |
 |---|---|---|---|
-| 스탠딩 구역 | S석 1층 가운데 구역, 22 × 7 = 154자리 | 추정 | S석에 있다는 점만 확인. 정원과 범위는 미확인 |
-| 스탠딩 눈높이 | 바닥 + 1.60 | 추정 | 선 성인의 대략적인 눈높이 |
-| 최상단 복도 | 깊이 16.4~19.4, 바닥 높이 11.22 | 추정 | 마지막 열 + 단 높이 0.52, 폭 3.0 |
-| 볼 외곽 | 157.8 × 120.8 | 추정 | 2 × (59.5 + 19.4), 2 × (41 + 19.4) |
-| 지붕 범위 | 네 면과 모서리, 깊이 0~19.4 | 추정 | 네 면 지붕과 "좌석 거의 전부"라는 보도를 반영 |
-| 지붕 아랫면 높이 | 앞 20, 뒤 17 | 추정 | 마지막 열 눈높이 11.9와 전광판 상단 19를 피하도록 설정 |
-| 건물 최고 높이 | 21 | 추정 | 지붕 앞 높이 + 두께 1 |
+| Standing area | Middle section of S level 1, 22 × 7 = 154 places | Estimated | Only its presence in the S stand is confirmed. Capacity and extent are unconfirmed |
+| Standing eye height | Floor + 1.60 | Estimated | Approximate eye height of a standing adult |
+| Top walkway | Depth 16.4 to 19.4, floor height 11.22 | Estimated | Last row + rise of 0.52, width 3.0 |
+| Outer bowl | 157.8 × 120.8 | Estimated | 2 × (59.5 + 19.4), 2 × (41 + 19.4) |
+| Roof extent | Four sides and corners, depth 0 to 19.4 | Estimated | Reflects reports of a four-sided roof covering "almost every seat" |
+| Roof underside height | Front 20, back 17 | Estimated | Set to clear the last-row eye height of 11.9 and the scoreboard top at 19 |
+| Highest point of the building | 21 | Estimated | Front roof height + thickness of 1 |
 
-외곽을 점검해 보면, 모델의 팔각형 고리 면적은 약 8,570 m²다. 연면적 25,472 m²를 나누면 2.97로 지상 3층과 크기가 어긋나지 않는다. 층별 면적을 모르므로 대략적인 점검일 뿐이다.
+As a check of the outer shape, the model's octagonal ring has an area of about 8,570 m². Dividing the total floor area of 25,472 m² by it gives 2.97, which is consistent with 3 floors above ground. This is only a rough check because the floor area of each level is unknown.
 
-지붕과 보조 전광판의 추정은 서로 맞지 않는다. 전광판 중심은 모서리 앞면에서 약 17 m 뒤라 그 자리의 지붕 아랫면은 약 17.4 m인데 전광판 상단은 19 m다. 앱은 둘 다 만들지 않으므로 그대로 두지만, 모델에 넣으려면 둘 중 하나를 고쳐야 한다.
+The estimates for the roof and the auxiliary scoreboard conflict. The center of the scoreboard is about 17 m behind the corner front, where the roof underside is about 17.4 m high, but the top of the scoreboard is at 19 m. The app builds neither, so the conflict is left as is. Adding them to the model would require changing one of the two.
 
-### 장애물 초기값
+### Initial obstacle values
 
-| ID | 종류 | 중심 [x, y, z] | 크기 [x, y, z] | 구분 | 근거 |
+| ID | Kind | Center [x, y, z] | Size [x, y, z] | Status | Basis |
 |---|---|---|---|---|---|
-| `RAIL-E1` / `RAIL-W1` | 앞 난간 상단 바 | [0, 2.46, ±40.8] | [98, 0.08, 0.08] | 추정 | 첫 열 바닥 + 1.0 |
-| `RAIL-N1` / `RAIL-S1` | 앞 난간 상단 바 | [±59.3, 2.46, 0] | [0.08, 0.08, 61] | 추정 | 위와 같음 |
-| `RAIL-N3` | 최상단 복도 펜스 (막힌 판으로 단순화) | [75.9, 11.77, 0] | [0.08, 1.10, 61] | 추정 | 펜스의 존재와 시야 방해는 확인 (8), 높이 1.1과 길이는 추정. 아래 추가 좌석을 넣을 때만 의미가 있다 |
+| `RAIL-E1` / `RAIL-W1` | Top bar of the front rail | [0, 2.46, ±40.8] | [98, 0.08, 0.08] | Estimated | First-row floor + 1.0 |
+| `RAIL-N1` / `RAIL-S1` | Top bar of the front rail | [±59.3, 2.46, 0] | [0.08, 0.08, 61] | Estimated | Same as above |
+| `RAIL-N3` | Top walkway fence (simplified to a solid panel) | [75.9, 11.77, 0] | [0.08, 1.10, 61] | Estimated | The fence and its obstruction are confirmed (8); the 1.1 height and the length are estimated. Only matters when the extra seats below are added |
 
-N석 추가 좌석 50석까지 넣는다면 깊이 17.0과 17.8에 25석씩 놓고 뒷줄을 0.10 높인다. 0.10은 확인값(8)이고 깊이는 추정이다. 바닥은 복도 높이 11.22를 쓴다. 이 배치에서는 N석 쪽 골대를 보는 시선이 펜스에 걸려 보도 내용과 맞는다. 이때 총합은 12,074석이다.
+To add the 50 extra N seats, put 25 seats each at depths 17.0 and 17.8 and raise the back row by 0.10. The 0.10 is confirmed (8) and the depths are estimated. The floor uses the walkway height of 11.22. In this layout the fence crosses the sight line to the goal at the N end, which matches the report. The total is then 12,074 seats.
 
-### 경기 조명
+### Match lighting
 
-2026-12-18 조사. 이 구장의 등기구 수, 설치 높이, 조도는 찾지 못했다.
+Researched on 2026-12-18. The fixture count, mounting height and illuminance of this stadium were not found.
 
-| 항목 | 값 | 구분 | 근거 |
+| Item | Value | Status | Basis |
 |---|---|---|---|
-| 등기구 수 | 미상 | | 공개 자료 없음 |
-| 수평조도로 쓰는 값 | 1,200 lux | 추정 | K리그 규정의 그라운드 평균 하한(25). 실제 값은 이보다 높을 수 있다 |
-| 조명 높이 | 20 m | 추정 | 위 지붕 앞쪽 아랫면 높이 |
-| 대표 광원 | [±29.75, 20, ±41] 네 곳, 균등 | 추정 | 지붕 앞 끝 X 59.5, Z 41에서 모서리를 자르기 전 전체 X 폭의 1/4, 3/4 지점 |
+| Fixtures | Unknown | | No public source |
+| Value used as horizontal illuminance | 1,200 lux | Estimated | Minimum average on the pitch in K League regulations (25). The real value may be higher |
+| Light height | 20 m | Estimated | Height of the front roof underside above |
+| Representative lights | Four at [±29.75, 20, ±41], equal | Estimated | At 1/4 and 3/4 of the full X width, before the corners are cut, along the front roof edge at X 59.5 and Z 41 |
 
-## 5. 시야 방해 요소
+## 5. Things that can block the view
 
-| 요소 | 내용 | 구분 | 출처 |
+| Element | Description | Status | Source |
 |---|---|---|---|
-| N석 최상단 펜스 | 추가 원정석 앞줄 정면의 철제 펜스가 앉은 시야에 걸린다. 뒷줄은 약 10 cm만 높아 앞사람이 서면 가린다 | 확인 | 8 |
-| 앞 난간 | 위치와 높이 자료를 찾지 못했다 | 추정 | - |
-| 안쪽 기둥 | 있다는 자료도, 없다고 밝힌 자료도 찾지 못했다. 모델에는 넣지 않는다 | 추정 | - |
-| 구조 기둥 | 숲의 나무를 형상화했다. 좌석 시야와의 관계는 나와 있지 않다 | 확인 | 10 |
-| 보조 전광판 | 14 × 7 m, W석과 N석 사이. 모델 위치는 중심 [66.3, 15.5, −47.8]로 둔다 | 크기와 구역은 확인, 좌표는 추정 | 18 |
-| 주 전광판 | 크기와 위치를 찾지 못했다. S석과 E석 일부에서 보기 어려웠다는 점만 확인했다 | 확인 | 18 |
-| 관중 기립 | 원정석은 서서 응원하는 관중이 많다 | 확인 | 8 |
+| Fence at the top of the N stand | A steel fence right in front of the first row of extra away seats crosses the seated view. The back row is only about 10 cm higher, so a standing person in front blocks it | Confirmed | 8 |
+| Front rails | No data on position or height was found | Estimated | - |
+| Inner pillars | No source says they exist and none says they do not. They are not in the model | Estimated | - |
+| Structural columns | Shaped like trees in a forest. Their effect on the view from seats is not described | Confirmed | 10 |
+| Auxiliary scoreboard | 14 × 7 m, between the W and N stands. Its model position is centered at [66.3, 15.5, −47.8] | Size and area confirmed, coordinates estimated | 18 |
+| Main scoreboard | Its size and position were not found. Only confirmed that it was hard to see from parts of the S and E stands | Confirmed | 18 |
+| Standing spectators | Many away supporters stand | Confirmed | 8 |
 
-구단은 설계 단계의 각도 시뮬레이션으로 사각지대를 줄였고 모든 좌석이 FIFA 기준에 맞는다고 발표했다(6, 14). 시야 방해가 전혀 없다는 뜻은 아니다.
+The club announced that angle simulations during design reduced blind spots and that every seat meets FIFA standards (6, 14). This does not mean that nothing at all blocks the view.
 
-## 6. 출처 간 불일치와 찾지 못한 항목
+## 6. Conflicts between sources and missing items
 
-| 항목 | 불일치 | 사용할 값과 이유 |
+| Item | Conflict | Value used and why |
 |---|---|---|
-| 좌석 수 | 12,415 / 12,419. 서울신문은 개막전에 12,172석이 매진됐다고 적는다 (12) | 개장 시 12,415, 현행 기준 12,419. 12,172는 위키백과가 개막전 관중 수로 적은 값이다 (3) |
-| 현행 좌석 수 | 2023년 +50석 뒤 2024년 테이블석 교체와 추가가 있었다 | 이후의 공식 총계를 찾지 못했다. 개장 시 배치를 모델 기준으로 삼는다 |
-| 최대 15,000명 | 좌석 수보다 약 2,600명 많다 | 쓰지 않는다. 약 3,000석 증축을 염두에 뒀다는 대표이사 설명(5)이 있어 증축분일 수 있으나 확인하지 못했다 |
-| 7 m의 기준 | 기준선을 밝힌 기사가 없다. 117 × 83 m로 계산하면 6.0 m와 7.5 m다 | 네 면 7.0. 두 계산값의 사이에 있고 보도가 일치한다 |
-| W석 700 / E석 약 3,000 | 그대로 쓰면 N·S석과 모서리에 약 8,700석이 남는다. 골대 뒤 폭을 고려하면 지나치게 많다 | E석만 반영한다. W석 700은 전체가 아니라 일부 판매분일 가능성이 있다고 봤으나 확인하지 못했다 |
-| 연면적 | 25,472 / 25,261 m² | 25,472. 준공 뒤 자료 두 건이 일치한다 |
+| Seats | 12,415 / 12,419. Seoul Shinmun writes that 12,172 seats sold out for the opening match (12) | 12,415 at opening and 12,419 as the current basis. Wikipedia gives 12,172 as the attendance at the opening match (3) |
+| Current seats | Table seats were swapped in and added in 2024, after the 50 extra seats in 2023 | No later official total was found. The layout at opening is the basis for the model |
+| Maximum of 15,000 | About 2,600 more than the seat count | Not used. The club's CEO said an extension of about 3,000 seats was kept in mind (5), so it may include that extension, but this was not confirmed |
+| Reference for the 7 m | No article says where it is measured from. Calculating from 117 × 83 m gives 6.0 m and 7.5 m | 7.0 on all four sides. It lies between the two calculated values and the reports agree |
+| W stand 700 / E stand about 3,000 | Used as is, about 8,700 seats remain for the N and S stands and corners. That is too many for the width behind the goals | Only the E stand is used. The 700 in the W stand may be part of the seats for sale rather than all of them, but this was not confirmed |
+| Total floor area | 25,472 / 25,261 m² | 25,472. Two sources from after completion agree |
 
-찾지 못한 항목:
-- 층별·스탠드별 열 수와 좌석 수, 경사각, 단 높이와 깊이, 첫 열 높이, 좌석 폭
-- 외곽 길이와 폭, 건축면적, 건물과 지붕 높이, 지붕 깊이
-- 스탠딩 정원, 주 전광판의 크기와 위치, 안쪽 기둥의 유무
-- 모서리가 좌석으로 이어지는지 밝힌 자료
+Not found:
+- Rows and seats by level and stand, angles, step heights and depths, first-row height and seat width
+- Outer length and width, building footprint, building and roof height, roof depth
+- Standing capacity, size and position of the main scoreboard, presence of inner pillars
+- Any source saying whether seating continues around the corners
 
-열지 못한 자료: 설계사 무영건축의 프로젝트 페이지, 대구FC 공식 구장 페이지, StadiumDB, 나무위키. 접속이 거부되거나 응답이 없었다. 여기에만 나온 내용은 값으로 쓰지 않았다. 열 수와 경사각을 확정하려면 무영건축이나 대구시에 문의하는 편이 가장 빠르다.
+Sources that could not be opened: the project page of the architects Mooyoung (무영건축), Daegu FC's official stadium page, StadiumDB and Namuwiki. Access was refused or there was no response. Information found only there was not used for values. Asking Mooyoung or the City of Daegu would be the quickest way to settle the row counts and angles.
 
-## 7. 출처
+## 7. Sources
 
-접속일은 모두 2026-12-18이다.
+All were accessed on 2026-12-18. Titles of Korean sources are translated, with the original in parentheses.
 
-| 번호 | 제목 | 발행처 | URL | 뒷받침하는 내용 |
+| No. | Title | Publisher | URL | Supports |
 |---|---|---|---|---|
-| 1 | 새 이름 대구iM뱅크PARK, 줄여서는 그대로 '대팍' | 대구MBC | https://dgmbc.com/NewsArticle/625536 | 2025년 명칭 변경 |
-| 2 | 대구FC 한 시즌 만에 1부 복귀…대구시, 홈구장 관람석 늘리고 잔디 바꾼다 | 스포츠동아 (네이트 뉴스) | https://m.news.nate.com/view/20261207n27796 | 2026년 12월 명칭, S석 스탠딩 확대 계획 |
-| 3 | 대구iM뱅크파크 | 위키백과 | https://ko.wikipedia.org/wiki/대구iM뱅크파크 | 주소, 명칭 이력, 필드 117 × 83 m, 개막전 관중 |
-| 4 | 대구FC, 새 역사를 쓸 전용홈구장 '완공' | 무예신문 | http://www.mooye.net/14573 | 완공일, 지상 3층, 25,472 m², 12,415석, 7 m |
-| 5 | '대팍'의 3가지 비밀, 가파른 경사·알루미늄 바닥·지붕 | 스타뉴스 | https://www.starnewskorea.com/sports/2019/04/26/2019042315063258766 | 가파른 경사, 12,415명, 증축 고려 |
-| 6 | 대구FC 축구전용구장 공정률 88% 기사 | 골닷컴 | https://www.goal.com/kr/%EB%89%B4%EC%8A%A4/%EA%B3%B5%EC%A0%95%EB%A5%A0-88-%EB%8C%80%EA%B5%AC-%EC%B6%95%EA%B5%AC%EC%A0%84%EC%9A%A9%EA%B5%AC%EC%9E%A5-%EC%A2%8C%EC%84%9D%EB%8F%84-%EB%8C%80%EA%B5%ACfc-%EC%83%89%EA%B9%94%EB%A1%9C/1l36ylvl2vf8p1i6q9morxh3tz | 7 m, 1·2층 색상, 알루미늄과 철골. 12,415석은 같은 매체의 2019-03-08 기사: https://www.goal.com/kr/%EB%89%B4%EC%8A%A4/%EC%A0%84%EC%9A%A9%EA%B5%AC%EC%9E%A5-%EC%8B%9C%EB%8C%80-%EC%97%B0-%EB%8C%80%EA%B5%ACfc-%EC%A0%84%EC%84%9D-%EB%A7%A4%EC%A7%84%EC%9C%BC%EB%A1%9C-%EC%B6%9C%EB%B0%9C/1rt7aw8atmo6m15irpzzze23fr |
-| 7 | 대구iM뱅크PARK | 대한민국 구석구석 (한국관광공사) | https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d942d8cd-389c-4d1c-9b23-7f3328ac8ba8 | 12,419명 |
-| 8 | 좌석 추가한 DGB대구은행파크 원정석, 직접 가보니 | 스포츠니어스 | http://www.sports-g.com/news/articleView.html?idxno=203072 | 원정석 572 + 50석, 펜스와 시야 방해, 12,419석 |
-| 9 | 대구 새 랜드마크, 포레스트 아레나 | 매일신문 | https://www.imaeil.com/page/view/2018122717263935363 | 25,261 m², 최대 15,000명, 7 m |
-| 10 | [최상대의 시간을 담은 건축] 대구FC 전용구장 'DGB 대구은행파크' | 영남일보 | https://www.yeongnam.com/web/view.php?key=20190322.010400755490001 | 25,472 m², 최대 15,000명, 구조 기둥 |
-| 11 | K리그 대회요강 | 한국프로축구연맹 | https://www.kleague.com/about/competition.do | 105 × 68 m 권고 |
-| 12 | 쿵·쿵·쿵… '디팍' 가득 울린 4D 응원전 | 서울신문 | https://www.seoul.co.kr/news/sport/soccer/2019/03/11/20190311026020 | 7 m, 12,172석 매진 |
-| 13 | 대구FC, 17년 만에 전용 구장 갖는다 | SBS | https://news.sbs.co.kr/news/endPage.do?news_id=N1005167249 | 최소 7 m, 지붕 범위, 골대 뒤 홈 응원석 |
-| 14 | 대구FC, 새 구장 '포레스트 아레나'...공정률 88% 돌파! | 국제뉴스 | http://www.gukjenews.com/news/articleView.html?idxno=1012668 | 1·2층 구성, 시야 시뮬레이션 |
-| 15 | 대구FC 전용구장 공정 98%...내년 1월 준공 | 한국일보 | https://www.hankookilbo.com/news/article/201812061429348857 | 지상 3층, 25,261 m², 네 면 지붕 |
-| 16 | 대구FC, 대팍 좌석 업그레이드 완료 | 경북일보 | https://www.kyongbuk.co.kr/news/articleView.html?idxno=4002322 | E9·E10 교체, 최상단 3층 테이블석 222석 |
-| 17 | DGB대구은행파크가 특별한 이유 | GQ 코리아 | https://www.gqkorea.co.kr/2019/05/17/dgb%EB%8C%80%EA%B5%AC%EC%9D%80%ED%96%89%ED%8C%8C%ED%81%AC%EA%B0%80-%ED%8A%B9%EB%B3%84%ED%95%9C-%EC%9D%B4%EC%9C%A0/ | 네 면 지붕, 7 m |
-| 18 | '대팍'에 전광판 2개… 2020년 달라진 점은? | 골닷컴 | https://www.goal.com/kr/%EB%89%B4%EC%8A%A4/%EB%8C%80%ED%8C%8D%EC%97%90-%EC%A0%84%EA%B4%91%ED%8C%90-2%EA%B0%9C-2020%EB%85%84-%EB%8B%AC%EB%9D%BC%EC%A7%84-%EC%A0%90%EC%9D%80/gw9tzzl4xfbm156g8oeurewvr | 보조 전광판 크기와 위치 |
-| 19 | 대구FC, 새 전용구장 지정석 시스템 도입 | 경북일보 | https://www.kyongbuk.co.kr/news/articleView.html?idxno=1054074 | W석 700, E석 약 3,000, S석 스탠딩 |
-| 20 | 대구FC 홈구장 스탠딩석 500명 더 받는다 | 경북매일 | https://www.kbmaeil.com/article/20261207500735 | S석 스탠딩 확대 계획, 안전 난간 |
-| 21 | 대구iM뱅크PARK에서 북중미월드컵 응원하세요! | 파이낸셜뉴스 | https://www.fnnews.com/news/202606240738453217 | N1~N5 구역 |
-| 22 | 선수들은 괜찮다지만 관중은 싫어…중립응원석 딜레마 | 매일신문 | https://www.imaeil.com/page/view/2026110311444237386 | N석의 원정석과 중립응원석 |
-| 23 | 5.2 Seating and Standing Areas | FIFA | https://publications.fifa.com/fr/football-stadiums-guidelines/technical-guideline/stadium-guidelines/seating-and-standing-areas | 열 깊이 800 mm, 좌석 간격 500 mm (최소 권장) |
-| 24 | SG01 Safe standing in seated areas | SGSA | https://sgsa.org.uk/wp-content/uploads/2024/01/SG01-Safe-standing-in-seated-areas-July-2022.pdf | 영국 좌석 스탠드 경사 상한 35° |
-| 25 | K리그 대회요강 제10조(조명장치) | 한국프로축구연맹 | https://www.kleague.com/about/competition.do | 그라운드 평균 1,200 lux 이상. 이 구장의 측정값이 아닌 리그 규정. 2026-12-18 열람 |
+| 1 | New name Daegu iM Bank PARK, still "Daepak" for short (새 이름 대구iM뱅크PARK, 줄여서는 그대로 '대팍') | Daegu MBC | https://dgmbc.com/NewsArticle/625536 | 2025 name change |
+| 2 | Daegu FC back in the top division after one season… city to add seats and replace the turf (대구FC 한 시즌 만에 1부 복귀…대구시, 홈구장 관람석 늘리고 잔디 바꾼다) | Sports Donga (Nate News) | https://m.news.nate.com/view/20261207n27796 | Name in December 2026, plan to extend the S standing area |
+| 3 | Daegu iM Bank Park (대구iM뱅크파크) | Korean Wikipedia | https://ko.wikipedia.org/wiki/대구iM뱅크파크 | Address, name history, 117 × 83 m field, attendance at the opening match |
+| 4 | Daegu FC's own home stadium "completed" (대구FC, 새 역사를 쓸 전용홈구장 '완공') | Mooye Shinmun | http://www.mooye.net/14573 | Completion date, 3 floors above ground, 25,472 m², 12,415 seats, 7 m |
+| 5 | Three secrets of "Daepak": steep stands, aluminum floor, roof ('대팍'의 3가지 비밀, 가파른 경사·알루미늄 바닥·지붕) | Star News | https://www.starnewskorea.com/sports/2019/04/26/2019042315063258766 | Steep stands, 12,415, possible extension |
+| 6 | Article on Daegu FC's stadium being 88% complete (대구FC 축구전용구장 공정률 88% 기사) | Goal.com | https://www.goal.com/kr/%EB%89%B4%EC%8A%A4/%EA%B3%B5%EC%A0%95%EB%A5%A0-88-%EB%8C%80%EA%B5%AC-%EC%B6%95%EA%B5%AC%EC%A0%84%EC%9A%A9%EA%B5%AC%EC%9E%A5-%EC%A2%8C%EC%84%9D%EB%8F%84-%EB%8C%80%EA%B5%ACfc-%EC%83%89%EA%B9%94%EB%A1%9C/1l36ylvl2vf8p1i6q9morxh3tz | 7 m, colors of levels 1 and 2, aluminum and steel. The 12,415 seats are from an article in the same outlet on 2019-03-08: https://www.goal.com/kr/%EB%89%B4%EC%8A%A4/%EC%A0%84%EC%9A%A9%EA%B5%AC%EC%9E%A5-%EC%8B%9C%EB%8C%80-%EC%97%B0-%EB%8C%80%EA%B5%ACfc-%EC%A0%84%EC%84%9D-%EB%A7%A4%EC%A7%84%EC%9C%BC%EB%A1%9C-%EC%B6%9C%EB%B0%9C/1rt7aw8atmo6m15irpzzze23fr |
+| 7 | Daegu iM Bank PARK (대구iM뱅크PARK) | VisitKorea (Korea Tourism Organization) | https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d942d8cd-389c-4d1c-9b23-7f3328ac8ba8 | 12,419 |
+| 8 | A visit to the extended away seats at DGB Daegu Bank Park (좌석 추가한 DGB대구은행파크 원정석, 직접 가보니) | Sports-G | http://www.sports-g.com/news/articleView.html?idxno=203072 | 572 + 50 away seats, the fence and its obstruction, 12,419 seats |
+| 9 | Forest Arena, Daegu's new landmark (대구 새 랜드마크, 포레스트 아레나) | Maeil Shinmun | https://www.imaeil.com/page/view/2018122717263935363 | 25,261 m², maximum of 15,000, 7 m |
+| 10 | [Architecture that holds time] Daegu FC's DGB Daegu Bank Park ([최상대의 시간을 담은 건축] 대구FC 전용구장 'DGB 대구은행파크') | Yeongnam Ilbo | https://www.yeongnam.com/web/view.php?key=20190322.010400755490001 | 25,472 m², maximum of 15,000, structural columns |
+| 11 | K League competition regulations (K리그 대회요강) | K League | https://www.kleague.com/about/competition.do | Recommended size of 105 × 68 m |
+| 12 | Boom, boom, boom… 4D cheering fills "DPak" (쿵·쿵·쿵… '디팍' 가득 울린 4D 응원전) | Seoul Shinmun | https://www.seoul.co.kr/news/sport/soccer/2019/03/11/20190311026020 | 7 m, 12,172 seats sold out |
+| 13 | Daegu FC gets its own stadium after 17 years (대구FC, 17년 만에 전용 구장 갖는다) | SBS | https://news.sbs.co.kr/news/endPage.do?news_id=N1005167249 | At least 7 m, roof extent, home supporters behind the goal |
+| 14 | Daegu FC's new "Forest Arena" passes 88% completion (대구FC, 새 구장 '포레스트 아레나'...공정률 88% 돌파!) | Gukje News | http://www.gukjenews.com/news/articleView.html?idxno=1012668 | Levels 1 and 2, view simulations |
+| 15 | Daegu FC stadium 98% complete… to finish next January (대구FC 전용구장 공정 98%...내년 1월 준공) | Hankook Ilbo | https://www.hankookilbo.com/news/article/201812061429348857 | 3 floors above ground, 25,261 m², roof on four sides |
+| 16 | Daegu FC completes seat upgrades (대구FC, 대팍 좌석 업그레이드 완료) | Kyongbuk Ilbo | https://www.kyongbuk.co.kr/news/articleView.html?idxno=4002322 | E9 and E10 replacement, 222 table seats on the top third floor |
+| 17 | Why DGB Daegu Bank Park is special (DGB대구은행파크가 특별한 이유) | GQ Korea | https://www.gqkorea.co.kr/2019/05/17/dgb%EB%8C%80%EA%B5%AC%EC%9D%80%ED%96%89%ED%8C%8C%ED%81%AC%EA%B0%80-%ED%8A%B9%EB%B3%84%ED%95%9C-%EC%9D%B4%EC%9C%A0/ | Roof on four sides, 7 m |
+| 18 | Two scoreboards at "Daepak"… what changed in 2020? ('대팍'에 전광판 2개… 2020년 달라진 점은?) | Goal.com | https://www.goal.com/kr/%EB%89%B4%EC%8A%A4/%EB%8C%80%ED%8C%8D%EC%97%90-%EC%A0%84%EA%B4%91%ED%8C%90-2%EA%B0%9C-2020%EB%85%84-%EB%8B%AC%EB%9D%BC%EC%A7%84-%EC%A0%90%EC%9D%80/gw9tzzl4xfbm156g8oeurewvr | Size and position of the auxiliary scoreboard |
+| 19 | Daegu FC introduces reserved seating at its new stadium (대구FC, 새 전용구장 지정석 시스템 도입) | Kyongbuk Ilbo | https://www.kyongbuk.co.kr/news/articleView.html?idxno=1054074 | 700 W seats, about 3,000 E seats, S standing area |
+| 20 | Daegu FC to take 500 more standing spectators (대구FC 홈구장 스탠딩석 500명 더 받는다) | Kyongbuk Maeil | https://www.kbmaeil.com/article/20261207500735 | Plan to extend the S standing area, safety rails |
+| 21 | Cheer for the World Cup at Daegu iM Bank PARK! (대구iM뱅크PARK에서 북중미월드컵 응원하세요!) | Financial News | https://www.fnnews.com/news/202606240738453217 | Sections N1 to N5 |
+| 22 | Players don't mind but fans do… the neutral supporter seat dilemma (선수들은 괜찮다지만 관중은 싫어…중립응원석 딜레마) | Maeil Shinmun | https://www.imaeil.com/page/view/2026110311444237386 | Away and neutral supporter seats in the N stand |
+| 23 | 5.2 Seating and Standing Areas | FIFA | https://publications.fifa.com/fr/football-stadiums-guidelines/technical-guideline/stadium-guidelines/seating-and-standing-areas | Row depth of 800 mm and seat pitch of 500 mm (recommended minimums) |
+| 24 | SG01 Safe standing in seated areas | SGSA | https://sgsa.org.uk/wp-content/uploads/2024/01/SG01-Safe-standing-in-seated-areas-July-2022.pdf | UK limit of 35° for seated stands |
+| 25 | K League competition regulations, Article 10 (lighting) (K리그 대회요강 제10조(조명장치)) | K League | https://www.kleague.com/about/competition.do | Average of at least 1,200 lux on the pitch. A league rule, not a measurement of this stadium. Viewed on 2026-12-18 |

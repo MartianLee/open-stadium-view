@@ -3,8 +3,8 @@ import { seoulWorldCup as spec } from '../src/data/seoulWorldCup'
 import { generateSeats } from '../src/domain/generateSeats'
 import { describeVenue } from './describeVenue'
 
-describe('서울월드컵경기장 조사 수치', () => {
-  it('축구장 규격과 골라인 17m, 터치라인 11m 이격을 반영한다', () => {
+describe('Seoul World Cup Stadium research figures', () => {
+  it('uses the football pitch size and the 17 m goal-line and 11 m touchline setbacks', () => {
     expect(spec.id).toBe('seoul-world-cup')
     expect(spec.sport).toBe('football')
     expect(spec.field).toEqual({ length: 105, width: 68 })
@@ -16,7 +16,7 @@ describe('서울월드컵경기장 조사 수치', () => {
     }
   })
 
-  it('두 층의 팔각형을 변마다 나누고 구역 이름에 층을 표시한다', () => {
+  it('splits both octagonal levels by side and shows the level in section names', () => {
     expect(spec.tiers).toHaveLength(16)
     expect(spec.tiers.filter(({ id }) => id.startsWith('2'))).toHaveLength(8)
     expect(new Set(spec.tiers.map(({ baseHeight }) => baseHeight)).size).toBe(2)
@@ -32,7 +32,7 @@ describe('서울월드컵경기장 조사 수치', () => {
     }
   })
 
-  it('하층과 상층 각각의 좌석 수 오차가 3% 이내다', () => {
+  it('the lower and upper levels are each within 3% of their seat counts', () => {
     const seats = generateSeats(spec)
     for (const [level, capacity] of [['1', 30_566], ['2', 34_000]] as const) {
       const count = seats.filter(({ section }) => section.startsWith(level)).length

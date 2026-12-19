@@ -12,15 +12,15 @@ const down = new Vector3(0, -1, 0)
 const topBelow = (x: number, z: number) =>
   new Raycaster(new Vector3(x, 50, z), down).intersectObjects(standMeshes)[0]?.point.y
 
-describe('계단식 관중석', () => {
-  it.each([1, 8])('%s열 바닥은 눈보다 1.2 아래에 있다', (row) => {
+describe('stepped stands', () => {
+  it.each([1, 8])('the floor of row %s is 1.2 below the eye', (row) => {
     for (const seat of seats.filter((item) => item.row === row && item.seat === 6)) {
       const [x, y, z] = seat.position
       expect(topBelow(x, z)).toBeCloseTo(y - 1.2)
     }
   })
 
-  it('뒷열 바닥이 좌석 모서리를 덮지 않는다', () => {
+  it("the floor of the row behind does not cover the seat's corners", () => {
     seatMesh.geometry.computeBoundingBox()
     const { min, max } = seatMesh.geometry.boundingBox!
     const matrix = new Matrix4()

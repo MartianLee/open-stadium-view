@@ -12,7 +12,7 @@ import {
 import { GOAL_HEIGHT, HOOP } from '../domain/targets'
 import type { StadiumSpec } from '../domain/types'
 
-/** 종목에 맞는 바닥과 골대를 만든다. 골대는 좌석을 가릴 수 있어 따로 돌려준다. */
+/** Creates the surface and goals for the sport. Goals are returned separately because they can hide seats. */
 export function createField(spec: StadiumSpec): { surface: Group; goals: Group[] } {
   const x = spec.field.length / 2
   return spec.sport === 'basketball'
@@ -28,7 +28,7 @@ function createSurface({ field }: StadiumSpec, color: number, lineWidth: number)
     new Mesh(new PlaneGeometry(field.length, field.width), new MeshLambertMaterial({ color })),
   )
 
-  // 선은 바닥과 같은 높이에 두고 깊이 값만 앞으로 당겨 깜빡임을 막는다.
+  // Lines sit at floor height; only their depth values are pulled forward to prevent flicker.
   const lineMaterial = new MeshBasicMaterial({
     color: 0xffffff,
     polygonOffset: true,
@@ -64,7 +64,7 @@ function createPitch(spec: StadiumSpec) {
   return surface
 }
 
-// NBA 규정의 코트 선 치수다.
+// Court line dimensions from the NBA rules.
 const COURT = {
   centerCircle: 1.8288,
   keyLength: 5.7912,
@@ -79,7 +79,7 @@ function createCourt(spec: StadiumSpec) {
   addCenterCircle(COURT.centerCircle)
 
   const hoopX = spec.field.length / 2 - HOOP.inset
-  // 코너의 직선과 만나는 지점까지만 3점 원호를 그린다.
+  // Draw the three-point arc only up to where it meets the straight corner lines.
   const arcHalf = Math.asin(COURT.threePointCorner / COURT.threePoint)
   const cornerLength = HOOP.inset + COURT.threePoint * Math.cos(arcHalf)
   for (const side of [-1, 1]) {
@@ -131,7 +131,7 @@ function createGoal(name: string, x: number) {
   return goal
 }
 
-// 백보드 앞면은 엔드라인에서 4ft 안쪽이고 크기는 6ft x 3.5ft다. 하단 높이와 두께는 추정이다.
+// The backboard face is 4 ft inside the end line and measures 6 ft x 3.5 ft. Its bottom height and thickness are estimates.
 const BACKBOARD = { inset: 1.2192, width: 1.8288, height: 1.0668, bottom: 2.9, depth: 0.05 }
 
 function createHoop(name: string, halfLength: number, side: 1 | -1) {

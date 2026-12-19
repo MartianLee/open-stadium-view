@@ -1,10 +1,10 @@
 import type { StadiumSpec, Vec3 } from './types'
 
-/** 전광판 옆면에 붙는 화면 하나다. */
+/** One screen on a side of the scoreboard. */
 export interface Screen {
   side: 'side' | 'end'
   center: Vec3
-  normal: Vec3 // 바깥을 향한다.
+  normal: Vec3 // Points outward.
   width: number
   height: number
 }
@@ -12,12 +12,12 @@ export interface Screen {
 export type Framing = 'full' | 'closeUp'
 
 export interface PlayerSize {
-  height: number // 화면에 나온 부위의 실제 높이(m)
-  angle: number // 눈에서 본 그 부위의 시각(도)
-  courtAngle: number // 코트 중앙에 선 선수의 같은 부위를 본 시각(도)
+  height: number // Real height of the body part shown on the screen (m)
+  angle: number // Visual angle of that part from the eye (degrees)
+  courtAngle: number // Visual angle of the same part of a player standing at center court (degrees)
 }
 
-/** 한 좌석에서 기준으로 삼는 화면과 구도별 선수 크기다. */
+/** The reference screen for one seat and the player size for each framing. */
 export interface ScreenView {
   side: Screen['side']
   center: Vec3
@@ -27,24 +27,24 @@ export interface ScreenView {
 export const PLAYER_HEIGHT = 1.8
 
 /**
- * 공개 자료에 근거가 없어 정한 구도다. 높이는 선수 발밑에서 잰 m다.
- * cutoff는 화면에 보이는 가장 낮은 신체 부위, bottom과 height는 화면에 담는 세로 범위다.
+ * Framings we chose because no public source exists. Heights are meters above the player's feet.
+ * cutoff is the lowest visible body part; bottom and height are the vertical range shown on the screen.
  */
 export const FRAMINGS: Record<Framing, { cutoff: number; bottom: number; height: number }> = {
-  // 전신이 화면 높이의 80%를 채우고 위아래에 10%씩 남는다.
+  // A full body fills 80% of the screen height, with 10% left above and below.
   full: { cutoff: 0, bottom: -0.1 * (PLAYER_HEIGHT / 0.8), height: PLAYER_HEIGHT / 0.8 },
-  // 다리 위에서 자른 상반신이 아래 끝부터 90%를 채운다.
+  // An upper body cut above the legs fills 90%, starting at the bottom edge.
   closeUp: { cutoff: 0.8, bottom: 0.8, height: (PLAYER_HEIGHT - 0.8) / 0.9 },
 }
 
-// 본체 면과 겹쳐 깜빡이지 않도록 띄우는 거리다.
+// Gap that keeps the screen from flickering against the body face.
 const SCREEN_GAP = 0.05
 
-/** 장애물 박스의 네 옆면 중앙에 화면을 놓는다. 화면이 없는 경기장은 빈 목록이다. */
+/** Centers a screen on each of the four sides of the obstacle box. Venues without screens get an empty list. */
 export function getScreens({ obstacles, screens }: StadiumSpec): Screen[] {
   if (!screens) return []
   const body = obstacles.find(({ id }) => id === screens.obstacleId)
-  if (!body) throw new Error(`화면을 붙일 ${screens.obstacleId} 장애물이 없습니다.`)
+  if (!body) throw new Error(`There is no obstacle ${screens.obstacleId} to attach screens to.`)
   const [x, y, z] = body.center
   const dx = body.size[0] / 2 + SCREEN_GAP
   const dz = body.size[2] / 2 + SCREEN_GAP
@@ -56,7 +56,7 @@ export function getScreens({ obstacles, screens }: StadiumSpec): Screen[] {
   ]
 }
 
-/** 눈에서 가장 정면에 가깝게 보이는 화면이다. */
+/** The screen that faces the eye most directly. */
 export function facingScreen(screens: Screen[], eye: Vec3): Screen {
   const facing = ({ center, normal }: Screen) => {
     const toEye = subtract(eye, center)
@@ -65,7 +65,7 @@ export function facingScreen(screens: Screen[], eye: Vec3): Screen {
   return screens.reduce((best, screen) => (facing(screen) > facing(best) ? screen : best))
 }
 
-/** 화면 속 선수가 보이는 아래 끝과 정수리의 월드 좌표다. 선수는 화면 가로 중앙에 선다. */
+/** World positions of the lowest visible point and the top of the head. The player stands at the screen's horizontal center. */
 export function playerOnScreen({ center, height }: Screen, framing: Framing): [Vec3, Vec3] {
   const view = FRAMINGS[framing]
   const at = (bodyHeight: number): Vec3 => [
@@ -85,7 +85,7 @@ export function measurePlayer(screen: Screen, framing: Framing, eye: Vec3): Play
   }
 }
 
-/** 좌석에서 마주 보는 화면과 그 속의 선수 크기다. 화면이 없는 경기장은 null이다. */
+/** The screen facing a seat and the player sizes on it. null for venues without screens. */
 export function viewScreen(spec: StadiumSpec, eye: Vec3): ScreenView | null {
   const screens = getScreens(spec)
   if (!screens.length) return null
@@ -100,7 +100,7 @@ export function viewScreen(spec: StadiumSpec, eye: Vec3): ScreenView | null {
   }
 }
 
-/** 눈에서 두 점으로 가는 방향 사이의 각(도)이다. 비스듬히 볼 때 줄어드는 크기까지 반영된다. */
+/** Angle between the directions from the eye to two points (degrees). Includes the shrinking seen at a slant. */
 function visualAngle(eye: Vec3, from: Vec3, to: Vec3) {
   const a = subtract(from, eye)
   const b = subtract(to, eye)

@@ -41,12 +41,12 @@ export function createViewer(
   const scoreboard = createScoreboard(renderer, spec)
   scene.add(scoreboard.group)
 
-  // 매달린 전광판은 조감에서 경기 공간을 덮으므로 조감에서만 비쳐 보이게 한다.
+  // The hanging scoreboard covers the field in the overview, so make it see-through only there.
   const hanging = spec.obstacles.flatMap(({ kind }, index) =>
     kind === 'scoreboard' ? [stadium.obstacleMeshes[index].material as Material] : [],
   )
   const setHangingOpacity = (opacity: number) => {
-    // 화면은 불투명하므로 전광판이 비치는 조감에서는 숨긴다.
+    // Screens are opaque, so hide them in the overview, where the scoreboard is see-through.
     scoreboard.group.visible = opacity === 1
     for (const material of hanging) {
       material.transparent = opacity < 1
@@ -56,7 +56,7 @@ export function createViewer(
   }
   setHangingOpacity(OVERVIEW_HANGING_OPACITY)
 
-  // 아직 크기가 없는 컨테이너는 1:1로 두고 ResizeObserver에서 맞춘다.
+  // A container without a size yet starts at 1:1, and the ResizeObserver corrects it.
   const aspect = container.clientWidth / container.clientHeight || 1
   const camera = new PerspectiveCamera(OVERVIEW_FOV, aspect, 0.1, 2000)
   fitOverview(camera, spec)
@@ -79,7 +79,7 @@ export function createViewer(
 
   const clicks = createClickTracker()
   const onPointerUp = (event: PointerEvent) => {
-    // 좌석 시점에서는 컨트롤이 꺼져 있고, 캔버스로 좌석을 고르지 않는다.
+    // In a seat, controls are off and the canvas does not pick seats.
     if (!clicks.up(event) || !controls.enabled) return
     const rect = canvas.getBoundingClientRect()
     const { seatMesh, seatIds, pickOccluders } = stadium
@@ -91,10 +91,10 @@ export function createViewer(
   canvas.addEventListener('pointerup', onPointerUp)
   canvas.addEventListener('pointercancel', clicks.cancel)
 
-  // 렌더러가 먼저 등록한 복구 처리 뒤에 실행된다.
+  // Runs after the restore handler the renderer registered first.
   canvas.addEventListener('webglcontextrestored', scoreboard.capture)
 
-  // 움직임을 줄이도록 설정한 사용자에게는 멈춘 빗줄기를 보여 준다.
+  // Show still rain to people who prefer reduced motion.
   const still = window.matchMedia('(prefers-reduced-motion: reduce)')
   renderer.setAnimationLoop((time) => {
     if (!still.matches) environment.fall(time / 1000)
@@ -143,7 +143,7 @@ export function createViewer(
       })
       scoreboard.dispose()
       renderer.dispose()
-      // 재마운트가 반복돼도 WebGL 컨텍스트가 쌓이지 않게 바로 반납한다.
+      // Release the WebGL context right away so repeated remounts do not pile them up.
       renderer.forceContextLoss()
       canvas.remove()
     },

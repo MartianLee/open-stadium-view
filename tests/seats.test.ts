@@ -5,12 +5,12 @@ import { generateSeats } from '../src/domain/generateSeats'
 describe('generateSeats', () => {
   const seats = generateSeats(oval)
 
-  it('총 1408석을 만들고 ID가 모두 다르다', () => {
+  it('creates 1408 seats with unique IDs', () => {
     expect(seats).toHaveLength(1408)
     expect(new Set(seats.map((seat) => seat.id)).size).toBe(1408)
   })
 
-  it('A-1-1에서 P-8-11까지 순서대로 모든 필드를 채운다', () => {
+  it('fills every field in order from A-1-1 to P-8-11', () => {
     expect(seats[0]).toMatchObject({
       id: 'oval-A-1-1',
       stadiumId: 'oval',
@@ -24,29 +24,29 @@ describe('generateSeats', () => {
   })
 })
 
-describe('좌석 좌표', () => {
+describe('seat coordinates', () => {
   const seats = generateSeats(oval)
   const find = (id: string) => {
     const seat = seats.find((candidate) => candidate.id === id)
-    if (!seat) throw new Error(`${id} 좌석이 없습니다.`)
+    if (!seat) throw new Error(`There is no seat ${id}.`)
     return seat
   }
 
-  it('oval-A-1-6의 눈 위치는 [0, 2.2, 54]다', () => {
+  it('the eye position of oval-A-1-6 is [0, 2.2, 54]', () => {
     const [x, y, z] = find('oval-A-1-6').position
     expect(x).toBeCloseTo(0)
     expect(y).toBeCloseTo(2.2)
     expect(z).toBeCloseTo(54)
   })
 
-  it('다음 열은 0.4 높고 0.85 뒤에 있다', () => {
+  it('the next row is 0.4 higher and 0.85 farther back', () => {
     const front = find('oval-A-1-6').position
     const back = find('oval-A-2-6').position
     expect(back[1] - front[1]).toBeCloseTo(0.4)
     expect(back[2] - front[2]).toBeCloseTo(0.85)
   })
 
-  it('2열로 줄이면 352석이고 첫 열 ID는 그대로다', () => {
+  it('two rows give 352 seats and keep the first-row IDs', () => {
     const small = generateSeats({ ...oval, tiers: [{ ...oval.tiers[0], rows: 2 }] })
     const firstRowIds = (list: typeof seats) =>
       list.filter((seat) => seat.row === 1).map((seat) => seat.id)
@@ -54,7 +54,7 @@ describe('좌석 좌표', () => {
     expect(firstRowIds(small)).toEqual(firstRowIds(seats))
   })
 
-  // 설계 공식을 코드와 별도로 계산한 값이다.
+  // Values computed from the design formulas, separately from the code.
   it.each([
     ['oval-A-1-1', [-12.7968, 2.2, 53.3047]],
     ['oval-A-1-11', [12.7968, 2.2, 53.3047]],
@@ -62,12 +62,12 @@ describe('좌석 좌표', () => {
     ['oval-E-1-6', [80.0, 2.2, 0.0]],
     ['oval-I-1-6', [0.0, 2.2, -54.0]],
     ['oval-M-1-6', [-80.0, 2.2, 0.0]],
-  ])('%s의 눈 위치가 설계 공식과 같다', (id, expected) => {
+  ])('the eye position of %s matches the design formula', (id, expected) => {
     find(id).position.forEach((value, axis) => expect(value).toBeCloseTo(expected[axis], 3))
   })
 })
 
-describe('좌석 간격을 지정한 층', () => {
+describe('levels with a seat pitch', () => {
   const pitch = 0.5
   const seats = generateSeats({
     ...oval,
@@ -82,7 +82,7 @@ describe('좌석 간격을 지정한 층', () => {
   const inRow = (section: string, row: number) =>
     seats.filter((seat) => seat.section === section && seat.row === row)
 
-  it('뒷열로 갈수록 좌석이 늘고 간격은 지정값 이상이다', () => {
+  it('back rows gain seats and keep at least the given pitch', () => {
     expect(inRow('C', 8).length).toBeGreaterThan(inRow('C', 1).length)
     for (const row of [1, 8]) {
       const list = inRow('A', row)
@@ -96,7 +96,7 @@ describe('좌석 간격을 지정한 층', () => {
     }
   })
 
-  it('좌석 번호는 열마다 1부터 빠짐없이 이어진다', () => {
+  it('seat numbers run from 1 without gaps in every row', () => {
     const list = inRow('C', 5)
     expect(list.map((seat) => seat.seat)).toEqual(list.map((_, index) => index + 1))
   })

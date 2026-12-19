@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { formatReport, type SeatReport } from '../domain/seatReport'
 
 /**
- * 판정을 근거, 한계, 주소와 함께 복사한다. 클립보드를 쓸 수 없으면 글을 보여 준다.
- * 주소가 바뀌면 이전 글이 남지 않도록 key={url}로 사용한다.
+ * Copies the verdict with its basis, limits and address. Shows the text instead when the clipboard is unavailable.
+ * Use with key={url} so old text does not remain when the address changes.
  */
 export function CopyReport({ report, url }: { report: SeatReport; url: string }) {
   const [copied, setCopied] = useState(false)
@@ -24,17 +24,17 @@ export function CopyReport({ report, url }: { report: SeatReport; url: string })
   return (
     <div className="copy-report">
       <button type="button" onClick={copy}>
-        결과 복사
+        Copy result
       </button>
       <p className="hint" role="status">
-        {copied && '판정과 한계, 이 화면의 주소를 복사했습니다.'}
-        {fallback && '자동으로 복사하지 못했습니다. 아래 글을 직접 복사하세요.'}
+        {copied && 'Copied the verdict, its limits and the address of this view.'}
+        {fallback && 'Could not copy automatically. Copy the text below yourself.'}
       </p>
       {fallback && (
         <textarea
           readOnly
           rows={8}
-          aria-label="복사할 결과"
+          aria-label="Result to copy"
           value={fallback}
           onFocus={(event) => event.target.select()}
         />

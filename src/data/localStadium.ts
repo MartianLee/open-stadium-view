@@ -14,7 +14,7 @@ export const localStadium: StadiumSource = {
   list: () => [...specs.values()].map(({ id, name }) => ({ id, name })),
   async load(id) {
     const spec = specs.get(id)
-    if (!spec) throw new Error(`등록되지 않은 경기장입니다: ${id}`)
+    if (!spec) throw new Error(`Unknown venue: ${id}`)
     return { spec, seats: generateSeats(spec) }
   },
 }

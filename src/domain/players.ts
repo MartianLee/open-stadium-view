@@ -2,16 +2,16 @@ import type { StadiumSpec, Vec3 } from './types'
 
 export interface Player {
   team: 0 | 1
-  position: Vec3 // 발밑 중심
-  yaw: number // 몸 방향의 Y축 회전각(라디안)
+  position: Vec3 // Center between the feet
+  yaw: number // Y rotation of the body direction (radians)
 }
 
 const TEAM_SIZE = { football: 11, basketball: 5 }
-// 농구 골대는 엔드라인 안쪽에 있으므로 그 자리를 비운다.
+// Basketball hoops stand inside the end lines, so keep that area clear.
 const END_MARGIN = { football: 0.5, basketball: 2.5 }
 const SIDE_MARGIN = 0.5
 
-/** 1m 격자에서 겹치지 않게 뽑는다. 같은 seed는 항상 같은 배치를 만든다. */
+/** Picks spots on a 1 m grid without overlap. The same seed always gives the same placement. */
 export function placePlayers(
   { sport, field }: Pick<StadiumSpec, 'sport' | 'field'>,
   seed: number,
@@ -30,7 +30,7 @@ export function placePlayers(
   })
 }
 
-/** 시드로 재현할 수 있는 0 이상 1 미만의 난수다(mulberry32). */
+/** Random numbers in [0, 1) that a seed can reproduce (mulberry32). */
 function createRandom(seed: number) {
   let state = seed >>> 0
   return () => {

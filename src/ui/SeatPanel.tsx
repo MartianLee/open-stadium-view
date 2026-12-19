@@ -10,7 +10,7 @@ interface SeatPanelProps {
   seat: Seat
   report: SeatReport
   shareUrl: string
-  screen: ScreenView | null // 전광판 화면이 없는 경기장은 null이다.
+  screen: ScreenView | null // null for venues without scoreboard screens
   framing: Framing
   fovRange: { min: number; max: number }
   onLook: (targetId: TargetId) => void
@@ -20,7 +20,7 @@ interface SeatPanelProps {
   onExit: () => void
 }
 
-/** 시선과 시야각은 좌석마다 초기화하므로 key={seat.id}로 사용한다. */
+/** Use with key={seat.id}, because look direction and field of view reset for each seat. */
 export function SeatPanel({
   seat,
   report,
@@ -38,7 +38,7 @@ export function SeatPanel({
   const [fov, setFov] = useState(seat.fov)
 
   return (
-    <section className="card" aria-label="선택한 좌석">
+    <section className="card" aria-label="Selected seat">
       <h2>{seatName(report.seat)}</h2>
       <p className="seat-id">{seat.id}</p>
 
@@ -50,9 +50,9 @@ export function SeatPanel({
           ))}
         </ul>
       </div>
-      <p className="hint">{report.limits} 선수 모형의 키는 1.8m로 가정했습니다.</p>
+      <p className="hint">{report.limits} Player figures are assumed to be 1.8 m tall.</p>
 
-      <div className="looks" role="group" aria-label="시선">
+      <div className="looks" role="group" aria-label="Look direction">
         {report.targets.map(({ id, label }) => (
           <button
             key={id}
@@ -82,7 +82,7 @@ export function SeatPanel({
       )}
 
       <label>
-        시야각 {fov}°
+        Field of view {fov}°
         <input
           type="range"
           min={fovRange.min}
@@ -99,7 +99,7 @@ export function SeatPanel({
       <CopyReport key={shareUrl} report={report} url={shareUrl} />
 
       <button type="button" onClick={onExit}>
-        전체 보기
+        Back to overview
       </button>
     </section>
   )

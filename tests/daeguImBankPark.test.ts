@@ -3,15 +3,15 @@ import { daeguImBankPark as spec } from '../src/data/daeguImBankPark'
 import { planBreaks } from '../src/domain/plan'
 import { describeVenue } from './describeVenue'
 
-describeVenue(spec, { capacity: 12_415, tolerance: 0.03 }) // 확인, 개장 시 좌석 수
+describeVenue(spec, { capacity: 12_415, tolerance: 0.03 }) // Confirmed, seat count at opening
 
-it('권고 규격의 피치 양 끝에 북쪽과 남쪽 골대를 둔다', () => {
-  expect(spec.field).toEqual({ length: 105, width: 68 }) // 추정, 경기선 기준
-  expect(spec.goalLabels).toEqual({ plusX: '북쪽 골대', minusX: '남쪽 골대' })
+it('the north and south goals stand at the ends of a pitch of the recommended size', () => {
+  expect(spec.field).toEqual({ length: 105, width: 68 }) // Estimated, measured to the pitch lines
+  expect(spec.goalLabels).toEqual({ plusX: 'North goal', minusX: 'South goal' })
   expect(spec.obstacles).toEqual([])
 })
 
-it('관람석 두 층을 각각 팔각형의 변에 맞춰 나누고 N석은 다섯 구역으로 둔다', () => {
+it("both levels are split along the octagon's sides, with five sections in the N stand", () => {
   expect(spec.tiers).toHaveLength(16)
   for (const level of [1, 2]) {
     const tiers = spec.tiers.filter(tier => tier.id.startsWith(String(level)))
@@ -27,11 +27,11 @@ it('관람석 두 층을 각각 팔각형의 변에 맞춰 나누고 N석은 다
   }
 })
 
-it('네 면에 보도된 7m 이격을 적용하고 층별 추정 단면을 유지한다', () => {
+it('applies the reported 7 m setback on all four sides and keeps the estimated profile of each level', () => {
   for (const tier of spec.tiers) {
     const lower = tier.id.startsWith('1')
     const { plan, rowDepth, rise } = tier
-    if (plan.kind !== 'chamferedRect') throw new Error('팔각형 평면이 필요합니다')
+    if (plan.kind !== 'chamferedRect') throw new Error('Expected an octagonal plan')
     const offset = (lower ? 0 : 7.6) + rowDepth / 2
     expect(plan.halfX - offset - 52.5).toBeCloseTo(7)
     expect(plan.halfZ - offset - 34).toBeCloseTo(7)

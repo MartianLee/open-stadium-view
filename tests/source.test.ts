@@ -2,19 +2,19 @@ import { describe, expect, it } from 'vitest'
 import { localStadium } from '../src/data/localStadium'
 
 describe('localStadium', () => {
-  it('oval을 불러오면 시드와 1408석을 돌려준다', async () => {
+  it('loading oval returns the seed and 1408 seats', async () => {
     const { spec, seats } = await localStadium.load('oval')
     expect(spec.id).toBe('oval')
     expect(seats).toHaveLength(1408)
   })
 
-  it.each(['unknown', 'toString'])('등록되지 않은 ID %s는 거부한다', async (id) => {
+  it.each(['unknown', 'toString'])('rejects the unregistered ID %s', async (id) => {
     await expect(localStadium.load(id)).rejects.toThrow(id)
   })
 
-  it('목록에 있는 경기장은 모두 불러올 수 있다', async () => {
+  it('every venue in the list can be loaded', async () => {
     const entries = localStadium.list()
-    expect(entries[0]).toEqual({ id: 'oval', name: '가상 타원 경기장' })
+    expect(entries[0]).toEqual({ id: 'oval', name: 'Fictional Oval Stadium' })
     for (const { id } of entries) {
       const { spec, seats } = await localStadium.load(id)
       expect(spec.id).toBe(id)
@@ -22,7 +22,7 @@ describe('localStadium', () => {
     }
   })
 
-  it('모든 경기장에 쓸 수 있는 조명 값이 있다', async () => {
+  it('every venue has usable lighting values', async () => {
     for (const { id } of localStadium.list()) {
       const { spec } = await localStadium.load(id)
       const { horizontalLux, fixtureCount, lights, note, indoor } = spec.lighting
@@ -37,7 +37,7 @@ describe('localStadium', () => {
       expect(note, id).not.toBe('')
       expect(indoor !== null, id).toBe(id === 'chase-center')
       if (indoor) {
-        // 관중석 구역은 코트보다 어둡고, 조명은 모두 천장 그리드에 달린다.
+        // The seating zone is darker than the court, and every light hangs from the ceiling grid.
         expect(indoor.seatingLux).toBeGreaterThan(0)
         expect(indoor.seatingLux).toBeLessThan(horizontalLux)
         for (const { position } of lights) {
@@ -46,8 +46,8 @@ describe('localStadium', () => {
           expect(Math.abs(position[2])).toBeLessThan(indoor.grid.width / 2)
         }
       }
-      // 골대 이름의 방위와 북쪽이 서로 맞아야 저녁 해가 서쪽에 온다.
-      expect(spec.northTurn, id).toBe(spec.goalLabels.plusX === '북쪽 골대' ? 0.25 : 0.5)
+      // The goal names and north must agree for the evening sun to be in the west.
+      expect(spec.northTurn, id).toBe(spec.goalLabels.plusX === 'North goal' ? 0.25 : 0.5)
     }
   })
 })

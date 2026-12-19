@@ -18,7 +18,7 @@ export function SeatPicker({ seats, map, selected, onSelect, submitRef }: SeatPi
   const [draft, setDraft] = useState(selected ?? seats[0])
   const [synced, setSynced] = useState(selected)
 
-  // 캔버스에서 고른 좌석을 폼에도 반영한다.
+  // Show a seat picked on the canvas in the form too.
   if (selected !== synced) {
     setSynced(selected)
     if (selected) setDraft(selected)
@@ -39,14 +39,14 @@ export function SeatPicker({ seats, map, selected, onSelect, submitRef }: SeatPi
   }
 
   return (
-    <form className="card picker" onSubmit={submit} aria-label="좌석 선택">
+    <form className="card picker" onSubmit={submit} aria-label="Seat selection">
       <SectionMap
         map={map}
         selected={draft.section}
         onPick={(section) => choose(section, draft.row, draft.seat)}
       />
       <label>
-        구역
+        Section
         <select
           value={draft.section}
           onChange={(event) => choose(event.target.value, draft.row, draft.seat)}
@@ -57,7 +57,7 @@ export function SeatPicker({ seats, map, selected, onSelect, submitRef }: SeatPi
         </select>
       </label>
       <label>
-        열
+        Row
         <select
           value={draft.row}
           onChange={(event) => choose(draft.section, Number(event.target.value), draft.seat)}
@@ -68,7 +68,7 @@ export function SeatPicker({ seats, map, selected, onSelect, submitRef }: SeatPi
         </select>
       </label>
       <label>
-        번호
+        Seat
         <select
           value={draft.seat}
           onChange={(event) => choose(draft.section, draft.row, Number(event.target.value))}
@@ -78,7 +78,7 @@ export function SeatPicker({ seats, map, selected, onSelect, submitRef }: SeatPi
           ))}
         </select>
       </label>
-      <button type="submit" ref={submitRef}>시야 보기</button>
+      <button type="submit" ref={submitRef}>View from seat</button>
     </form>
   )
 }

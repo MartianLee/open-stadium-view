@@ -276,7 +276,7 @@ button[type='submit'] {
   white-space: nowrap;
 }
 
-/* 좁은 화면에서는 패널이 시선 중앙을 가리지 않도록 장면 아래에 둔다. */
+/* On narrow screens, place the panel below the scene so it does not cover the center of the view. */
 @media (max-width: 640px) {
   main {
     display: grid;

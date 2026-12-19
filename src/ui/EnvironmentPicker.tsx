@@ -7,12 +7,12 @@ interface EnvironmentPickerProps {
   onChange: (conditions: Conditions) => void
 }
 
-/** 실내 경기장에서는 고를 수 없지만, 고른 값은 실외로 돌아올 때까지 그대로 둔다. */
+/** Cannot be changed in indoor venues, but the chosen values are kept until returning outdoors. */
 export function EnvironmentPicker({ conditions, lighting, onChange }: EnvironmentPickerProps) {
   return (
-    <div className="environment" role="group" aria-label="경기 시간과 날씨">
+    <div className="environment" role="group" aria-label="Match time and weather">
       <label>
-        시간
+        Time
         <select
           value={conditions.time}
           disabled={lighting.indoor !== null}
@@ -28,7 +28,7 @@ export function EnvironmentPicker({ conditions, lighting, onChange }: Environmen
         </select>
       </label>
       <label>
-        날씨
+        Weather
         <select
           value={conditions.weather}
           disabled={lighting.indoor !== null}
@@ -44,7 +44,7 @@ export function EnvironmentPicker({ conditions, lighting, onChange }: Environmen
         </select>
       </label>
       <p className="hint">
-        {lighting.indoor && '실내 경기 조명 고정. '}
+        {lighting.indoor && 'Fixed indoor game lighting. '}
         {lighting.note}
       </p>
     </div>

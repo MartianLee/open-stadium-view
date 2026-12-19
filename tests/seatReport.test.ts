@@ -15,7 +15,7 @@ function inspect(spec: StadiumSpec, id: string) {
 }
 
 describe('inspectSeat', () => {
-  it('가린 지점과 장애물을 알린다', () => {
+  it('reports the blocked point and the obstacle', () => {
     const report = inspect(oval, 'oval-A-1-6')
     expect(report).toMatchObject({
       stadium: { id: 'oval', model: 'fictional', research: null },
@@ -24,19 +24,19 @@ describe('inspectSeat', () => {
       checkedObstacles: 2,
     })
     expect(report.targets.map(({ id, obstacle }) => [id, obstacle])).toEqual([
-      ['center', { id: 'R1', name: '난간 R1' }],
+      ['center', { id: 'R1', name: 'rail R1' }],
       ['goal-east', null],
       ['goal-west', null],
     ])
-    // 눈 [0, 2.2, 54]에서 원점까지의 거리다.
+    // Distance from the eye at [0, 2.2, 54] to the origin.
     expect(report.targets[0].distance).toBeCloseTo(Math.hypot(2.2, 54))
   })
 
-  it('가리는 것이 없으면 clear다', () => {
+  it('is clear when nothing blocks the view', () => {
     expect(inspect(oval, 'oval-E-1-6').verdict).toBe('clear')
   })
 
-  it('장애물이 없는 모델은 방해 없음으로 판정하지 않는다', () => {
+  it('does not call a model without obstacles unobstructed', () => {
     const report = inspect(seoulWorldCup, 'seoul-world-cup-2E4-27-1')
     expect(report).toMatchObject({
       stadium: { model: 'approximate', research: 'docs/venues/seoul-world-cup.md' },
@@ -47,8 +47,8 @@ describe('inspectSeat', () => {
     expect(formatReport(report)).not.toContain(VERDICT_LABEL.clear)
   })
 
-  it('실제 경기장은 현재 모델에서 모든 좌석의 판정이 같다', async () => {
-    // README의 판정 한계에 적은 사실이다. 장애물을 바꾸면 함께 고친다.
+  it('every seat in a real venue currently gets the same verdict', async () => {
+    // README states this under its verdict limits. Update both if the obstacles change.
     for (const { id } of localStadium.list()) {
       if (id === 'oval') continue
       const { spec, seats } = await localStadium.load(id)
@@ -58,17 +58,17 @@ describe('inspectSeat', () => {
     }
   })
 
-  it('농구는 림까지의 거리를 잰다', () => {
+  it('measures the distance to the rim in basketball', () => {
     const seat = generateSeats(chaseCenter)[0]
     const { targets } = inspect(chaseCenter, seat.id)
     const [x, y, z] = seat.position
-    expect(targets[1].label).toBe('북쪽 골대')
+    expect(targets[1].label).toBe('North goal')
     expect(targets[1].distance).toBeCloseTo(Math.hypot(x - 12.7253, y - 3.048, z), 3)
   })
 })
 
-describe('보고서 문장', () => {
-  it('모든 경기장에서 판정과 한계를 함께 알린다', async () => {
+describe('report text', () => {
+  it('gives the verdict together with its limits in every venue', async () => {
     const documents = Object.keys(import.meta.glob('../docs/venues/*.md'))
     for (const { id } of localStadium.list()) {
       const { spec, seats } = await localStadium.load(id)
@@ -78,7 +78,7 @@ describe('보고서 문장', () => {
         expect(text, id).toContain(part)
       }
       expect(text).toContain('https://example.test/?seat=1')
-      expect(announceReport(report), id).toContain('추정')
+      expect(announceReport(report), id).toContain('Estimate')
       if (id === 'oval') expect(spec.research).toBeNull()
       else {
         expect(documents, id).toContain(`../${spec.research}`)
@@ -87,9 +87,9 @@ describe('보고서 문장', () => {
     }
   })
 
-  it('가린 지점의 이름과 원인을 적는다', () => {
+  it('names the blocked point and what blocks it', () => {
     const report = inspect(oval, 'oval-A-2-4')
-    expect(announceReport(report)).toContain('동쪽 골대: 기둥 P1에 가림')
-    expect(formatReport(report)).toContain('동쪽 골대: 기둥 P1에 가림')
+    expect(announceReport(report)).toContain('East goal: blocked by pillar P1')
+    expect(formatReport(report)).toContain('East goal: blocked by pillar P1')
   })
 })

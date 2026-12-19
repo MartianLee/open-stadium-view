@@ -10,13 +10,13 @@ import {
 } from 'three'
 import type { Player } from '../domain/players'
 
-// 거리와 크기를 가늠하기 위한 가정값이다. 세 부분을 쌓으면 키 1.8m가 된다.
+// Assumptions for judging distance and size. The three stacked parts make a height of 1.8 m.
 const LEG = { width: 0.18, height: 0.8, depth: 0.22, offset: 0.12 }
 const BODY = { width: 0.5, height: 0.76, depth: 0.3 }
 const HEAD_RADIUS = 0.12
 const TEAM_COLORS = [new Color(0xd92f2f), new Color(0x2446c8)]
 
-/** 사람 크기의 선수 모형이다. 화면 표시에만 쓰고 시야 판정과 좌석 선택에는 넣지 않는다. */
+/** Life-size player figures. For display only; left out of the view check and seat picking. */
 export function createPlayerFigures(players: Player[]): Group {
   const group = new Group()
   group.name = 'players'

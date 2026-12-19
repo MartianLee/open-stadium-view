@@ -16,7 +16,7 @@ import type { StadiumSpec } from '../src/domain/types'
 import { createPlayerFigures } from '../src/scene/players'
 import { createScoreboard } from '../src/scene/scoreboard'
 
-/** WebGL이 없는 Node에서 촬영 호출만 기록하는 대역이다. */
+/** A stand-in that only records capture calls, because Node has no WebGL. */
 function setup(spec: StadiumSpec = chaseCenter) {
   const previous = {} as WebGLRenderTarget
   let current: WebGLRenderTarget | null = previous
@@ -56,7 +56,7 @@ function setup(spec: StadiumSpec = chaseCenter) {
 }
 
 describe('createScoreboard', () => {
-  it('네 화면을 바깥을 향하게 붙이고 조명과 안개를 받지 않게 한다', () => {
+  it('attaches four screens facing outward that ignore lights and fog', () => {
     const { meshes } = setup()
     const screens = getScreens(chaseCenter)
     expect(meshes).toHaveLength(4)
@@ -74,7 +74,7 @@ describe('createScoreboard', () => {
     })
   })
 
-  it('비율과 구도마다 한 번씩 네 장만 찍고 이전 렌더 타깃을 되돌린다', () => {
+  it('captures four images, one per aspect ratio and framing, and restores the previous render target', () => {
     const { shots, currentTarget, previous, scoreboard } = setup()
     expect(shots).toHaveLength(4)
     expect(new Set(shots.map(({ target }) => target)).size).toBe(4)
@@ -86,7 +86,7 @@ describe('createScoreboard', () => {
     expect(shots).toHaveLength(4)
   })
 
-  it('capture는 같은 렌더 타깃 네 개에 다시 찍는다', () => {
+  it('capture draws into the same four render targets again', () => {
     const { scoreboard, shots, currentTarget, previous } = setup()
     const first = shots.map(({ target }) => target)
     scoreboard.capture()
@@ -94,7 +94,7 @@ describe('createScoreboard', () => {
     expect(currentTarget()).toBe(previous)
   })
 
-  it.each<Framing>(['full', 'closeUp'])('%s 이미지의 선수 크기는 시각 계산과 같다', (framing) => {
+  it.each<Framing>(['full', 'closeUp'])('the player size in the %s image matches the angle calculation', (framing) => {
     const { scoreboard, meshes, shots } = setup()
     scoreboard.show(framing)
     getScreens(chaseCenter).forEach((screen, index) => {
@@ -104,17 +104,17 @@ describe('createScoreboard', () => {
       const [low, top] = playerOnScreen(screen, framing)
       const ndc = (y: number) => ((y - screen.center[1]) / screen.height) * 2
       expect(shot.top).toBeCloseTo(ndc(top[1]))
-      // 근접에서는 다리가 화면 아래로 잘린다.
+      // In a close-up the legs are cut off below the screen.
       expect(Math.max(shot.low, -1)).toBeCloseTo(ndc(low[1]))
     })
   })
 
-  it('크기 계산에 쓰는 키는 선수 모형의 키와 같다', () => {
+  it('the height used for size calculations matches the player figure', () => {
     const figure = createPlayerFigures([{ team: 0, position: [0, 0, 0], yaw: 0 }])
     expect(new Box3().setFromObject(figure).max.y).toBeCloseTo(PLAYER_HEIGHT)
   })
 
-  it('촬영용 선수는 바로, 나머지는 dispose에서 해제한다', () => {
+  it('frees the player used for capture at once and the rest on dispose', () => {
     const { scoreboard, meshes, disposed, track } = setup()
     expect(disposed).toContain('figure')
     expect(disposed).not.toContain('target')
@@ -127,7 +127,7 @@ describe('createScoreboard', () => {
     expect([count('target'), count('geometry'), count('material')]).toEqual([4, 4, 4])
   })
 
-  it('화면이 없는 경기장에서는 아무것도 만들지 않는다', () => {
+  it('creates nothing in a venue without screens', () => {
     const { meshes, shots } = setup(oval)
     expect(meshes).toHaveLength(0)
     expect(shots).toHaveLength(0)

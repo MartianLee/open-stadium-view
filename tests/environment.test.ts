@@ -16,7 +16,7 @@ import type { StadiumSpec } from '../src/domain/types'
 
 const venues = [oval, seoulWorldCup, daeguImBankPark, allianzArena, chaseCenter]
 
-/** 구현과 다른 촘촘한 격자로 경기면의 평균 수평조도를 다시 구한다. */
+/** Recomputes the field's average horizontal illuminance on a finer grid than the implementation uses. */
 function averageIlluminance(spec: StadiumSpec, intensities: number[], cells = 40) {
   const { length, width } = spec.field
   let total = 0
@@ -33,14 +33,14 @@ function averageIlluminance(spec: StadiumSpec, intensities: number[], cells = 40
   return total / cells ** 2
 }
 
-describe('경기 조명', () => {
-  it.each(venues)('$name의 평균 조도가 공개·추정 값에 비례한다', (spec) => {
+describe('match lights', () => {
+  it.each(venues)('average illuminance at $name is proportional to the published or estimated figure', (spec) => {
     const average = averageIlluminance(spec, matchLightIntensities(spec, 1))
     const expected = (spec.lighting.horizontalLux * 2) / 1500
     expect(Math.abs(average / expected - 1)).toBeLessThan(0.05)
   })
 
-  it('출력 비율에 비례하고 가중치의 공통 배수에는 영향을 받지 않는다', () => {
+  it('is proportional to output and unaffected by a common factor in the weights', () => {
     const full = matchLightIntensities(oval, 1)
     const half = matchLightIntensities(oval, 0.5)
     half.forEach((value, i) => expect(value).toBeCloseTo(full[i] / 2, 8))
@@ -50,15 +50,15 @@ describe('경기 조명', () => {
     matchLightIntensities(scaled, 1).forEach((value, i) => expect(value).toBeCloseTo(full[i], 8))
   })
 
-  it('가중치가 큰 광원이 그만큼 세다', () => {
+  it('a light with more weight is stronger by that much', () => {
     const lights = oval.lighting.lights.map((light, i) => ({ ...light, weight: i === 0 ? 3 : 1 }))
     const [first, second] = matchLightIntensities({ ...oval, lighting: { ...oval.lighting, lights } }, 1)
     expect(first / second).toBeCloseTo(3, 8)
   })
 })
 
-describe('실내 조명', () => {
-  it('코트 구역은 FIBA 균일도(최소 ÷ 평균 0.8)를 만족한다', () => {
+describe('indoor lighting', () => {
+  it('the court zone meets FIBA uniformity (minimum ÷ average of 0.8)', () => {
     const { length, width } = chaseCenter.field
     const intensities = matchLightIntensities(chaseCenter, 1)
     const levels: number[] = []
@@ -78,17 +78,17 @@ describe('실내 조명', () => {
   })
 })
 
-describe('해의 방향', () => {
-  it('낮에는 남쪽 고도 50도다', () => {
-    // 북쪽이 +X인 경기장의 남쪽은 -X다.
+describe('sun direction', () => {
+  it('is 50 degrees above the south by day', () => {
+    // In a venue where north is +X, south is -X.
     const [x, y, z] = sunDirection(seoulWorldCup, 'day')
     expect(x).toBeCloseTo(-Math.cos((50 * Math.PI) / 180), 8)
     expect(y).toBeCloseTo(Math.sin((50 * Math.PI) / 180), 8)
     expect(z).toBeCloseTo(0, 8)
   })
 
-  it('저녁에는 서쪽 고도 10도다', () => {
-    // 서울은 동쪽 스탠드가 +Z, 타원은 서쪽 골대가 -X다.
+  it('is 10 degrees above the west in the evening', () => {
+    // In Seoul the east stand is +Z; in the oval the west goal is -X.
     const seoul = sunDirection(seoulWorldCup, 'evening')
     expect(seoul[0]).toBeCloseTo(0, 8)
     expect(seoul[1]).toBeCloseTo(Math.sin(Math.PI / 18), 8)
@@ -97,8 +97,8 @@ describe('해의 방향', () => {
   })
 })
 
-describe('시간과 날씨의 밝기', () => {
-  it('낮, 저녁, 밤의 기본 밝기를 정한다', () => {
+describe('brightness by time and weather', () => {
+  it('sets the base brightness for day, evening and night', () => {
     expect(DEFAULT_CONDITIONS).toEqual({ time: 'day', weather: 'clear' })
     const levels = TIMES.map(({ id }) => lightLevels(oval, { time: id, weather: 'clear' }))
     expect(levels).toEqual([
@@ -108,13 +108,13 @@ describe('시간과 날씨의 밝기', () => {
     ])
   })
 
-  it('날씨는 해의 세기만 낮춘다', () => {
+  it("weather lowers only the sun's intensity", () => {
     const levels = WEATHERS.map(({ id }) => lightLevels(oval, { time: 'day', weather: id }))
     expect(levels.map(({ sun }) => sun)).toEqual([2, 0.7, 0.4, 0.3])
     for (const { sky, match } of levels) expect([sky, match]).toEqual([2, 0])
   })
 
-  it('실내는 모든 조합에서 같고 관중석 구역의 조도를 따로 쓴다', () => {
+  it('indoor venues are the same in every combination and use a separate seating zone illuminance', () => {
     const { seatingLux } = chaseCenter.lighting.indoor!
     const sky = (seatingLux * 2) / 1500
     const indoor = { sun: 0, sky: expect.closeTo(sky, 8), match: 1 }

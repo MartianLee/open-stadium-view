@@ -13,7 +13,7 @@ import type { TierSpec } from '../domain/types'
 const SEGMENTS_PER_TURN = 256
 const SLAB_THICKNESS = 0.4
 
-/** 열마다 한 단씩 올라가는 단면을 평면 곡선을 따라 밀어 관중석을 만든다. */
+/** Builds a stand by sweeping a profile that steps up once per row along the plan curve. */
 export function createStand(tier: TierSpec): Mesh {
   const profile = createProfile(tier)
   const { from, to } = tier.arc
@@ -40,7 +40,7 @@ export function createStand(tier: TierSpec): Mesh {
     }
   }
   if (to - from < 1 - 1e-9) {
-    // 한 바퀴를 돌지 않는 스탠드는 양 끝을 막는다.
+    // Close both ends of a stand that does not go all the way around.
     const last = (turns.length - 1) * profile.length
     for (const [a, b, c] of ShapeUtils.triangulateShape(profile, [])) {
       indices.push(a, b, c, last + a, last + b, last + c)
@@ -60,7 +60,7 @@ export function createStand(tier: TierSpec): Mesh {
   return mesh
 }
 
-/** 닫힌 단면이다. x는 첫 열 눈 위치에서 바깥으로 떨어진 거리, y는 높이다. */
+/** A closed profile. x is the distance outward from the first row's eye position and y is height. */
 function createProfile({ rows, rowDepth, baseHeight, rise, underside }: TierSpec) {
   const profile: Vector2[] = []
   for (let row = 0; row < rows; row++) {

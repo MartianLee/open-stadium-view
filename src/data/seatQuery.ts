@@ -5,27 +5,27 @@ import { inspectSeat } from '../scene/inspectSeat'
 import { createObstacleMeshes } from '../scene/obstacles'
 import { localStadium } from './localStadium'
 
-const USAGE = `사용법
-  node scripts/seat.mjs list                경기장 목록
-  node scripts/seat.mjs list <경기장 ID>     구역별 열 수와 좌석 수
-  node scripts/seat.mjs <좌석 ID> [...]      좌석의 시야 판정. 여러 개를 주면 차례로 비교한다.
-  --json                                    결과를 JSON으로 출력
+const USAGE = `Usage
+  node scripts/seat.mjs list                List venues
+  node scripts/seat.mjs list <venue ID>     Rows and seats in each section
+  node scripts/seat.mjs <seat ID> [...]     View verdict for each seat, in the order given
+  --json                                    Print the result as JSON
 
-좌석 ID는 경기장-구역-열-번호 형식이다. 예: oval-A-1-6`
+Seat IDs look like venue-section-row-seat, for example oval-A-1-6`
 
-/** 명령줄 조회의 결과다. text는 사람이, data는 프로그램이 읽는다. */
+/** Result of a command-line query. text is for people, data is for programs. */
 export interface QueryResult {
   text: string
   data: unknown
 }
 
-/** 화면과 같은 좌석, 장애물, 판정을 브라우저 없이 조회한다. 잘못된 인자는 예외로 알린다. */
+/** Looks up the same seats, obstacles and verdicts as the app, without a browser. Throws on bad arguments. */
 export async function runSeatQuery(args: string[]): Promise<QueryResult> {
   const option = args.find((arg) => arg.startsWith('-'))
-  if (option) throw new Error(`모르는 옵션입니다: ${option}`)
+  if (option) throw new Error(`Unknown option: ${option}`)
   if (!args.length) return { text: USAGE, data: { usage: USAGE } }
   if (args[0] !== 'list') return inspect(args)
-  if (args.length > 2) throw new Error('list에는 경기장 ID를 하나만 줄 수 있습니다.')
+  if (args.length > 2) throw new Error('list takes only one venue ID.')
   return args[1] ? listSections(args[1]) : listStadiums()
 }
 
@@ -39,7 +39,7 @@ async function listStadiums(): Promise<QueryResult> {
   )
   const lines = data.map(
     ({ id, name, seats, obstacles, note }) =>
-      `${id}: ${name}, 모델 좌석 ${seats}석, 판정할 장애물 ${obstacles}개. ${note}`,
+      `${id}: ${name}, ${seats} modeled seats, ${obstacles} obstacles to check. ${note}`,
   )
   return { text: lines.join('\n'), data }
 }
@@ -59,7 +59,7 @@ async function listSections(stadiumId: string): Promise<QueryResult> {
   }))
   const lines = data.map(
     ({ section, rows, seatsPerRow }) =>
-      `${section}: ${rows}열, 열당 ${Math.min(...seatsPerRow)}~${Math.max(...seatsPerRow)}석`,
+      `${section}: ${rows} rows, ${Math.min(...seatsPerRow)}-${Math.max(...seatsPerRow)} seats per row`,
   )
   return { text: lines.join('\n'), data }
 }
@@ -69,12 +69,12 @@ async function inspect(seatIds: string[]): Promise<QueryResult> {
   const data: Array<SeatReport & { address: string }> = []
   for (const seatId of seatIds) {
     const stadiumId = stadiums.find((id) => seatId.startsWith(`${id}-`))
-    if (!stadiumId) throw new Error(`경기장을 알 수 없는 좌석 ID입니다: ${seatId}`)
+    if (!stadiumId) throw new Error(`No venue matches this seat ID: ${seatId}`)
     const { spec, seats } = await localStadium.load(stadiumId)
     const seat = seats.find(({ id }) => id === seatId)
     if (!seat) {
       throw new Error(
-        `없는 좌석입니다: ${seatId}. list ${stadiumId}로 구역, 열, 좌석 수를 확인하세요.`,
+        `No such seat: ${seatId}. Run list ${stadiumId} to see its sections, rows and seat counts.`,
       )
     }
     data.push({
@@ -82,6 +82,8 @@ async function inspect(seatIds: string[]): Promise<QueryResult> {
       address: formatViewState({ stadiumId, seatId, conditions: DEFAULT_CONDITIONS }, stadiums),
     })
   }
-  const text = data.map(({ address, ...report }) => formatReport(report, `앱 주소 뒤에 ${address}`))
+  const text = data.map(({ address, ...report }) =>
+    formatReport(report, `append ${address} to the app URL`),
+  )
   return { text: text.join('\n\n'), data }
 }

@@ -1,10 +1,10 @@
 import type { PlanSpec, StadiumSpec, TierSpec } from './types'
 
 const TAU = 2 * Math.PI
-// 팔각형을 바깥으로 1m 옮길 때 45° 절단 길이가 늘어나는 양이다.
+// How much the 45° chamfer grows when the octagon moves outward by 1 m.
 const MITRE = 2 - Math.SQRT2
 
-/** 첫 열 곡선의 둘레다. 타원은 라마누잔 근사를 쓴다. */
+/** Perimeter of the first-row curve. Ellipses use Ramanujan's approximation. */
 export function planPerimeter(plan: PlanSpec): number {
   if (plan.kind === 'ellipse') {
     const { radiusX: a, radiusZ: b } = plan
@@ -14,7 +14,7 @@ export function planPerimeter(plan: PlanSpec): number {
   return 4 * (straightX + corner + straightZ)
 }
 
-/** 한 사분면을 이루는 직선, 모서리, 직선의 첫 열 길이다. */
+/** First-row lengths of the straight, corner and straight parts of one quadrant. */
 function quarterLengths(plan: Exclude<PlanSpec, { kind: 'ellipse' }>) {
   const cut = plan.kind === 'roundedRect' ? plan.cornerRadius : plan.chamfer
   return {
@@ -24,7 +24,7 @@ function quarterLengths(plan: Exclude<PlanSpec, { kind: 'ellipse' }>) {
   }
 }
 
-/** 직선과 모서리가 만나는 지점의 turn이다. 타원에는 없다. */
+/** Turns where straights meet corners. An ellipse has none. */
 export function planBreaks(plan: PlanSpec): number[] {
   if (plan.kind === 'ellipse') return []
   const { straightX, corner } = quarterLengths(plan)
@@ -35,8 +35,8 @@ export function planBreaks(plan: PlanSpec): number[] {
 }
 
 /**
- * +Z 변의 가운데에서 +X 쪽으로 turn바퀴 돈 지점을 바깥으로 depth만큼 옮긴 위치다.
- * yaw는 바깥 방향의 Y축 회전각이다.
+ * Point reached by going turn revolutions from the middle of the +Z side toward +X, moved outward by depth.
+ * yaw is the Y rotation of the outward direction.
  */
 export function planPoint(plan: PlanSpec, turn: number, depth: number) {
   if (plan.kind === 'ellipse') {
@@ -47,8 +47,8 @@ export function planPoint(plan: PlanSpec, turn: number, depth: number) {
     return { x: radiusX * sin, z: radiusZ * cos, yaw: Math.atan2(sin / radiusX, cos / radiusZ) }
   }
 
-  // 네 사분면의 길이가 같으므로 한 사분면에서 구한 뒤 대칭으로 옮긴다.
-  // 0보다 아주 조금 작은 값은 빼기에서 1로 반올림되므로 한 번 더 나눈다.
+  // All four quadrants have equal lengths, so solve one and mirror it.
+  // A value slightly below 0 rounds to 1 in the subtraction, so take the remainder once more.
   const wrapped = (turn - Math.floor(turn)) % 1
   const quadrant = Math.floor(wrapped * 4) % 4
   const local = wrapped * 4 - quadrant
@@ -57,7 +57,7 @@ export function planPoint(plan: PlanSpec, turn: number, depth: number) {
 
   const outerX = plan.halfX + depth
   const outerZ = plan.halfZ + depth
-  // 바깥으로 옮긴 곡선에서 모서리가 차지하는 길이다.
+  // Length of the corner on the outward-offset curve.
   const cut =
     plan.kind === 'roundedRect' ? plan.cornerRadius + depth : plan.chamfer + MITRE * depth
   let x: number
@@ -94,12 +94,12 @@ export function planPoint(plan: PlanSpec, turn: number, depth: number) {
 
 const ARC_SAMPLES = 32
 
-/** from에서 to까지의 길이를 잰다. 뒷열은 모서리에서 첫 열보다 길다. */
+/** Measures the length between from and to. Back rows are longer than the first row at corners. */
 export function arcLength(plan: PlanSpec, from: number, to: number, depth: number): number {
   return measureArc(plan, from, to, depth).length
 }
 
-/** 구간의 길이와, 시작점부터 잰 거리를 turn으로 바꾸는 함수를 만든다. */
+/** Returns the length of a span and a function that turns a distance from its start into a turn. */
 export function measureArc(plan: PlanSpec, from: number, to: number, depth: number) {
   const turns = sampleTurns(plan, from, to, ARC_SAMPLES)
   const lengths = [0]
@@ -119,7 +119,7 @@ export function measureArc(plan: PlanSpec, from: number, to: number, depth: numb
   }
 }
 
-/** 균등한 지점에 직선과 모서리의 경계를 더해 모서리가 깎이지 않게 한다. */
+/** Adds straight-corner boundaries to even samples so corners are not cut off. */
 export function sampleTurns(plan: PlanSpec, from: number, to: number, count: number): number[] {
   const turns = Array.from({ length: count + 1 }, (_, i) => from + ((to - from) * i) / count)
   for (let lap = Math.floor(from); lap <= Math.floor(to); lap++) {
@@ -131,14 +131,14 @@ export function sampleTurns(plan: PlanSpec, from: number, to: number, count: num
   return turns.filter((turn, i) => i === 0 || turn - turns[i - 1] > 1e-9)
 }
 
-/** 첫 열에서 이웃한 좌석 사이의 간격이다. */
+/** Distance between neighboring seats in the first row. */
 export function seatSpacing({ plan, arc, sections, sectionFill, seating }: TierSpec) {
   if (seating.kind === 'pitch') return seating.pitch
   const sectionLength = (planPerimeter(plan) * (arc.to - arc.from)) / sections.length
   return (sectionLength * sectionFill) / seating.seatsPerRow
 }
 
-/** 마지막 열 뒤까지 포함해 원점에서 가장 먼 관중석의 수평 거리와 높이다. */
+/** Horizontal distance and height of the farthest stand point from the origin, including behind the last row. */
 export function stadiumExtent({ tiers }: StadiumSpec) {
   let radius = 0
   let height = 0
