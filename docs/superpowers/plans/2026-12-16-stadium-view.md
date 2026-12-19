@@ -22,19 +22,19 @@
 
 ## 조감과 클릭
 
-- [ ] T09 src/scene/viewer.ts에 렌더러, 조감 카메라, 조명, 생성과 해제를 구현하고 src/App.tsx에 마운트한다. 개발 모드에서 캔버스가 한 개만 남는지 확인한다.
-- [ ] T10 viewer.ts에 OrbitControls와 컨테이너 리사이즈 처리를 붙인다. 해제 시 관찰자와 컨트롤을 정리한다. npm run build와 창 크기 변경 시 캔버스 크기 갱신을 확인한다.
-- [ ] T11 src/App.tsx에서 로컬 공급자를 호출하고 src/scene/createStadium.ts에서 필드 크기에 맞는 피치와 중앙선을 그린다. 조감에서 피치 전체가 보이고 회전·확대되는지 확인한다.
-- [ ] T12 src/scene/createStadium.ts에 양쪽 골대와 중앙 원을 추가한다. 골대 중심 X가 ±52.5이고 중앙 원이 원점에 있는지 확인한다.
-- [ ] T13 src/scene/seats.ts에서 좌석별 눈 아래에 InstancedMesh를 배치하고 instanceId 순서로 ID 배열을 반환한다. createStadium.ts에 연결하고 메시 수 1408과 첫 ID oval-A-1-1을 확인한다.
-- [ ] T14 src/scene/pickSeat.ts에 캔버스 기준 포인터 정규화와 좌석 레이캐스트를 구현한다. viewer.ts에서 App.tsx로 ID를 전달해 화면에 표시한다. 확대 후 서로 다른 두 좌석 클릭 시 ID가 달라지는지 확인한다.
-- [ ] T15 viewer.ts에서 드래그와 클릭을 구분한다. 회전 드래그와 빈 공간 클릭 시 선택 ID가 유지되고 정상 클릭은 동작하는지 확인한다.
+- [x] T09 src/scene/viewer.ts에 렌더러, 조감 카메라, 조명, 생성과 해제를 구현하고 src/App.tsx에 마운트한다. 개발 모드에서 캔버스가 한 개만 남는지 확인한다.
+- [x] T10 viewer.ts에 OrbitControls와 컨테이너 리사이즈 처리를 붙인다. 해제 시 관찰자와 컨트롤을 정리한다. npm run build와 창 크기 변경 시 캔버스 크기 갱신을 확인한다.
+- [x] T11 src/App.tsx에서 로컬 공급자를 호출하고 src/scene/createStadium.ts에서 필드 크기에 맞는 피치와 중앙선을 그린다. 조감에서 피치 전체가 보이고 회전·확대되는지 확인한다.
+- [x] T12 src/scene/createStadium.ts에 양쪽 골대와 중앙 원을 추가한다. 골대 중심 X가 ±52.5이고 중앙 원이 원점에 있는지 확인한다.
+- [x] T13 src/scene/seats.ts에서 좌석별 눈 아래에 InstancedMesh를 배치하고 instanceId 순서로 ID 배열을 반환한다. createStadium.ts에 연결하고 메시 수 1408과 첫 ID oval-A-1-1을 확인한다.
+- [x] T14 src/scene/pickSeat.ts에 캔버스 기준 포인터 정규화와 좌석 레이캐스트를 구현한다. viewer.ts에서 App.tsx로 ID를 전달해 화면에 표시한다. 확대 후 서로 다른 두 좌석 클릭 시 ID가 달라지는지 확인한다.
+- [x] T15 viewer.ts에서 드래그와 클릭을 구분한다. 회전 드래그와 빈 공간 클릭 시 선택 ID가 유지되고 정상 클릭은 동작하는지 확인한다.
 
 ## 첫 번째 시연 지점
 
-- [ ] T16 src/scene/camera.ts에 좌석 진입 함수를 만들고 viewer.ts에 연결한다. 조감 위치와 타겟을 저장하고 컨트롤을 끈 뒤 선택한 눈 위치에서 중앙을 보게 한다. 클릭 시 카메라 위치와 Seat.position이 일치하는지 확인한다.
-- [ ] T17 src/ui/SeatPanel.tsx에 구역·열·번호와 전체 보기 버튼을 만든다. App.tsx와 camera.ts를 연결해 조감 위치, 타겟, FOV와 컨트롤을 복원한다. 회전 후 진입과 복귀를 두 번 확인한다.
-- [ ] T18 src/ui/SeatPicker.tsx에 구역·열·번호 선택과 시야 보기 버튼을 추가한다. App.tsx에서 클릭과 동일한 선택 함수를 사용한다. A-1-6에서 E-1-6으로 직접 이동 후 최초 조감으로 복귀하는지 확인한다.
+- [x] T16 src/scene/camera.ts에 좌석 진입 함수를 만들고 viewer.ts에 연결한다. 조감 위치와 타겟을 저장하고 컨트롤을 끈 뒤 선택한 눈 위치에서 중앙을 보게 한다. 클릭 시 카메라 위치와 Seat.position이 일치하는지 확인한다.
+- [x] T17 src/ui/SeatPanel.tsx에 구역·열·번호와 전체 보기 버튼을 만든다. App.tsx와 camera.ts를 연결해 조감 위치, 타겟, FOV와 컨트롤을 복원한다. 회전 후 진입과 복귀를 두 번 확인한다.
+- [x] T18 src/ui/SeatPicker.tsx에 구역·열·번호 선택과 시야 보기 버튼을 추가한다. App.tsx에서 클릭과 동일한 선택 함수를 사용한다. A-1-6에서 E-1-6으로 직접 이동 후 최초 조감으로 복귀하는지 확인한다.
 
 ## 시야 방해 판정
 
