@@ -34,6 +34,7 @@ npm run dev
 | 서울월드컵경기장 | [조사 문서](docs/venues/seoul-world-cup.md) |
 | 대구iM뱅크파크 | [조사 문서](docs/venues/daegu-im-bank-park.md) |
 | 알리안츠 아레나 | [조사 문서](docs/venues/allianz-arena.md) |
+| 체이스 센터 (농구) | [조사 문서](docs/venues/chase-center.md) |
 
 - 조사 문서는 값마다 확인, 계산, 추정을 구분하고 출처를 적는다. 열 수, 경사각, 단 높이처럼 시야를 좌우하는 값에도 추정이 많다.
 - 구역 이름은 모델에서 붙인 것이며 실제 입장권의 구역과 다르다.
