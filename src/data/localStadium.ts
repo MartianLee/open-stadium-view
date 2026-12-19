@@ -1,9 +1,10 @@
 import { generateSeats } from '../domain/generateSeats'
 import type { StadiumSource, StadiumSpec } from '../domain/types'
+import { daeguImBankPark } from './daeguImBankPark'
 import { oval } from './oval'
 import { seoulWorldCup } from './seoulWorldCup'
 
-const specs = new Map<string, StadiumSpec>([oval, seoulWorldCup].map((spec) => [spec.id, spec]))
+const specs = new Map<string, StadiumSpec>([oval, seoulWorldCup, daeguImBankPark].map((spec) => [spec.id, spec]))
 
 export const localStadium: StadiumSource = {
   list: () => [...specs.values()].map(({ id, name }) => ({ id, name })),

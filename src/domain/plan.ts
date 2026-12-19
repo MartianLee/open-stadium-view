@@ -48,7 +48,8 @@ export function planPoint(plan: PlanSpec, turn: number, depth: number) {
   }
 
   // 네 사분면의 길이가 같으므로 한 사분면에서 구한 뒤 대칭으로 옮긴다.
-  const wrapped = turn - Math.floor(turn)
+  // 0보다 아주 조금 작은 값은 빼기에서 1로 반올림되므로 한 번 더 나눈다.
+  const wrapped = (turn - Math.floor(turn)) % 1
   const quadrant = Math.floor(wrapped * 4) % 4
   const local = wrapped * 4 - quadrant
   const { straightX, corner, straightZ } = quarterLengths(plan)

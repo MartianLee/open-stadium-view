@@ -55,4 +55,10 @@ describe('planPoint', () => {
     expectPoint(octagon, 0.75, 5, -74.5, 0)
     expect(arcLength(octagon, 0, 1, 25.6)).toBeCloseTo(411.14 + 6.6274 * 25.6, 0)
   })
+
+  it('반올림 오차로 0보다 아주 조금 작은 turn도 시작점으로 본다', () => {
+    const octagon: PlanSpec = { kind: 'chamferedRect', halfX: 69.5, halfZ: 45, chamfer: 20 }
+    expectPoint(octagon, -1e-17, 0, 0, 45)
+    expectPoint(octagon, -1e-12, 0, 0, 45)
+  })
 })
