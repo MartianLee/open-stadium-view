@@ -47,7 +47,7 @@ describe('좌석 좌표', () => {
   })
 
   it('2열로 줄이면 352석이고 첫 열 ID는 그대로다', () => {
-    const small = generateSeats({ ...oval, stands: { ...oval.stands, rows: 2 } })
+    const small = generateSeats({ ...oval, tiers: [{ ...oval.tiers[0], rows: 2 }] })
     const firstRowIds = (list: typeof seats) =>
       list.filter((seat) => seat.row === 1).map((seat) => seat.id)
     expect(small).toHaveLength(352)

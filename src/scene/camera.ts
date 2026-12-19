@@ -1,5 +1,6 @@
 import { MathUtils, type PerspectiveCamera, Vector3 } from 'three'
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { stadiumExtent } from '../domain/plan'
 import type { Seat, StadiumSpec, Vec3 } from '../domain/types'
 
 export const OVERVIEW_FOV = 45
@@ -10,9 +11,9 @@ const OVERVIEW_MARGIN = 1.05
 const MAX_ZOOM_OUT = 1.5
 
 /** 관중석 전체를 감싸는 구가 화면에 들어오는 조감 거리다. */
-function overviewDistance({ stands }: StadiumSpec, aspect: number) {
-  const depth = stands.rows * stands.rowDepth
-  const radius = Math.max(stands.radiusX, stands.radiusZ) + depth
+function overviewDistance(spec: StadiumSpec, aspect: number) {
+  const extent = stadiumExtent(spec)
+  const radius = Math.hypot(extent.radius, extent.height)
   const halfV = MathUtils.degToRad(OVERVIEW_FOV) / 2
   const halfH = Math.atan(Math.tan(halfV) * aspect)
   return (radius * OVERVIEW_MARGIN) / Math.sin(Math.min(halfV, halfH))

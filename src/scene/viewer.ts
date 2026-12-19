@@ -2,6 +2,7 @@ import {
   Color,
   DirectionalLight,
   HemisphereLight,
+  type Material,
   Mesh,
   PerspectiveCamera,
   Scene,
@@ -16,6 +17,8 @@ import { createStadium } from './createStadium'
 import { obstacleName } from './obstacles'
 import { pickSeat } from './pickSeat'
 import { checkVisibility } from './visibility'
+
+const OVERVIEW_HANGING_OPACITY = 0.3
 
 export type Viewer = ReturnType<typeof createViewer>
 
@@ -38,6 +41,19 @@ export function createViewer(
   const stadium = createStadium(spec, seats)
   scene.add(stadium.group)
   const targets = getTargets(spec)
+
+  // 매달린 전광판은 조감에서 경기 공간을 덮으므로 조감에서만 비쳐 보이게 한다.
+  const hanging = spec.obstacles.flatMap(({ kind }, index) =>
+    kind === 'scoreboard' ? [stadium.obstacleMeshes[index].material as Material] : [],
+  )
+  const setHangingOpacity = (opacity: number) => {
+    for (const material of hanging) {
+      material.transparent = opacity < 1
+      material.opacity = opacity
+      material.needsUpdate = true
+    }
+  }
+  setHangingOpacity(OVERVIEW_HANGING_OPACITY)
 
   // 아직 크기가 없는 컨테이너는 1:1로 두고 ResizeObserver에서 맞춘다.
   const aspect = container.clientWidth / container.clientHeight || 1
@@ -77,8 +93,14 @@ export function createViewer(
   renderer.setAnimationLoop(() => renderer.render(scene, camera))
 
   return {
-    enterSeat: rig.enterSeat,
-    exitSeat: rig.exitSeat,
+    enterSeat(seat: Seat) {
+      setHangingOpacity(1)
+      rig.enterSeat(seat)
+    },
+    exitSeat() {
+      setHangingOpacity(OVERVIEW_HANGING_OPACITY)
+      rig.exitSeat()
+    },
     setFov: rig.setFov,
     lookAt(targetId: TargetId) {
       const target = targets.find(({ id }) => id === targetId)

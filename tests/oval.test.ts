@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { oval } from '../src/data/oval'
+import { describeVenue } from './describeVenue'
 
 describe('oval 시드', () => {
   it('피치 크기와 구역 수가 설계와 같다', () => {
     expect(oval.id).toBe('oval')
     expect(oval.field).toEqual({ length: 105, width: 68 })
-    expect(oval.stands.sections).toBe(16)
+    expect(oval.tiers).toHaveLength(1)
+    expect(oval.tiers[0].sections).toHaveLength(16)
     expect(oval.defaultFov).toBe(60)
   })
 
   it('관중석 치수가 설계와 같다', () => {
-    expect(oval.stands).toEqual({
-      radiusX: 80,
-      radiusZ: 54,
-      sections: 16,
+    expect(oval.tiers[0]).toMatchObject({
+      plan: { kind: 'ellipse', radiusX: 80, radiusZ: 54 },
       rows: 8,
       seatsPerRow: 11,
       rowDepth: 0.85,
@@ -30,3 +30,5 @@ describe('oval 시드', () => {
     ])
   })
 })
+
+describeVenue(oval, { capacity: 1408, tolerance: 0 })

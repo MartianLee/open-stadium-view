@@ -1,11 +1,12 @@
-# 가상 축구장 설계
+# 경기장 모델 설계
 
 ## 데이터 계약
 
-아래는 구현할 TypeScript 인터페이스의 기준이다. 모든 길이는 m, 각도는 도 단위다. 원점은 피치 중앙, X는 골대 간 방향, Y는 위, Z는 관중석 A 방향이다.
+아래는 구현할 TypeScript 인터페이스의 기준이다. 모든 길이는 m, 각도는 도 단위다. 원점은 피치 중앙, X는 골대 간 방향, Y는 위, Z는 그와 직각인 옆줄 관중석 방향이다.
 
 ```ts
 type Vec3 = [number, number, number]
+
 interface Seat {
   id: string
   stadiumId: string
@@ -13,37 +14,77 @@ interface Seat {
   row: number
   seat: number
   position: Vec3 // 착석한 관객의 눈 위치
+  yaw: number // 좌석이 등진 방향의 Y축 회전각(라디안)
   lookAt: Vec3
   fov: number // 수직 시야각
 }
+
 interface Obstacle {
   id: string
-  kind: 'rail' | 'pillar'
+  kind: 'rail' | 'pillar' | 'scoreboard'
   center: Vec3
   size: Vec3 // 축에 정렬된 박스의 전체 폭, 높이, 깊이
 }
+
+/** 첫 열의 눈 위치가 지나는 평면 곡선이다. */
+type PlanSpec =
+  | { kind: 'ellipse'; radiusX: number; radiusZ: number }
+  | { kind: 'roundedRect'; halfX: number; halfZ: number; cornerRadius: number }
+
+/** 같은 단면을 쓰는 관중석 한 덩어리다. 층이나 한쪽 스탠드를 나타낸다. */
+interface TierSpec {
+  id: string
+  plan: PlanSpec
+  // 바퀴 단위 구간이다. 0은 +Z, 0.25는 +X, 0.5는 -Z, 0.75는 -X 변의 가운데다.
+  arc: { from: number; to: number }
+  sections: string[] // from에서 to로 가는 순서의 구역 이름. 경기장 안에서 겹치지 않는다.
+  sectionFill: number // 구역 폭에서 좌석이 차지하는 비율. 나머지는 통로다.
+  seatsPerRow: number
+  rows: number
+  rowDepth: number
+  baseHeight: number // 첫 열 바닥 높이
+  rise: number
+  eyeHeight: number
+  underside: 'ground' | 'slab' // 지면까지 채우거나 떠 있는 판으로 만든다.
+}
+
 interface StadiumSpec {
   id: string
-  field: { length: number, width: number }
-  stands: {
-    radiusX: number, radiusZ: number, sections: number,
-    rows: number, seatsPerRow: number, rowDepth: number,
-    baseHeight: number, rise: number, eyeHeight: number
-  }
+  name: string
+  note: string // 모델의 근거와 한계를 화면에 알리는 문장
+  sport: 'football' | 'basketball'
+  field: { length: number; width: number }
+  tiers: TierSpec[]
   defaultFov: number
   obstacles: Obstacle[]
 }
+
 interface StadiumSource {
-  load(id: string): Promise<{ spec: StadiumSpec, seats: Seat[] }>
+  list(): Array<{ id: string; name: string }>
+  load(id: string): Promise<{ spec: StadiumSpec; seats: Seat[] }>
 }
+
 interface SeatPhotoSource {
-  list(seatId: string): Promise<Array<{ url: string, caption: string }>>
+  list(seatId: string): Promise<Array<{ url: string; caption: string }>>
 }
 ```
 
 로컬 공급자는 시드를 읽고 좌석을 생성한다. 향후 API도 동일한 반환 형식을 사용한다. 사진은 인터페이스만 두고 좌석 ID로 연결한다.
 
-## 첫 시드와 좌표 생성
+## 평면 곡선과 층
+
+- 관중석은 `TierSpec`의 목록이다. 층마다, 또는 좌우 구조가 다르면 스탠드마다 하나씩 둔다.
+- 위치는 바퀴 단위 `turn`으로 나타낸다. 0은 +Z, 0.25는 +X, 0.5는 -Z, 0.75는 -X 변의 가운데다. `arc`가 한 바퀴보다 짧으면 양 끝이 막힌 스탠드가 된다.
+- 타원은 각도를 균등하게 나누고, 둥근 사각형은 첫 열 둘레의 길이를 균등하게 나눈다. 둥근 사각형의 뒷열은 첫 열을 바깥 법선 방향으로 옮긴 곡선이다.
+- 구역 수 N, 구역 번호 i(0부터), 열당 좌석 수 M, 좌석 s(1부터)에 대해 turn = from + (to − from) × (i + 0.5 + sectionFill × (s − (M+1)/2) / M) / N 이다.
+- `underside`가 `ground`면 지면까지 채우고, `slab`이면 아래층 위에 떠 있는 판으로 만든다.
+- 농구의 골대 타겟은 림 중심이다. 높이는 3.048, 엔드라인에서 1.6002 안쪽이다.
+
+## 실제 경기장 모델
+
+공개 자료의 수치와 추정치로 만든 단순 모델이다. 값의 출처와 확인·계산·추정 구분은 `docs/venues/`에 경기장별로 기록한다. 예매처 좌석배치도, 좌석 사진, 비공개 도면은 쓰지 않는다. 화면의 `note`로 근사 모델임을 알린다. 모든 모델은 `tests/describeVenue.ts`의 공통 검사를 통과해야 한다.
+
+## 가상 경기장 시드와 좌표 생성
 
 - 경기장 ID는 `oval`, 피치는 105 × 68, 기본 FOV는 60°다.
 - 첫 열 반지름은 X 80, Z 54다. A부터 P까지 16구역, 각 8열, 열당 11석으로 총 1,408석이다. 열 깊이 0.85, 첫 바닥 높이 1, 열 단차 0.4, 눈높이 1.2를 사용한다.

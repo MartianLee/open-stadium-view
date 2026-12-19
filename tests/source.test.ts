@@ -11,4 +11,14 @@ describe('localStadium', () => {
   it.each(['unknown', 'toString'])('등록되지 않은 ID %s는 거부한다', async (id) => {
     await expect(localStadium.load(id)).rejects.toThrow(id)
   })
+
+  it('목록에 있는 경기장은 모두 불러올 수 있다', async () => {
+    const entries = localStadium.list()
+    expect(entries[0]).toEqual({ id: 'oval', name: '가상 타원 경기장' })
+    for (const { id } of entries) {
+      const { spec, seats } = await localStadium.load(id)
+      expect(spec.id).toBe(id)
+      expect(seats.length).toBeGreaterThan(0)
+    }
+  })
 })

@@ -6,7 +6,7 @@ import { createViewer, type Viewer } from './scene/viewer'
 import { SeatPanel, type SightLine } from './ui/SeatPanel'
 import { SeatPicker } from './ui/SeatPicker'
 
-const STADIUM_ID = 'oval'
+const STADIUMS = localStadium.list()
 
 function describeSight(seat: Seat, lines: SightLine[]) {
   const blocked = lines.filter((line) => line.obstacleName !== null)
@@ -20,6 +20,7 @@ export function App() {
   const containerRef = useRef<HTMLDivElement>(null)
   const viewerRef = useRef<Viewer | null>(null)
   const pickerButtonRef = useRef<HTMLButtonElement>(null)
+  const [stadiumId, setStadiumId] = useState(STADIUMS[0].id)
   const [stadium, setStadium] = useState<{ spec: StadiumSpec; seats: Seat[] } | null>(null)
   const [error, setError] = useState<string | null>(null)
   // 좌석 ID가 있으면 좌석 시점, 없으면 조감이다.
@@ -29,14 +30,14 @@ export function App() {
 
   useEffect(() => {
     let active = true
-    localStadium.load(STADIUM_ID).then(
+    localStadium.load(stadiumId).then(
       (loaded) => active && setStadium(loaded),
       (reason: unknown) => active && setError(`경기장을 불러오지 못했습니다. ${reason}`),
     )
     return () => {
       active = false
     }
-  }, [])
+  }, [stadiumId])
 
   useEffect(() => {
     if (!stadium || !containerRef.current) return
@@ -86,8 +87,26 @@ export function App() {
       <aside className="sidebar">
         <h1>Open Stadium View</h1>
         {error && <p role="alert">{error}</p>}
+        <label>
+          경기장
+          <select
+            value={stadiumId}
+            onChange={(event) => {
+              setSelectedId(null)
+              setStadiumId(event.target.value)
+            }}
+          >
+            {STADIUMS.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {stadium && <p className="hint">{stadium.spec.note}</p>}
         {stadium && !error && (
           <SeatPicker
+            key={stadium.spec.id}
             seats={stadium.seats}
             selected={selected}
             onSelect={setSelectedId}

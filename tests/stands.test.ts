@@ -5,12 +5,12 @@ import { generateSeats } from '../src/domain/generateSeats'
 import { createStadium } from '../src/scene/createStadium'
 
 const seats = generateSeats(oval)
-const { group, seatMesh, standMesh } = createStadium(oval, seats)
+const { group, seatMesh, standMeshes } = createStadium(oval, seats)
 group.updateMatrixWorld(true)
 
 const down = new Vector3(0, -1, 0)
 const topBelow = (x: number, z: number) =>
-  new Raycaster(new Vector3(x, 50, z), down).intersectObject(standMesh)[0]?.point.y
+  new Raycaster(new Vector3(x, 50, z), down).intersectObjects(standMeshes)[0]?.point.y
 
 describe('계단식 관중석', () => {
   it.each([1, 8])('%s열 바닥은 눈보다 1.2 아래에 있다', (row) => {

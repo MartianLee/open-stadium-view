@@ -2,18 +2,27 @@ import type { StadiumSpec } from '../domain/types'
 
 export const oval: StadiumSpec = {
   id: 'oval',
+  name: '가상 타원 경기장',
+  note: '자체 파라미터로 만든 가상의 경기장입니다.',
+  sport: 'football',
   field: { length: 105, width: 68 },
-  stands: {
-    radiusX: 80,
-    radiusZ: 54,
-    sections: 16,
-    rows: 8,
-    seatsPerRow: 11,
-    rowDepth: 0.85,
-    baseHeight: 1,
-    rise: 0.4,
-    eyeHeight: 1.2,
-  },
+  tiers: [
+    {
+      id: 'main',
+      plan: { kind: 'ellipse', radiusX: 80, radiusZ: 54 },
+      // A구역의 가운데가 +Z에 오도록 반 구역만큼 앞에서 시작한다.
+      arc: { from: -1 / 32, to: 31 / 32 },
+      sections: [...'ABCDEFGHIJKLMNOP'],
+      sectionFill: 0.9,
+      seatsPerRow: 11,
+      rows: 8,
+      rowDepth: 0.85,
+      baseHeight: 1,
+      rise: 0.4,
+      eyeHeight: 1.2,
+      underside: 'ground',
+    },
+  ],
   defaultFov: 60,
   obstacles: [
     { id: 'P1', kind: 'pillar', center: [0, 3, 50], size: [0.6, 6, 0.6] },
