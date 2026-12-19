@@ -1,11 +1,14 @@
-import type { Mesh } from 'three'
+import { type Mesh, PerspectiveCamera, Scene, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { oval } from '../src/data/oval'
+import { TIMES, WEATHERS } from '../src/domain/environment'
 import { generateSeats } from '../src/domain/generateSeats'
 import { getTargets } from '../src/domain/targets'
 import type { Obstacle, Vec3 } from '../src/domain/types'
 import { createStadium } from '../src/scene/createStadium'
+import { createEnvironment } from '../src/scene/environment'
 import { createObstacleMeshes } from '../src/scene/obstacles'
+import { pickSeat } from '../src/scene/pickSeat'
 import { createPlayerFigures } from '../src/scene/players'
 import { checkVisibility, findBlocker } from '../src/scene/visibility'
 
@@ -82,4 +85,40 @@ it('선수가 시선 위에 서 있어도 세 타겟의 판정은 같다', () =>
     null,
     null,
   ])
+})
+
+it('시간과 날씨를 바꿔도 세 타겟의 판정과 좌석 선택이 같다', () => {
+  const seats = generateSeats(oval)
+  const stadium = createStadium(oval, seats)
+  const scene = new Scene().add(stadium.group)
+  const environment = createEnvironment(scene, oval)
+  environment.setSeatView(true)
+  scene.updateMatrixWorld(true)
+
+  const camera = new PerspectiveCamera(45, 4 / 3, 0.1, 1000)
+  camera.position.set(0, 60, 0)
+  camera.lookAt(0, 2, 54)
+  camera.updateMatrixWorld(true)
+  const rect = { left: 0, top: 0, width: 800, height: 600 }
+  const samples = ['oval-A-1-6', 'oval-A-8-6', 'oval-E-1-6'].map(
+    (id) => seats.find((seat) => seat.id === id)!,
+  )
+  const [x, y, z] = seats.find((seat) => seat.id === 'oval-A-1-1')!.position
+  const ndc = new Vector3(x, y - 0.8, z).project(camera)
+  const pointer = { clientX: (ndc.x + 1) * 400, clientY: (1 - ndc.y) * 300 }
+  const { seatMesh, seatIds, pickOccluders, obstacleMeshes } = stadium
+  const observe = () =>
+    JSON.stringify([
+      samples.map(({ position }) => checkVisibility(position, getTargets(oval), obstacleMeshes)),
+      pickSeat(pointer, rect, camera, seatMesh, seatIds, pickOccluders),
+    ])
+
+  const before = observe()
+  expect(before).toContain('oval-A-1-1')
+  for (const { id: time } of TIMES) {
+    for (const { id: weather } of WEATHERS) {
+      environment.set({ time, weather })
+      expect(observe()).toBe(before)
+    }
+  }
 })

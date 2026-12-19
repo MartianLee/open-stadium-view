@@ -1,0 +1,150 @@
+import {
+  BufferGeometry,
+  Color,
+  DirectionalLight,
+  Float32BufferAttribute,
+  FogExp2,
+  Group,
+  HemisphereLight,
+  LineBasicMaterial,
+  LineSegments,
+  Mesh,
+  MeshBasicMaterial,
+  type Scene,
+  SphereGeometry,
+  SpotLight,
+  Vector3,
+} from 'three'
+import {
+  type Conditions,
+  DEFAULT_CONDITIONS,
+  lightLevels,
+  matchLightIntensities,
+  sunDirection,
+  type TimeId,
+} from '../domain/environment'
+import type { StadiumSpec } from '../domain/types'
+
+// 색과 밀도는 시각 비교용 가정값이다.
+const SKY: Record<TimeId, number> = { day: 0xbfd4e6, evening: 0xd68b70, night: 0x10182c }
+const CLOUD: Record<TimeId, number> = { day: 0x87929c, evening: 0x87929c, night: 0x3a424c }
+const INDOOR = 0x202632
+const CLOUDINESS = { clear: 0, cloudy: 0.35, rain: 0.5, fog: 0.65 }
+const FOG_DENSITY = { clear: 0, cloudy: 0, rain: 0.004, fog: 0.01 }
+const PENUMBRA = 0.15
+
+const RAIN_COUNT = 2500
+const RAIN_HEIGHT = 40
+const RAIN_SPEED = 9
+const RAIN_STREAK = 0.45 // 1/20초 동안 떨어지는 길이
+
+/** 해, 하늘, 경기 조명, 안개, 비를 만들고 조건이 바뀌면 값만 고친다. */
+export function createEnvironment(scene: Scene, spec: StadiumSpec) {
+  const { indoor, lights } = spec.lighting
+  const sky = new HemisphereLight(0xffffff, 0x7c8a78)
+  const sun = new DirectionalLight(0xffffff)
+  const spots = lights.map((light) => createSpot(spec, new Vector3(...light.position)))
+  const lamps = createLamps(spots)
+  const rain = createRain(spec)
+  const group = new Group()
+  group.add(sky, sun, lamps, rain, ...spots.flatMap((spot) => [spot, spot.target]))
+  scene.add(group)
+
+  const background = new Color()
+  scene.background = background
+  const fog = new FogExp2(0)
+  let conditions = DEFAULT_CONDITIONS
+  let seatView = false
+
+  const apply = () => {
+    const { time, weather } = conditions
+    const levels = lightLevels(spec, conditions)
+    sky.intensity = levels.sky
+    sun.intensity = levels.sun
+    sun.position.set(...sunDirection(spec, time))
+    const intensities = matchLightIntensities(spec, levels.match)
+    spots.forEach((spot, index) => (spot.intensity = intensities[index]))
+    lamps.visible = levels.match > 0
+    rain.visible = !indoor && weather === 'rain'
+
+    if (indoor) background.set(INDOOR)
+    else background.set(SKY[time]).lerp(new Color(CLOUD[time]), CLOUDINESS[weather])
+    fog.color.copy(background)
+    fog.density = indoor ? 0 : FOG_DENSITY[weather]
+    // 조감은 멀리서 보므로 안개를 켜면 좌석을 고를 수 없다.
+    scene.fog = seatView && fog.density > 0 ? fog : null
+  }
+  apply()
+
+  return {
+    set(next: Conditions) {
+      conditions = next
+      apply()
+    },
+    setSeatView(next: boolean) {
+      seatView = next
+      apply()
+    },
+    /** 같은 비를 위아래로 이어 두고 한 칸 높이만큼 되풀이해 내린다. */
+    fall(seconds: number) {
+      rain.position.y = -((seconds * RAIN_SPEED) % RAIN_HEIGHT)
+    },
+    dispose() {
+      scene.remove(group)
+      scene.fog = null
+      scene.background = null
+      group.traverse((object) => {
+        if (!(object instanceof Mesh || object instanceof LineSegments)) return
+        object.geometry.dispose()
+        object.material.dispose()
+      })
+      for (const light of [sky, sun, ...spots]) light.dispose()
+    },
+  }
+}
+
+function createSpot({ field }: StadiumSpec, position: Vector3) {
+  const corners = [-0.5, 0.5].flatMap((x) =>
+    [-0.5, 0.5].map((z) =>
+      new Vector3(x * field.length, 0, z * field.width).sub(position).normalize(),
+    ),
+  )
+  const axis = corners.reduce((sum, corner) => sum.add(corner), new Vector3()).normalize()
+  // 네 모서리까지 온전한 밝기로 비추고 그 바깥에서 어두워진다.
+  const reach = Math.max(...corners.map((corner) => corner.angleTo(axis)))
+  const angle = Math.min(reach / (1 - PENUMBRA), Math.PI / 2)
+  const spot = new SpotLight(0xffffff, 0, 0, angle, 1 - reach / angle)
+  spot.position.copy(position)
+  spot.target.position.copy(position).add(axis)
+  return spot
+}
+
+function createLamps(spots: SpotLight[]) {
+  const lamps = new Group()
+  lamps.name = 'match-lamps'
+  for (const { position } of spots) {
+    const lamp = new Mesh(
+      new SphereGeometry(0.8, 16, 8),
+      new MeshBasicMaterial({ color: 0xffffff, fog: false }),
+    )
+    lamp.position.copy(position)
+    lamps.add(lamp)
+  }
+  return lamps
+}
+
+function createRain({ field }: StadiumSpec) {
+  const points: number[] = []
+  for (let i = 0; i < RAIN_COUNT; i++) {
+    const x = (Math.random() - 0.5) * field.length
+    const y = Math.random() * RAIN_HEIGHT
+    const z = (Math.random() - 0.5) * field.width
+    for (const base of [y, y + RAIN_HEIGHT]) points.push(x, base, z, x, base + RAIN_STREAK, z)
+  }
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(points, 3))
+  const material = new LineBasicMaterial({ color: 0xdfe7ee, transparent: true, opacity: 0.45 })
+  const rain = new LineSegments(geometry, material)
+  rain.name = 'rain'
+  return rain
+}

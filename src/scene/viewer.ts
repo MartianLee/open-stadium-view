@@ -1,7 +1,4 @@
 import {
-  Color,
-  DirectionalLight,
-  HemisphereLight,
   InstancedMesh,
   type Material,
   Mesh,
@@ -15,6 +12,7 @@ import type { Seat, StadiumSpec } from '../domain/types'
 import { createCameraRig, fitOverview, OVERVIEW_FOV } from './camera'
 import { createClickTracker } from './clickTracker'
 import { createStadium } from './createStadium'
+import { createEnvironment } from './environment'
 import { obstacleName } from './obstacles'
 import { pickSeat } from './pickSeat'
 import { checkVisibility } from './visibility'
@@ -34,10 +32,7 @@ export function createViewer(
   container.append(canvas)
 
   const scene = new Scene()
-  scene.background = new Color(0xbfd4e6)
-  const sun = new DirectionalLight(0xffffff, 2)
-  sun.position.set(60, 120, 80)
-  scene.add(new HemisphereLight(0xffffff, 0x7c8a78, 2), sun)
+  const environment = createEnvironment(scene, spec)
 
   const stadium = createStadium(spec, seats)
   scene.add(stadium.group)
@@ -91,18 +86,26 @@ export function createViewer(
   canvas.addEventListener('pointerup', onPointerUp)
   canvas.addEventListener('pointercancel', clicks.cancel)
 
-  renderer.setAnimationLoop(() => renderer.render(scene, camera))
+  // 움직임을 줄이도록 설정한 사용자에게는 멈춘 빗줄기를 보여 준다.
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)')
+  renderer.setAnimationLoop((time) => {
+    if (!still.matches) environment.fall(time / 1000)
+    renderer.render(scene, camera)
+  })
 
   return {
     enterSeat(seat: Seat) {
       setHangingOpacity(1)
+      environment.setSeatView(true)
       rig.enterSeat(seat)
     },
     exitSeat() {
       setHangingOpacity(OVERVIEW_HANGING_OPACITY)
+      environment.setSeatView(false)
       rig.exitSeat()
     },
     setFov: rig.setFov,
+    setEnvironment: environment.set,
     lookAt(targetId: TargetId) {
       const target = targets.find(({ id }) => id === targetId)
       if (target) rig.lookAt(target.position)
@@ -127,6 +130,7 @@ export function createViewer(
       canvas.removeEventListener('pointermove', clicks.move)
       canvas.removeEventListener('pointerup', onPointerUp)
       canvas.removeEventListener('pointercancel', clicks.cancel)
+      environment.dispose()
       stadium.group.traverse((object) => {
         if (!(object instanceof Mesh)) return
         if (object instanceof InstancedMesh) object.dispose()

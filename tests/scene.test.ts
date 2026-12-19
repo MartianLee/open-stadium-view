@@ -1,9 +1,25 @@
-import { Box3, Color, type InstancedMesh, PerspectiveCamera, Vector3 } from 'three'
+import {
+  Box3,
+  Color,
+  type FogExp2,
+  type InstancedMesh,
+  Light,
+  type LineSegments,
+  PerspectiveCamera,
+  Scene,
+  SpotLight,
+  Vector3,
+} from 'three'
 import { describe, expect, it } from 'vitest'
+import { allianzArena } from '../src/data/allianzArena'
 import { chaseCenter } from '../src/data/chaseCenter'
+import { daeguImBankPark } from '../src/data/daeguImBankPark'
 import { oval } from '../src/data/oval'
+import { seoulWorldCup } from '../src/data/seoulWorldCup'
+import { TIMES, WEATHERS } from '../src/domain/environment'
 import { generateSeats } from '../src/domain/generateSeats'
 import { createStadium } from '../src/scene/createStadium'
+import { createEnvironment } from '../src/scene/environment'
 import { pickSeat } from '../src/scene/pickSeat'
 import { createPlayerFigures } from '../src/scene/players'
 
@@ -145,5 +161,108 @@ describe('선수 모형', () => {
     const center = { clientX: 400, clientY: 300 }
     expect(pickSeat(center, rect, camera, seatMesh, seatIds, [blocking])).toBeNull()
     expect(pickSeat(center, rect, camera, seatMesh, seatIds, pickOccluders)).toBe(seat.id)
+  })
+})
+
+describe('시간과 날씨', () => {
+  const combinations = TIMES.flatMap(({ id: time }) =>
+    WEATHERS.map(({ id: weather }) => ({ time, weather })),
+  )
+  const lightsIn = (scene: Scene) => {
+    const found: Light[] = []
+    scene.traverse((object) => object instanceof Light && found.push(object))
+    return found
+  }
+
+  it('조건을 바꿔도 같은 광원을 다시 쓰고, 해제하면 장면이 비워진다', () => {
+    const scene = new Scene()
+    const environment = createEnvironment(scene, oval)
+    const lights = lightsIn(scene)
+    expect(lights).toHaveLength(6) // 하늘, 해, 경기 조명 네 개
+    for (const conditions of [...combinations, ...combinations]) {
+      environment.set(conditions)
+      expect(lightsIn(scene)).toEqual(lights)
+    }
+    environment.dispose()
+    expect(scene.children).toEqual([])
+    expect(scene.fog).toBeNull()
+  })
+
+  it.each([oval, seoulWorldCup, daeguImBankPark, allianzArena, chaseCenter])(
+    '$name의 경기 조명은 경기면 네 모서리를 온전히 비춘다',
+    (spec) => {
+      const scene = new Scene()
+      createEnvironment(scene, spec).set({ time: 'night', weather: 'clear' })
+      scene.updateMatrixWorld(true)
+      const spots = lightsIn(scene).filter((light) => light instanceof SpotLight)
+      expect(spots).toHaveLength(spec.lighting.lights.length)
+      for (const spot of spots) {
+        expect(spot.intensity).toBeGreaterThan(0)
+        expect(spot.angle).toBeLessThanOrEqual(Math.PI / 2)
+        const axis = spot.target.getWorldPosition(new Vector3()).sub(spot.position)
+        for (const x of [-0.5, 0.5]) {
+          for (const z of [-0.5, 0.5]) {
+            const corner = new Vector3(x * spec.field.length, 0, z * spec.field.width)
+            // 반그림자가 시작되기 전까지는 조도 계산과 실제 밝기가 같다.
+            const full = spot.angle * (1 - spot.penumbra)
+            expect(corner.sub(spot.position).angleTo(axis)).toBeLessThanOrEqual(full + 1e-6)
+          }
+        }
+      }
+    },
+  )
+
+  it('안개는 좌석 시점의 비와 안개에서만 켜고 배경과 색이 같다', () => {
+    const scene = new Scene()
+    const environment = createEnvironment(scene, oval)
+    environment.set({ time: 'day', weather: 'fog' })
+    expect(scene.fog).toBeNull()
+    environment.setSeatView(true)
+    expect((scene.fog as FogExp2).density).toBe(0.01)
+    expect(scene.fog!.color.getHex()).toBe((scene.background as Color).getHex())
+    environment.set({ time: 'day', weather: 'rain' })
+    expect((scene.fog as FogExp2).density).toBe(0.004)
+    environment.set({ time: 'day', weather: 'cloudy' })
+    expect(scene.fog).toBeNull()
+    environment.set({ time: 'day', weather: 'fog' })
+    environment.setSeatView(false)
+    expect(scene.fog).toBeNull()
+  })
+
+  it('비는 올 때만 경기면 위에 내린다', () => {
+    const scene = new Scene()
+    const environment = createEnvironment(scene, oval)
+    const rain = scene.getObjectByName('rain') as LineSegments
+    for (const conditions of combinations) {
+      environment.set(conditions)
+      expect(rain.visible).toBe(conditions.weather === 'rain')
+    }
+    const { min, max } = new Box3().setFromObject(rain)
+    expect(Math.max(-min.x, max.x)).toBeLessThanOrEqual(oval.field.length / 2)
+    expect(Math.max(-min.z, max.z)).toBeLessThanOrEqual(oval.field.width / 2)
+  })
+
+  it('켜진 조명만 표시하고 낮에는 끈다', () => {
+    const scene = new Scene()
+    const environment = createEnvironment(scene, oval)
+    const lamps = scene.getObjectByName('match-lamps')!
+    environment.set({ time: 'day', weather: 'clear' })
+    expect(lamps.visible).toBe(false)
+    environment.set({ time: 'night', weather: 'clear' })
+    expect(lamps.visible).toBe(true)
+  })
+
+  it('실내는 조건을 바꿔도 장면이 같다', () => {
+    const scene = new Scene()
+    const environment = createEnvironment(scene, chaseCenter)
+    environment.setSeatView(true)
+    const snapshots = combinations.map((conditions) => {
+      environment.set(conditions)
+      const levels = lightsIn(scene).map(({ intensity }) => intensity)
+      const rain = scene.getObjectByName('rain')?.visible ?? false
+      return JSON.stringify([levels, (scene.background as Color).getHex(), scene.fog, rain])
+    })
+    expect(new Set(snapshots).size).toBe(1)
+    expect(scene.fog).toBeNull()
   })
 })
