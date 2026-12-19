@@ -47,6 +47,17 @@ describe('inspectSeat', () => {
     expect(formatReport(report)).not.toContain(VERDICT_LABEL.clear)
   })
 
+  it('실제 경기장은 현재 모델에서 모든 좌석의 판정이 같다', async () => {
+    // README의 판정 한계에 적은 사실이다. 장애물을 바꾸면 함께 고친다.
+    for (const { id } of localStadium.list()) {
+      if (id === 'oval') continue
+      const { spec, seats } = await localStadium.load(id)
+      const meshes = createObstacleMeshes(spec.obstacles)
+      const verdicts = new Set(seats.map((seat) => inspectSeat(spec, seat, meshes).verdict))
+      expect([...verdicts], id).toEqual([spec.obstacles.length ? 'clear' : 'no-obstacles'])
+    }
+  })
+
   it('농구는 림까지의 거리를 잰다', () => {
     const seat = generateSeats(chaseCenter)[0]
     const { targets } = inspect(chaseCenter, seat.id)
@@ -63,7 +74,7 @@ describe('보고서 문장', () => {
       const { spec, seats } = await localStadium.load(id)
       const report = inspectSeat(spec, seats[0], createObstacleMeshes(spec.obstacles))
       const text = formatReport(report, 'https://example.test/?seat=1')
-      for (const part of [spec.name, seats[0].id, VERDICT_LABEL[report.verdict], LIMITS]) {
+      for (const part of [spec.name, spec.note, seats[0].id, VERDICT_LABEL[report.verdict], LIMITS]) {
         expect(text, id).toContain(part)
       }
       expect(text).toContain('https://example.test/?seat=1')

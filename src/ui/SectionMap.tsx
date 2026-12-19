@@ -38,10 +38,19 @@ export function SectionMap({ map, selected, onPick }: SectionMapProps) {
     onPick(section)
     dialogRef.current?.close()
   }
-  const onKeyDown = (event: KeyboardEvent, section: string) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return
+  // 구역이 많아 Tab은 고른 구역에만 멈추고, 이웃 구역으로는 화살표로 옮긴다.
+  const onKeyDown = (event: KeyboardEvent<SVGGElement>, section: string) => {
+    const { previousElementSibling, nextElementSibling } = event.currentTarget
+    const neighbor = {
+      ArrowLeft: previousElementSibling,
+      ArrowUp: previousElementSibling,
+      ArrowRight: nextElementSibling,
+      ArrowDown: nextElementSibling,
+    }[event.key]
+    if (neighbor === undefined && event.key !== 'Enter' && event.key !== ' ') return
     event.preventDefault()
-    pick(section)
+    if (neighbor === undefined) pick(section)
+    else if (neighbor instanceof SVGElement && neighbor.matches('.section')) neighbor.focus()
   }
 
   return (
@@ -84,7 +93,7 @@ export function SectionMap({ map, selected, onPick }: SectionMapProps) {
                 key={section}
                 className={level % 2 ? 'section upper' : 'section'}
                 role="button"
-                tabIndex={0}
+                tabIndex={section === selected ? 0 : -1}
                 aria-label={`${section}구역`}
                 aria-pressed={section === selected}
                 onClick={() => pick(section)}
@@ -106,7 +115,7 @@ export function SectionMap({ map, selected, onPick }: SectionMapProps) {
         </svg>
         <p className="hint">
           이 앱의 모델로 그린 지도입니다. 구역의 이름과 경계는 실제 입장권과 다르며 판매 여부는 나타내지
-          않습니다.
+          않습니다. 키보드에서는 화살표로 구역을 옮기고 Enter로 고릅니다.
         </p>
       </dialog>
     </>

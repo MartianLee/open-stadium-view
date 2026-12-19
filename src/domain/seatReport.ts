@@ -8,6 +8,7 @@ export interface SeatReport {
     id: string
     name: string
     model: 'fictional' | 'approximate'
+    note: string // 모델의 근거와 한계
     research: string | null // 값의 출처와 확인·계산·추정 구분을 적은 문서
   }
   seat: { id: string; section: string; row: number; number: number }
@@ -63,9 +64,8 @@ export function formatReport(report: SeatReport, link?: string): string {
     ...explainVerdict(report).map((reason) => `- ${reason}`),
     `거리: ${targets.map(({ label, distance }) => `${label} ${distance.toFixed(1)}m`).join(', ')}`,
     `한계: ${limits}`,
-    stadium.research
-      ? `모델: 공개 자료와 추정치로 만든 단순 모델이며 실제 좌석의 시야를 보장하지 않습니다. 근거는 저장소의 ${stadium.research}에 있습니다.`
-      : '모델: 지어낸 치수로 만든 가상의 경기장입니다.',
+    `모델: ${stadium.note}`,
+    ...(stadium.research ? [`근거: 저장소의 ${stadium.research}`] : []),
     ...(link ? [`화면: ${link}`] : []),
   ].join('\n')
 }

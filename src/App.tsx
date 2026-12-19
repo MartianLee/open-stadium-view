@@ -63,7 +63,12 @@ export function App() {
     setError(null)
     localStadium.load(stadiumId).then(
       (loaded) => active && setStadium(loaded),
-      (reason: unknown) => active && setError(`경기장을 불러오지 못했습니다. ${reason}`),
+      (reason: unknown) => {
+        if (!active) return
+        // 이전 경기장을 남겨 두면 주소와 다른 경기장의 좌석을 고를 수 있다.
+        setStadium(null)
+        setError(`경기장을 불러오지 못했습니다. ${reason}`)
+      },
     )
     return () => {
       active = false

@@ -274,7 +274,7 @@ U 첫 열에서 가까운 사이드라인을 보는 시선은 난간 위치에�
 | 8 | Warriors Basketball Arena Stays in Lead at Halftime | ENR | https://enr.com/articles/44887-warriors-basketball-arena-stays-in-lead-at-halftime | 135 ft, 350 ft 경간, 40 ft 트러스 |
 | 9 | Golden State Warriors Offer First Look at Chase Center | Sports Video Group | https://www.sportsvideo.org/2019/08/27/golden-state-warriors-offer-first-look-at-chase-center-new-home-of-the-nbas-largest-centerhung-videoboard/ | 전광판 크기와 면적, 상단의 화면 가림, 보조 전광판 |
 | 10 | Golden State Warriors' new Chase Center | NBA.com | https://www.nba.com/news/golden-state-warriors-new-chase-center-features-photos-tour | 18,064석, 라운지 32, 스위트 44, 박스 60 |
-| 11 | Chase Center: Seven things you didn't know | San Francisco Chronicle(칼럼) | https://preview-prod.w.sfchronicle.com/sports/ostler/article/Chase-Center-Seven-things-you-didn-t-know-13509807.php | 캣워크와 최상단 좌석의 어림 높이, 좌석 폭 비교. 유머 칼럼이라 정밀도가 낮음 |
+| 11 | Chase Center: Seven things you didn't know | San Francisco Chronicle(칼럼) | https://www.sfchronicle.com/sports/ostler/article/Chase-Center-Seven-things-you-didn-t-know-13509807.php | 캣워크와 최상단 좌석의 어림 높이, 좌석 폭 비교. 유머 칼럼이라 정밀도가 낮음 |
 | 12 | Samsung partnership scoreboard | Golden State Warriors | https://www.nba.com/warriors/news/samsung-partnership-scoreboard-20191005 | LED 면적 9,699 ft² |
 | 13 | Chase Center guide: tickets(좌석 종류 해설) | San Francisco Chronicle | https://projects.sfchronicle.com/guides/chase-center/tickets | 스위트당 16장, 라운지당 12~16석, 박스 구성 |
 | 14 | NBA: More space behind baskets | ABC7 | https://abc7news.com/post/nba-more-space-behind-baskets/281837/ | 골대 지지대 옆 4 ft |

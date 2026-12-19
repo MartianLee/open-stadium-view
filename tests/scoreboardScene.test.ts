@@ -11,14 +11,10 @@ import {
 import { describe, expect, it } from 'vitest'
 import { chaseCenter } from '../src/data/chaseCenter'
 import { oval } from '../src/data/oval'
-import { generateSeats } from '../src/domain/generateSeats'
 import { type Framing, getScreens, PLAYER_HEIGHT, playerOnScreen } from '../src/domain/scoreboard'
-import { getTargets } from '../src/domain/targets'
 import type { StadiumSpec } from '../src/domain/types'
-import { createStadium } from '../src/scene/createStadium'
 import { createPlayerFigures } from '../src/scene/players'
 import { createScoreboard } from '../src/scene/scoreboard'
-import { checkVisibility } from '../src/scene/visibility'
 
 /** WebGL이 없는 Node에서 촬영 호출만 기록하는 대역이다. */
 function setup(spec: StadiumSpec = chaseCenter) {
@@ -135,20 +131,5 @@ describe('createScoreboard', () => {
     const { meshes, shots } = setup(oval)
     expect(meshes).toHaveLength(0)
     expect(shots).toHaveLength(0)
-  })
-
-  it('화면은 장애물과 좌석 선택의 가림 대상에 들어가지 않고 판정을 바꾸지 않는다', () => {
-    const seats = generateSeats(chaseCenter)
-    const { group, obstacleMeshes, pickOccluders } = createStadium(chaseCenter, seats, 1)
-    const targets = getTargets(chaseCenter)
-    const sample = seats.filter((_, index) => index % 500 === 0)
-    const verdicts = () =>
-      sample.map(({ position }) => checkVisibility(position, targets, obstacleMeshes))
-    const before = verdicts()
-    const { scoreboard, meshes } = setup()
-    new Scene().add(group, scoreboard.group)
-    expect(obstacleMeshes.map(({ name }) => name)).toEqual(['SB-body', 'SB-halo'])
-    for (const mesh of meshes) expect(pickOccluders).not.toContain(mesh)
-    expect(verdicts()).toEqual(before)
   })
 })

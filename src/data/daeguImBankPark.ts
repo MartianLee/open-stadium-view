@@ -71,5 +71,5 @@ export const daeguImBankPark: StadiumSpec = {
     ...stands(2, upperStart, { rows: 11, baseHeight: 5.5, rise: 0.52 }), // 추정, 경사 33.0°(계산)
   ],
   defaultFov: 60, // 공통 화면 설정
-  obstacles: [], // 난간 치수는 미확인이고 최상단 펜스 뒤의 추가 원정석은 제외한다.
+  obstacles: [], // 난간 치수와 보조 전광판의 좌표는 미확인이고, 최상단 펜스 뒤의 추가 원정석은 제외한다.
 }

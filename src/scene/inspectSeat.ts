@@ -15,6 +15,7 @@ export function inspectSeat(spec: StadiumSpec, seat: Seat, obstacleMeshes: Mesh[
       id: spec.id,
       name: spec.name,
       model: spec.research ? 'approximate' : 'fictional',
+      note: spec.note,
       research: spec.research,
     },
     seat: { id: seat.id, section: seat.section, row: seat.row, number: seat.seat },

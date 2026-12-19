@@ -1,5 +1,6 @@
 import { type Mesh, PerspectiveCamera, Scene, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
+import { chaseCenter } from '../src/data/chaseCenter'
 import { oval } from '../src/data/oval'
 import { TIMES, WEATHERS } from '../src/domain/environment'
 import { generateSeats } from '../src/domain/generateSeats'
@@ -121,4 +122,16 @@ it('시간과 날씨를 바꿔도 세 타겟의 판정과 좌석 선택이 같�
       expect(observe()).toBe(before)
     }
   }
+})
+
+it('전광판은 시야만 막고, 비쳐 보이는 조감에서 뒤 좌석을 고르는 것은 막지 않는다', () => {
+  const stadium = createStadium(chaseCenter, generateSeats(chaseCenter), 1)
+  const { standMeshes, obstacleMeshes, pickOccluders } = stadium
+  expect(obstacleMeshes.map(({ name }) => name)).toEqual(['SB-body', 'SB-halo'])
+  expect(pickOccluders.slice(0, standMeshes.length)).toEqual(standMeshes)
+  expect(pickOccluders.slice(standMeshes.length).map(({ name }) => name)).toEqual([
+    'goal-east',
+    'goal-west',
+  ])
+  for (const mesh of obstacleMeshes) expect(mesh.parent).toBe(stadium.group)
 })

@@ -19,11 +19,14 @@ export function createStadium(
   const { mesh: seatMesh, seatIds } = createSeatMesh(spec, seats)
   const standMeshes = spec.tiers.map(createStand)
   const obstacleMeshes = createObstacleMeshes(spec.obstacles)
-  // 화면에서 좌석을 가릴 수 있는 물체다. 시야 판정에는 obstacleMeshes만 쓴다.
+  // 조감에서 좌석을 가리는 물체다. 시야 판정에는 obstacleMeshes만 쓴다.
+  // 전광판은 조감에서 비쳐 보이므로 뒤에 보이는 좌석을 고를 수 있게 뺀다.
   // 선수는 크기를 가늠하는 표시일 뿐이라 두 목록에 모두 넣지 않는다.
-  const pickOccluders = [...standMeshes, ...obstacleMeshes, ...goals]
+  const solidObstacles = obstacleMeshes.filter((_, i) => spec.obstacles[i].kind !== 'scoreboard')
+  const pickOccluders = [...standMeshes, ...solidObstacles, ...goals]
   const players = createPlayerFigures(placePlayers(spec, playerSeed))
-  group.add(createGround(spec), surface, players, seatMesh, ...pickOccluders)
+  group.add(createGround(spec), surface, players, seatMesh)
+  group.add(...standMeshes, ...obstacleMeshes, ...goals)
 
   return { group, seatMesh, seatIds, standMeshes, obstacleMeshes, pickOccluders }
 }
