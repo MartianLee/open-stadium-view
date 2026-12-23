@@ -34,12 +34,18 @@ export function ScoreboardSample({ screen, framing, onFramingChange }: Scoreboar
         ))}
       </div>
       <dl>
-        <dt>{part} on the {SIDE_LABEL[screen.side]} screen</dt>
-        <dd>{height.toFixed(1)} m</dd>
-        <dt>Viewing angle</dt>
-        <dd>{angle.toFixed(1)}°</dd>
-        <dt>{part} at center court</dt>
-        <dd>{courtAngle.toFixed(1)}°</dd>
+        <div>
+          <dt>{part} on the {SIDE_LABEL[screen.side]} screen</dt>
+          <dd>{height.toFixed(1)} m</dd>
+        </div>
+        <div>
+          <dt>Viewing angle</dt>
+          <dd>{angle.toFixed(1)}°</dd>
+        </div>
+        <div>
+          <dt>{part} at center court</dt>
+          <dd>{courtAngle.toFixed(1)}°</dd>
+        </div>
       </dl>
       <p>
         Looks <strong>{(angle / courtAngle).toFixed(1)}×</strong> the size of a player at center court.

@@ -132,7 +132,8 @@ h2:focus-visible {
 }
 
 .picker {
-  grid-template-columns: 1.5fr 1fr 1fr;
+  /* Rows and seats have at most two digits, so section names get the rest. */
+  grid-template-columns: minmax(0, 1fr) repeat(2, 4.25em);
   gap: 12px 8px;
 }
 
@@ -181,6 +182,10 @@ dd {
   display: block;
   font-size: 1rem;
   line-height: 1.5rem;
+}
+
+.verdict > p {
+  margin-top: 4px;
 }
 
 .verdict summary {
@@ -236,7 +241,11 @@ button[aria-disabled='true'] {
 
 label {
   display: grid;
-  gap: 2px;
+  gap: 4px;
+}
+
+.fov {
+  gap: 0;
 }
 
 .fov input {
@@ -257,6 +266,25 @@ button {
   color: inherit;
   font: inherit;
   font-size: var(--control-text);
+}
+
+/* Our own arrow, because browsers put theirs right against the border. */
+select {
+  appearance: none;
+  padding: 0 28px 0 12px;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%2352606d' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 10px center / 12px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* High contrast themes change the background, which could hide the arrow. */
+@media (forced-colors: active) {
+  select {
+    appearance: auto;
+    background-image: none;
+  }
 }
 
 button {
@@ -470,5 +498,16 @@ a {
     max-height: calc(100dvh - 16px);
     padding: 12px;
     --map-height: min(100dvh - 246px, 110vw);
+  }
+}
+
+/* The longest section names need a row of their own on the smallest phones. */
+@media (max-width: 360px) {
+  .picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .picker > label:first-of-type {
+    grid-column: 1 / -1;
   }
 }
