@@ -1,6 +1,7 @@
 import type { TierSpec } from '../src/domain/types'
 import { Matrix4, Raycaster, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
+import { bellCentre } from '../src/data/bellCentre'
 import { oval } from '../src/data/oval'
 import { generateSeats } from '../src/domain/generateSeats'
 import { createStadium } from '../src/scene/createStadium'
@@ -63,3 +64,20 @@ it('a deep stand around a tight corner stays round, so its back rows do not leav
   expect(errors.length).toBeGreaterThan(0)
   expect(Math.max(...errors)).toBeLessThan(0.1)
 })
+
+it.each([bellCentre.tiers[2], bellCentre.tiers[1], { ...bellCentre.tiers[2], rows: 1 }])(
+  'a floating stand of $rows rows is at least 0.2 m thick under every step',
+  (tier) => {
+    const stand = createStand(tier)
+    const { halfZ } = tier.plan as { halfZ: number }
+    for (let row = 0; row < tier.rows; row++) {
+      for (const side of [-0.49, 0, 0.49]) {
+        const from = new Vector3(0.1, 100, halfZ + (row + side) * tier.rowDepth)
+        const [top, bottom, ...rest] = new Raycaster(from, down).intersectObject(stand)
+        expect(rest).toEqual([])
+        expect(top.point.y).toBeCloseTo(tier.baseHeight + row * tier.rise)
+        expect(top.point.y - bottom.point.y).toBeGreaterThan(0.199)
+      }
+    }
+  },
+)

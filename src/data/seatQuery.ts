@@ -64,21 +64,34 @@ async function listSections(stadiumId: string): Promise<QueryResult> {
   return { text: lines.join('\n'), data }
 }
 
+async function openVenue(stadiumId: string) {
+  const { spec, seats } = await localStadium.load(stadiumId)
+  return {
+    spec,
+    seats: new Map(seats.map((seat) => [seat.id, seat])),
+    obstacles: createObstacleMeshes(spec.obstacles),
+  }
+}
+
 async function inspect(seatIds: string[]): Promise<QueryResult> {
   const stadiums = localStadium.list().map(({ id }) => id)
   const data: Array<SeatReport & { address: string }> = []
+  // Generating the seats is slow, so load each venue only once.
+  const venues = new Map<string, Awaited<ReturnType<typeof openVenue>>>()
   for (const seatId of seatIds) {
     const stadiumId = stadiums.find((id) => seatId.startsWith(`${id}-`))
     if (!stadiumId) throw new Error(`No venue matches this seat ID: ${seatId}`)
-    const { spec, seats } = await localStadium.load(stadiumId)
-    const seat = seats.find(({ id }) => id === seatId)
+    const venue = venues.get(stadiumId) ?? (await openVenue(stadiumId))
+    venues.set(stadiumId, venue)
+    const { spec, seats, obstacles } = venue
+    const seat = seats.get(seatId)
     if (!seat) {
       throw new Error(
         `No such seat: ${seatId}. Run list ${stadiumId} to see its sections, rows and seat counts.`,
       )
     }
     data.push({
-      ...inspectSeat(spec, seat, createObstacleMeshes(spec.obstacles)),
+      ...inspectSeat(spec, seat, obstacles),
       address: formatViewState(
         { stadiumId, seatId, conditions: DEFAULT_CONDITIONS, occupancy: 'empty' },
         stadiums,

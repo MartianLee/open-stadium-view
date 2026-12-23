@@ -9,8 +9,10 @@ export const CROSSBAR_HEIGHT = 3.048 // 10 ft
 export const WICKET = { distance: 10.0584, height: 0.7112 }
 
 export const HANDBALL_GOAL = { width: 3, height: 2 }
-// Laws of Rugby: at most 100 m between the try lines, where the posts stand, and a crossbar 3 m high.
-export const RUGBY = { tryLine: 50, crossbar: 3 }
+// Laws of Rugby: at most 100 m between the try lines, where the posts stand, and 3 m to the top of the crossbar.
+// The thickness of the bar is an estimate.
+const RUGBY_BAR = 0.15
+export const RUGBY = { tryLine: 50, tube: RUGBY_BAR, barCenter: 3 - RUGBY_BAR / 2 }
 // NHL rules: the goal line is 11 ft from the end boards and the goal is 6 × 4 ft.
 export const RINK_GOAL = { inset: 3.3528, width: 1.8288, height: 1.2192 }
 // About where a center fielder stands, measured from home plate. Estimated.
@@ -52,7 +54,7 @@ function endTarget({ sport, field }: StadiumSpec): [x: number, y: number] {
     case 'handball':
       return [end, HANDBALL_GOAL.height / 2]
     case 'rugby':
-      return [RUGBY.tryLine, RUGBY.crossbar]
+      return [RUGBY.tryLine, RUGBY.barCenter]
     case 'iceHockey':
       return [end - RINK_GOAL.inset, RINK_GOAL.height / 2]
     case 'sumo':

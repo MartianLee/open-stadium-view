@@ -125,7 +125,7 @@ The local source reads a seed and generates the seats. A future API would return
 - An ellipse divides the angle evenly. A rounded rectangle and an octagon divide the first-row perimeter evenly by length. Back rows are the first-row curve offset outward in parallel.
 - With `fixed` `seating`, every row has the same number of seats. For N sections, section index i (from 0), M seats per row and seat s (from 1), turn = from + (to − from) × (i + 0.5 + sectionFill × (s − (M+1)/2) / M) / N.
 - With `pitch` `seating`, a row gets as many seats as fit within its section length × sectionFill at the given pitch. Longer back rows get more seats.
-- `ground` `underside` fills the stand down to the ground. `slab` makes it a floating slab above the level below.
+- `ground` `underside` fills the stand down to the ground. `slab` makes it a floating slab above the level below, 0.2 thick at the outer edge of each step.
 - The end target depends on the sport. The table under "Selection and camera" lists them.
 - Cricket, baseball and sumo fields are ovals with the diameters in `field`. In baseball, home plate is at `diamond.homeX` on the X axis, the line to center field runs along +X, and the field also ends `diamond.foulWidth` outside each foul line and, where `diamond.backstop` is set, that far behind home plate. Every other field is a rectangle, with rounded corners for an ice rink. A sumo ring is raised by 0.55, so its targets and wrestlers are too. `src/domain/field.ts` decides whether a point is on the field and gives its outline. Players, rain, the baseball surface and the section map all use it.
 
@@ -173,7 +173,7 @@ Selecting a seat saves the overview camera position and the control target and t
 | American football | Middle of the crossbar | [±length/2, 3.048, 0] |
 | Cricket | Middle of the wicket | [±10.0584, 0.3556, 0] |
 | Handball | Middle of the goal | [±length/2, 1, 0] |
-| Rugby | Middle of the crossbar | [±50, 3, 0] |
+| Rugby | Middle of the crossbar | [±50, 2.925, 0] |
 | Ice hockey | Middle of the goal | [±(length/2 − 3.3528), 0.6096, 0] |
 | Sumo | Edge of the ring. The center is raised too | [±length/2, 0.55, 0] |
 | Baseball | Home plate, and center field 100 from it | [homeX, 0, 0], [homeX + 100, 0, 0] |
@@ -199,10 +199,10 @@ These display-only figures help judge distance and size from a seat. The height 
 
 The view from a seat can show people in the other seats: empty (the default), 30%, 50%, 80% or full. They are made-up people of average size, not a prediction. The overview never shows them, and they cannot be picked.
 
-- `src/domain/crowd.ts` decides who sits where from the seat IDs alone. Ten seats side by side always hold exactly 3, 5, 8 or 10 people, and whoever is there at a lower share is also there at every higher one. The viewer's own seat is left empty, so stepping to the next seat moves nobody else.
+- `src/domain/crowd.ts` decides who sits where from the seat IDs alone. Each row of a section is split into blocks of ten seats, starting at seat 1, and every full block holds exactly 3, 5, 8 or 10 people, and whoever is there at a lower share is also there at every higher one. The viewer's own seat is left empty, so stepping to the next seat moves nobody else.
 - The origin of a figure is the eye position of its seat. The top of the head is 0.12 above the eyes, the head is 0.16 wide and 0.20 deep, the shoulders are 0.44 wide and 0.20 below the eyes, and the body reaches from 0.32 in front of the eyes to 0.22 behind them. All are assumptions. The body ends at the floor, `eyeHeight` below the eyes, so people who sit on the floor have only low, folded legs. A venue with several eye heights gets one set of figures for each.
 - People within 15 of the viewer are detailed figures with hair, ears and arms. Everyone else is two boxes, 24 triangles in all. Nothing is built until people are first shown.
-- `src/scene/crowdSight.ts` tests the line from the eye to each of the three targets against the figures as they are drawn. People far from every line of sight are skipped first by distance and height. The same test on 600 evenly spread points gives the share of the field that people hide, which is shown as an approximate percentage.
+- `src/scene/crowdSight.ts` tests the line from the eye to each of the three targets against the figures as they are drawn. People far from every line of sight are skipped first by distance and height. The same test on 600 evenly spread points gives the share of the field that people hide, which is shown as an approximate percentage. Points that a stand hides anyway are not counted (`src/scene/standSight.ts`).
 - The result is a `CrowdReport`, separate from the `SeatReport`. It has its own text, status message and line in the copied result, and never changes the verdict. The command line does not include it.
 
 ## Match time and weather
@@ -216,7 +216,7 @@ These settings compare the same seat under different conditions. Time is day, ev
 | Night | None | 0 | 0.25 | 100% |
 
 - `northTurn` sets the sun's direction. In venues marked `southern`, the daytime sun is in the north. Cloudy, rain and fog multiply the sun's intensity by 0.35, 0.2 and 0.15.
-- Match lighting uses the representative lights in `lighting`. Divide the field into 5 × 5 cells, sum weight × height ÷ distance³ over the lights at each cell center, and call the average K. A light's intensity is horizontalLux × weight ÷ K × output × (2 ÷ 1500). For match lighting alone, the ratio between venues equals the ratio of their average illuminance, and 1500 lux is intensity 2. Sky light and materials also add to on-screen brightness, so its ratio differs.
+- Match lighting uses the representative lights in `lighting`. Divide the rectangle around the field into 5 × 5 cells, whatever the shape of the field, sum weight × height ÷ distance³ over the lights at each cell center, and call the average K. A light's intensity is horizontalLux × weight ÷ K × output × (2 ÷ 1500). For match lighting alone, the ratio between venues equals the ratio of their average illuminance over that rectangle, and 1500 lux is intensity 2. Sky light and materials also add to on-screen brightness, so its ratio differs.
 - Indoor venues have `lighting.indoor` and light two zones regardless of time and weather. The court zone hangs the representative lights at the ceiling grid and uses the formula above. The seating zone is treated as light spread over the whole ceiling, with no sun and a sky intensity of seatingLux × (2 ÷ 1500). This light also reaches the court. The lamp array on the ceiling is only a display that gives off no light, and it is hidden in the overview so it does not cover the court.
 - Match lights are SpotLights that fall off with distance squared. They fully light the four corners of the field and fade beyond them. A sphere marks each light's position. Shadows are not computed, so roofs and stands do not block the sun.
 - Cloudy, rain and fog mix 35%, 50% and 65% gray into the background. Rain and fog use background-colored fog with density d of 0.004 and 0.01. The contrast left at depth r along the look direction is exp(−(d × r)²), which at 100 m in the center of the view is about 85% in rain and 37% in fog. At the edges of the view, the same distance has less depth, so it looks slightly clearer. These values do not reproduce real meteorological visibility.

@@ -1,3 +1,4 @@
+import { fieldHeight } from './field'
 import { measureArc, planPoint } from './plan'
 import type { Seat, StadiumSpec, TierSpec } from './types'
 
@@ -23,7 +24,7 @@ export function generateSeats(spec: StadiumSpec): Seat[] {
             seat,
             position: [x, eyeY, z],
             yaw,
-            lookAt: [0, 0, 0],
+            lookAt: [0, fieldHeight(spec), 0],
             fov: spec.defaultFov,
           })
         })

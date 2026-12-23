@@ -11,7 +11,7 @@ export const OCCUPANCIES = [
 
 export type OccupancyId = (typeof OCCUPANCIES)[number]['id']
 
-const BLOCK = 10 // Seats side by side that together hold the exact share
+const BLOCK = 10 // Rows are split into blocks of this many seats, and each full one holds the exact share.
 
 /**
  * For each seat, the index of the first occupancy at which it is taken. Whoever is there at 30% is

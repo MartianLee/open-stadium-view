@@ -1,15 +1,16 @@
-import { Group } from 'three'
+import { Group, type Mesh } from 'three'
 import { OCCUPANCIES, type OccupancyId } from '../domain/crowd'
 import type { CrowdReport } from '../domain/crowdReport'
 import { fieldHeight, sampleField } from '../domain/field'
 import { getTargets } from '../domain/targets'
 import type { Seat, StadiumSpec, Vec3 } from '../domain/types'
 import { createPeople } from './people'
+import { hiddenByStands } from './standSight'
 
 const FIELD_SAMPLES = 600
 
 /** People in the seats, for the view from a seat only. Nothing is built until someone is shown. */
-export function createCrowd(spec: StadiumSpec, seats: Seat[]) {
+export function createCrowd(spec: StadiumSpec, seats: Seat[], stands: Mesh[] = []) {
   const group = new Group()
   group.name = 'crowd'
   group.visible = false
@@ -46,11 +47,14 @@ export function createCrowd(spec: StadiumSpec, seats: Seat[]) {
       const level = OCCUPANCIES.findIndex(({ id }) => id === occupancy)
       for (const people of crowds) people.show(seat, level)
       const hidden = hides(seat, [...targets.map(({ position }) => position), ...fieldPoints])
+      const behindPeople = fieldPoints.filter((_, index) => hidden[targets.length + index])
+      // What a stand hides anyway is not the fault of the people.
+      const behindStands = hiddenByStands(seat.position, behindPeople, stands).filter(Boolean).length
       return {
         seatId: seat.id,
         occupancy,
         targets: targets.map(({ id, label }, index) => ({ id, label, hidden: hidden[index] })),
-        fieldHidden: hidden.slice(targets.length).filter(Boolean).length / fieldPoints.length,
+        fieldHidden: (behindPeople.length - behindStands) / fieldPoints.length,
       }
     },
     hide() {

@@ -3,13 +3,16 @@ import { describe, expect, it } from 'vitest'
 import { kokugikan } from '../src/data/kokugikan'
 import { michiganStadium } from '../src/data/michiganStadium'
 import { oval } from '../src/data/oval'
+import { tottenhamHotspur } from '../src/data/tottenhamHotspur'
 import type { OccupancyId } from '../src/domain/crowd'
 import { sampleField } from '../src/domain/field'
 import { generateSeats } from '../src/domain/generateSeats'
 import type { Seat, StadiumSpec, Vec3 } from '../src/domain/types'
 import { createCrowd } from '../src/scene/crowd'
 import { createSpectator } from '../src/scene/spectators'
+import { hiddenByStands } from '../src/scene/standSight'
 import { createStand } from '../src/scene/stands'
+import { findBlocker } from '../src/scene/visibility'
 
 type Crowd = ReturnType<typeof createCrowd>
 
@@ -159,6 +162,32 @@ it('measures the hidden share on the raised ring in a sumo hall, not on the grou
     const shown = crowd.show(seat, 'full')!
     expect(shown.fieldHidden, seat.id).toBe(crowd.hides(seat, ring).filter(Boolean).length / ring.length)
   }
+})
+
+describe('people and stands together', () => {
+  // Rays against a whole stand are slow, so these take a few seats high up in a deep level.
+  const list = generateSeats(tottenhamHotspur)
+  const stands = tottenhamHotspur.tiers.map(createStand)
+  const high = [seatOf('tottenham-hotspur-1SW1-61-1', list), ...[0.4, 0.8].map((at) => list[Math.floor(list.length * at)])]
+
+  it('finds what a stand hides like a test against all of its faces', () => {
+    const points = sampleField(tottenhamHotspur, 40).map(([x, z]): Vec3 => [x, 0, z])
+    const all: boolean[] = []
+    for (const { id, position } of high) {
+      const expected = points.map((point) => findBlocker(position, point, stands) !== null)
+      expect(hiddenByStands(position, points, stands), id).toEqual(expected)
+      all.push(...expected)
+    }
+    expect(new Set(all).size).toBe(2)
+  })
+
+  it('does not blame people for what a stand hides anyway', () => {
+    const [seat] = high
+    const alone = createCrowd(tottenhamHotspur, list).show(seat, 'full')!.fieldHidden
+    const { fieldHidden } = createCrowd(tottenhamHotspur, list, stands).show(seat, 'full')!
+    expect(fieldHidden).toBeGreaterThan(0)
+    expect(fieldHidden).toBeLessThan(alone / 2)
+  })
 })
 
 // The tightest rows on chairs, and people sitting on the floor as in a sumo arena.

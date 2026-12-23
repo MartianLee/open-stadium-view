@@ -40,7 +40,7 @@ The largest cricket stadium in the world, rebuilt in 2020. The two levels and th
 - The C-value is how far the sight line to the boundary passes above the eyes of the person in front, not above their head.
 - Row depth of 0.8, seat pitch of 0.46, eye height of 1.2 and a fill ratio of 0.935 are estimated.
 - The model has 110,144 seats, 0.1% more than 110,000. The rows were fitted to this number, so the match does not support them.
-- **Why not 132,000**: 80 rows at 0.46 per seat already fill the published 55 of seating with about 110,000 seats. 132,000 would need narrower seats or more depth than the sources give.
+- **Why not 132,000**: with rows 0.8 deep, 80 rows fill the published 55 of seating and hold about 110,000 people. 132,000 would fit with rows about 0.67 deep, but no source gives a row depth or a row count, so the model keeps the engineers' figure.
 - The direction of the pitch is estimated. Cricket pitches are normally laid north to south.
 
 ### Match lighting

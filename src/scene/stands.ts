@@ -11,7 +11,7 @@ import { planPoint, sampleTurns } from '../domain/plan'
 import type { PlanSpec, TierSpec } from '../domain/types'
 
 const SEGMENTS_PER_TURN = 256
-const SLAB_THICKNESS = 0.4
+const SLAB_THICKNESS = 0.2 // At the thinnest point, the outer edge of each step
 const MAX_BEND = 0.1 // Radians per segment. Back rows 60 m from a corner's center then stay within 0.1 m of the curve.
 
 /** Builds a stand by sweeping a profile that steps up once per row along the plan curve. */
@@ -83,10 +83,13 @@ function createProfile({ rows, rowDepth, baseHeight, rise, underside }: TierSpec
   }
   const inner = -0.5 * rowDepth
   const outer = (rows - 0.5) * rowDepth
-  const slab = underside === 'slab'
-  profile.push(
-    new Vector2(outer, slab ? baseHeight + (rows - 1) * rise - SLAB_THICKNESS : 0),
-    new Vector2(inner, slab ? baseHeight - SLAB_THICKNESS : 0),
-  )
+  if (underside === 'ground') {
+    profile.push(new Vector2(outer, 0), new Vector2(inner, 0))
+    return profile
+  }
+  // Level below the first row, then parallel to the steps, so it never comes closer than the thickness.
+  const bottom = baseHeight - SLAB_THICKNESS
+  if (rows > 1) profile.push(new Vector2(outer, bottom + (rows - 1) * rise))
+  profile.push(new Vector2(0.5 * rowDepth, bottom), new Vector2(inner, bottom))
   return profile
 }

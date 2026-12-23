@@ -1,4 +1,4 @@
-import { type FormEvent, type Ref, useState } from 'react'
+import { type FormEvent, type Ref, useMemo, useState } from 'react'
 import { nearestSeat } from '../domain/nearestSeat'
 import type { SectionMap as Map } from '../domain/sectionMap'
 import type { Seat } from '../domain/types'
@@ -26,9 +26,15 @@ export function SeatPicker({ seats, map, selected, onSelect, submitRef }: SeatPi
     if (selected) setDraft(selected)
   }
 
+  // The form renders again whenever the view changes, and a venue can have 110,000 seats.
+  const sections = useMemo(() => unique(seats.map((seat) => seat.section)), [seats])
+  const inSection = useMemo(
+    () => seats.filter((seat) => seat.section === draft?.section),
+    [seats, draft?.section],
+  )
+
   if (!draft) return null
 
-  const inSection = seats.filter((seat) => seat.section === draft.section)
   const inRow = inSection.filter((seat) => seat.row === draft.row)
 
   const choose = (section: string, row: number, number: number) => {
@@ -55,7 +61,7 @@ export function SeatPicker({ seats, map, selected, onSelect, submitRef }: SeatPi
           value={draft.section}
           onChange={(event) => choose(event.target.value, draft.row, draft.seat)}
         >
-          {unique(seats.map((seat) => seat.section)).map((section) => (
+          {sections.map((section) => (
             <option key={section}>{section}</option>
           ))}
         </select>

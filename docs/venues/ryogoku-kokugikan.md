@@ -24,7 +24,7 @@ Tokyo's sumo hall, opened in 1985. The ring and the total number of seats are pu
 
 ## 3. Model parameters
 
-+X points east and +Z south, the sides that give the wrestlers their names. The three areas run around all four sides.
++X points east and −X west, the sides the wrestlers enter from. +Z points south. The three areas run around all four sides.
 
 | Parameter | Ringside | Box | Upper | Status |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@ Tokyo's sumo hall, opened in 1985. The ring and the total number of seats are pu
 | Sections | 8 | 28 | 32 | Estimated |
 | Seats | 344 | 5,928 | 4,688 | Calculated |
 
-- Ringside and in the boxes people sit on the floor, so their eyes are lower. A box for four counts as two rows of two seats, each 0.65 wide and deep.
+- Ringside and in the boxes people sit on the floor, so their eyes are lower. The boxes for four are only approximated: people sit 0.65 apart in rows 0.65 deep, as they would in a box about 1.3 square, but the model does not draw or group single boxes.
 - The model has 10,960 seats, 1.2% fewer than 11,098. The rows were fitted to this number, so the match does not support them. The number of seats in each area was not found.
 - **Check against the roof**: the upper floor ends 40.4 from the center. A square of that size covers 6,529 m², less than the 8,360 m² of the roof.
 

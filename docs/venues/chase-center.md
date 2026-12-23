@@ -127,7 +127,7 @@ Derivation, one line each
 - **Row counts**: what is needed to fill about 12,120 lower seats and about 5,000 upper seats along the perimeter P(d).
 - **Angles**: set by calculating how far the sight line passes above the eyes of the person in front (the C-value, to the near sideline). L1 is 5 to 12 mm, L2 36 to 71 mm and U 67 to 81 mm. F is negative, so the person in front may block the view.
 - **Upper level height**: set so that the last-row eye height of 26.5 is close to the roughly 27 converted from the column.
-- **Suites**: following a report that they project above the lower level (18), they overlap the last 3 rows of L2. With a floor slab 0.4 thick, the underside is at 16.4, slightly above the 16.36 head height in the last L2 row.
+- **Suites**: following a report that they project above the lower level (18), they overlap the last 3 rows of L2. With a floor slab 0.2 thick at its thinnest, the underside is at 16.6, above the 16.36 head height in the last L2 row.
 - **Seat pitch and aisles**: set because no public figures exist.
 
 ### 4.3 Court, ceiling and layout

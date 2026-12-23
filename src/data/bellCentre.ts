@@ -29,7 +29,7 @@ export const bellCentre: StadiumSpec = {
   id: 'bell-centre',
   name: 'Bell Centre',
   country: 'Canada',
-  note: 'A simplified model. The rink, the seat count and the size of the screens are public; rows, angles and the 13 m height of the scoreboard are estimates. The boxes, the press gondola and the glass around the rink are left out. The real view from a seat may differ.',
+  note: 'A simplified model. The rink, the seat count and the size of the screens are public; rows, angles and the 13 m of clearance under the scoreboard are estimates. The boxes, the press gondola and the glass around the rink are left out. The real view from a seat may differ.',
   research: 'docs/venues/bell-centre.md',
   sport: 'iceHockey',
   field: { length: 200 * FOOT, width: 85 * FOOT }, // Confirmed

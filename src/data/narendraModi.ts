@@ -28,7 +28,7 @@ export const narendraModi: StadiumSpec = {
   id: 'narendra-modi-stadium',
   name: 'Narendra Modi Stadium',
   country: 'India',
-  note: 'A simplified model with 110,000 seats, the figure its engineers give; 132,000 is the extended capacity. The two levels and the width of the seating are public; rows and angles are estimates. The pavilion, the boxes, the roof and the screens are left out. The real view from a seat may differ.',
+  note: 'A simplified model with about 110,000 seats, the capacity its engineers give; 132,000 is the extended capacity. The two levels and the width of the seating are public; rows and angles are estimates. The pavilion, the boxes, the roof and the screens are left out. The real view from a seat may differ.',
   research: 'docs/venues/narendra-modi-stadium.md',
   sport: 'cricket',
   field: { length: FIELD, width: FIELD },

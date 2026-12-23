@@ -25,7 +25,7 @@ export const kokugikan: StadiumSpec = {
   id: 'ryogoku-kokugikan',
   name: 'Ryōgoku Kokugikan',
   country: 'Japan',
-  note: 'A simplified model. The ring and the total number of seats are public; rows, heights and distances are estimates checked against photos. Downstairs people sit on the floor, four to a box. The roof hanging over the ring is left out. The real view from a seat may differ.',
+  note: 'A simplified model. The ring and the total number of seats are public; rows, heights and distances are estimates checked against photos. Downstairs people sit on the floor; the boxes for four are not modeled one by one. The roof hanging over the ring is left out. The real view from a seat may differ.',
   research: 'docs/venues/ryogoku-kokugikan.md',
   sport: 'sumo',
   field: { length: 4.55, width: 4.55 }, // Confirmed, the ring inside the straw bales
@@ -52,7 +52,7 @@ export const kokugikan: StadiumSpec = {
       rows: 5, rowDepth: 0.7, baseHeight: 0, rise: 0.06, sectionFill: 0.8,
       seating: { kind: 'pitch', pitch: 0.65 }, eyeHeight: 0.8, underside: 'ground',
     }),
-    // A box is about 1.3 m square and seats four, so it counts as two rows of two.
+    // A box is about 1.3 m square and seats four. The rows and pitch follow from that; single boxes are not modeled.
     level('Box', 28, 10.5, 5, {
       rows: 32, rowDepth: 0.65, baseHeight: 0.4, rise: 0.15, sectionFill: 0.93,
       seating: { kind: 'pitch', pitch: 0.65 }, eyeHeight: 0.8, underside: 'ground',

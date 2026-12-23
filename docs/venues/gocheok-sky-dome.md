@@ -20,7 +20,8 @@ South Korea's first domed ballpark, opened in 2015. The fence distances, the sea
 | Fence | 4 | Confirmed | 2 | 3.8 in source 5 |
 | Ground to roof | 67.59 | Confirmed | 2 |  |
 | Nearest seats behind the catcher | 14 | Confirmed | 3 | Diamond Club |
-| Main screen / second screen | 22.4 × 7.68 / 10 × 6 | Confirmed | 2, 3 | In 2016. Their exact position was not found |
+| Main screen | 22.4 × 7.68 | Confirmed | 2, 4 | Its exact position was not found |
+| Second screen | 10 × 6 | Confirmed | 4 | Added in 2016. Its exact position was not found |
 | Outline of the building | 209.8 × 151.6 | Calculated | 6 |  |
 
 ## 3. Model parameters
@@ -37,7 +38,7 @@ South Korea's first domed ballpark, opened in 2015. The fence distances, the sea
 - Row depth of 0.8, seat pitch of 0.5, eye height of 1.2 and a fill ratio of 0.86 are estimated.
 - Foul ground of 15 and a straight backstop 15 behind home plate are estimated from the 14 between the catcher and the nearest seats.
 - The model has 16,711 seats, 0.7% more than 16,601. The outfield has 5,359 against the 5,314 of 2015. The rows were fitted to these numbers, so the match does not support them.
-- **Check against the outline**: home plate to center field, the stands span about 199 of the 209.8 on the map. Near the poles the real building leaves room only for short stands, and the ends of the model still reach a few meters past its width.
+- **Check against the outline**: home plate to center field, the stands span about 188 of the 209.8 on the map. Near the poles the real building leaves room only for short stands, and the ends of the model still reach a few meters past its width.
 
 ### Match lighting
 

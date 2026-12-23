@@ -17,7 +17,7 @@ import {
   TorusGeometry,
   Vector2,
 } from 'three'
-import { fieldHeight, fieldOutline } from '../domain/field'
+import { fieldCorner, fieldHeight, fieldOutline } from '../domain/field'
 import { CROSSBAR_HEIGHT, GOAL_HEIGHT, HANDBALL_GOAL, HOOP, RINK_GOAL, RUGBY, WICKET } from '../domain/targets'
 import type { Diamond, StadiumSpec } from '../domain/types'
 
@@ -429,13 +429,14 @@ function createRugbyPitch(spec: StadiumSpec) {
 }
 
 // Laws of Rugby: posts 5.6 m apart. Their height varies by stadium; 16 m is an estimate.
-const RUGBY_POSTS = { width: 5.6, height: 16, tube: 0.15 }
+const RUGBY_POSTS = { width: 5.6, height: 16 }
 
 function createRugbyPosts(name: string, side: 1 | -1) {
   const goal = new Group()
   goal.name = name
   goal.position.x = side * RUGBY.tryLine
-  const { width, height, tube } = RUGBY_POSTS
+  const { width, height } = RUGBY_POSTS
+  const { tube, barCenter } = RUGBY
   const material = new MeshLambertMaterial({ color: 0xf5f5f5 })
   for (const end of [-1, 1]) {
     const post = new Mesh(new BoxGeometry(tube, height, tube), material)
@@ -443,7 +444,7 @@ function createRugbyPosts(name: string, side: 1 | -1) {
     goal.add(post)
   }
   const bar = new Mesh(new BoxGeometry(tube, tube, width), material)
-  bar.position.y = RUGBY.crossbar - tube / 2
+  bar.position.y = barCenter
   goal.add(bar)
   return goal
 }
@@ -467,8 +468,10 @@ function createRink(spec: StadiumSpec) {
 
   const { width } = spec.field
   const goalLine = spec.field.length / 2 - RINK_GOAL.inset
-  // The goal line ends where the rounded corner begins to cut it off.
-  const edge = Math.max(...fieldOutline(spec).filter(([x]) => x >= goalLine).map(([, y]) => y))
+  // The goal lines end at the boards, inside the rounded corners.
+  const corner = fieldCorner(spec)
+  const intoCorner = corner - RINK_GOAL.inset
+  const edge = width / 2 - corner + Math.sqrt(corner ** 2 - intoCorner ** 2)
   add(new PlaneGeometry(RINK.wide, width), red)
   add(new RingGeometry(RINK.circle - 0.05, RINK.circle, 64), blue)
   for (const side of [-1, 1]) {

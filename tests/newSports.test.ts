@@ -1,8 +1,9 @@
-import { Mesh, Raycaster, Vector3 } from 'three'
+import { Box3, Mesh, type PlaneGeometry, Raycaster, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { oval } from '../src/data/oval'
 import { fieldHeight, fieldOutline, insideField } from '../src/domain/field'
 import { placePlayers } from '../src/domain/players'
+import { generateSeats } from '../src/domain/generateSeats'
 import { getTargets } from '../src/domain/targets'
 import type { StadiumSpec } from '../src/domain/types'
 import { createField } from '../src/scene/field'
@@ -12,8 +13,8 @@ const hockey: StadiumSpec = { ...oval, sport: 'iceHockey', field: { length: 60.9
 const sumo: StadiumSpec = { ...oval, sport: 'sumo', field: { length: 4.55, width: 4.55 } }
 
 describe('targets', () => {
-  it('rugby aims at the crossbars, which stand on the try lines 100 m apart', () => {
-    expect(getTargets(rugby).map(({ position }) => position)).toEqual([[0, 0, 0], [50, 3, 0], [-50, 3, 0]])
+  it('rugby aims at the middle of the crossbars, which stand on the try lines 100 m apart', () => {
+    expect(getTargets(rugby).map(({ position }) => position)).toEqual([[0, 0, 0], [50, 2.925, 0], [-50, 2.925, 0]])
   })
 
   it('ice hockey aims at the middle of each goal, 11 ft inside the boards', () => {
@@ -76,5 +77,33 @@ it('the drawn surface is at the height the players and targets use', () => {
     const ray = new Raycaster(new Vector3(0.5, 5, 0.6), new Vector3(0, -1, 0))
     const [hit] = ray.intersectObjects(meshes, false)
     expect(hit.point.y, spec.sport).toBeCloseTo(fieldHeight(spec), 2)
+  }
+})
+
+it('the rugby and hockey targets lie inside the goals that are drawn', () => {
+  for (const spec of [rugby, hockey]) {
+    const [plus] = createField(spec).goals
+    plus.updateMatrixWorld(true)
+    const target = new Vector3(...getTargets(spec)[1].position)
+    expect(new Box3().setFromObject(plus).containsPoint(target), spec.sport).toBe(true)
+  }
+  const [plus] = createField(rugby).goals
+  const bar = plus.children.find((part) => Math.abs(part.position.z) < 0.01)!
+  expect(bar.position.y).toBeCloseTo(getTargets(rugby)[1].position[1])
+})
+
+it('the hockey goal lines end at the boards', () => {
+  const lines = createField(hockey).surface.children.filter(
+    (part): part is Mesh<PlaneGeometry> => part instanceof Mesh && Math.abs(Math.abs(part.position.x) - 27.127) < 0.01,
+  )
+  expect(lines).toHaveLength(2)
+  const end = lines[0].geometry.parameters.height / 2
+  expect(insideField(hockey, 27.127, end - 0.002)).toBe(true)
+  expect(insideField(hockey, 27.127, end + 0.002)).toBe(false)
+})
+
+it('a seat looks at the center target, also when the ring is raised', () => {
+  for (const spec of [rugby, sumo]) {
+    expect(generateSeats(spec)[0].lookAt).toEqual(getTargets(spec)[0].position)
   }
 })

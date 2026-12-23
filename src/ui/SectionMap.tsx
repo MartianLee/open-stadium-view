@@ -41,7 +41,9 @@ export function SectionMap({ map, selected, onPick }: SectionMapProps) {
   const centerRef = useRef<[number, number] | null>(null)
   const [area, setArea] = useState({ width: 0, height: 0 })
   const [zoom, setZoom] = useState(1)
-  const [pointed, setPointed] = useState<string | null>(null)
+  const [hovered, setHovered] = useState<string | null>(null)
+  const [focused, setFocused] = useState<string | null>(null)
+  const pointed = hovered ?? focused
   const { sections, field, goalLabels, halfWidth, halfHeight } = map
   const width = halfWidth * 2
   const pixelsPerMeter =
@@ -133,7 +135,8 @@ export function SectionMap({ map, selected, onPick }: SectionMapProps) {
         className="section-map"
         aria-label="Section map"
         onClose={() => {
-          setPointed(null)
+          setHovered(null)
+          setFocused(null)
           setZoom(1)
         }}
       >
@@ -195,10 +198,10 @@ export function SectionMap({ map, selected, onPick }: SectionMapProps) {
                   aria-pressed={section === selected}
                   onClick={() => pick(section)}
                   onKeyDown={(event) => onKeyDown(event, section)}
-                  onPointerEnter={() => setPointed(section)}
-                  onPointerLeave={() => setPointed(null)}
-                  onFocus={() => setPointed(section)}
-                  onBlur={() => setPointed(null)}
+                  onPointerEnter={() => setHovered(section)}
+                  onPointerLeave={() => setHovered(null)}
+                  onFocus={() => setFocused(section)}
+                  onBlur={() => setFocused(null)}
                 >
                   <polygon points={outline.map((point) => point.join()).join(' ')} />
                   {name && (

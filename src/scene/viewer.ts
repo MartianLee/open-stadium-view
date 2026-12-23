@@ -32,8 +32,31 @@ export function createViewer(
 ) {
   const renderer = new WebGLRenderer({ antialias: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+  container.append(renderer.domElement)
+  try {
+    return buildViewer(renderer, container, { spec, seats }, onPickSeat)
+  } catch (error) {
+    // Nobody gets a viewer to dispose, so do not leave a dead canvas behind.
+    release(renderer)
+    throw error
+  }
+}
+
+/** Releases the WebGL context right away, so repeated remounts do not pile them up. */
+function release(renderer: WebGLRenderer) {
+  renderer.setAnimationLoop(null)
+  renderer.dispose()
+  renderer.forceContextLoss()
+  renderer.domElement.remove()
+}
+
+function buildViewer(
+  renderer: WebGLRenderer,
+  container: HTMLElement,
+  { spec, seats }: { spec: StadiumSpec; seats: Seat[] },
+  onPickSeat: (id: string | null) => void,
+) {
   const canvas = renderer.domElement
-  container.append(canvas)
 
   const scene = new Scene()
   const environment = createEnvironment(scene, spec)
@@ -41,7 +64,7 @@ export function createViewer(
   const stadium = createStadium(spec, seats)
   scene.add(stadium.group)
   // Not part of the stadium group, so people never hide or replace a seat when picking.
-  const crowd = createCrowd(spec, seats)
+  const crowd = createCrowd(spec, seats, stadium.standMeshes)
   scene.add(crowd.group)
   const targets = getTargets(spec)
   const scoreboard = createScoreboard(renderer, spec)
@@ -180,10 +203,7 @@ export function createViewer(
       })
       crowd.dispose()
       scoreboard.dispose()
-      renderer.dispose()
-      // Release the WebGL context right away so repeated remounts do not pile them up.
-      renderer.forceContextLoss()
-      canvas.remove()
+      release(renderer)
     },
   }
 }

@@ -54,7 +54,11 @@ export function App() {
   // Taken from the venue, so an address or the back button can never leave the two apart.
   const country = countryOf(STADIUMS, stadiumId)
   const map = useMemo(() => stadium && sectionMap(stadium.spec), [stadium])
-  const selected = stadium?.seats.find((seat) => seat.id === selectedId) ?? null
+  // A venue can have 110,000 seats, so look the seat up only when it changes.
+  const selected = useMemo(
+    () => stadium?.seats.find((seat) => seat.id === selectedId) ?? null,
+    [stadium, selectedId],
+  )
   const neighbors = useMemo(
     () => stadium && selected && neighborSeats(stadium.seats, selected),
     [stadium, selected],
