@@ -31,8 +31,11 @@ interface SectionMapProps {
 export function SectionMap({ map, selected, onPick }: SectionMapProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [pointed, setPointed] = useState<string | null>(null)
-  const { sections, field, goalLabels, halfWidth, halfHeight } = map
+  const { sections, field, ovalField, goalLabels, halfWidth, halfHeight } = map
   const width = halfWidth * 2
+  // Each end label gets half of the field.
+  const longest = Math.max(goalLabels.plusX.length, goalLabels.minusX.length)
+  const goalFontSize = field.length * Math.min(1 / 14, 0.45 / (0.6 * longest))
 
   const pick = (section: string) => {
     onPick(section)
@@ -80,8 +83,10 @@ export function SectionMap({ map, selected, onPick }: SectionMapProps) {
             y={-field.width / 2}
             width={field.length}
             height={field.width}
+            rx={ovalField ? field.length / 2 : 0}
+            ry={ovalField ? field.width / 2 : 0}
           />
-          <g className="goals" fontSize={field.length / 14}>
+          <g className="goals" fontSize={goalFontSize}>
             <text x={-field.length / 4}>{goalLabels.minusX}</text>
             <text x={field.length / 4}>{goalLabels.plusX}</text>
           </g>

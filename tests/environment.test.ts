@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { allianzArena } from '../src/data/allianzArena'
 import { chaseCenter } from '../src/data/chaseCenter'
 import { daeguImBankPark } from '../src/data/daeguImBankPark'
+import { mcg } from '../src/data/mcg'
 import { oval } from '../src/data/oval'
 import { seoulWorldCup } from '../src/data/seoulWorldCup'
 import {
@@ -85,6 +86,11 @@ describe('sun direction', () => {
     expect(x).toBeCloseTo(-Math.cos((50 * Math.PI) / 180), 8)
     expect(y).toBeCloseTo(Math.sin((50 * Math.PI) / 180), 8)
     expect(z).toBeCloseTo(0, 8)
+  })
+
+  it('is above the north by day in the southern hemisphere, and still sets in the west', () => {
+    expect(sunDirection(mcg, 'day')[0]).toBeCloseTo(Math.cos((50 * Math.PI) / 180), 8)
+    expect(sunDirection(mcg, 'evening')[2]).toBeLessThan(-0.9)
   })
 
   it('is 10 degrees above the west in the evening', () => {

@@ -42,10 +42,10 @@ export function lightLevels(spec: StadiumSpec, { time, weather }: Conditions) {
   return { ...level, sun: level.sun * SUN_THROUGH[weather] }
 }
 
-/** Unit vector toward the sun. Assumes south at 50° by day and west at 10° in the evening. */
-export function sunDirection({ northTurn }: StadiumSpec, time: TimeId): Vec3 {
+/** Unit vector toward the sun. Assumes south (north in the southern hemisphere) at 50° by day and west at 10° in the evening. */
+export function sunDirection({ northTurn, southern }: StadiumSpec, time: TimeId): Vec3 {
   // turn increases in the order north, west, south, east.
-  const turn = 2 * Math.PI * (northTurn + (time === 'evening' ? 0.25 : 0.5))
+  const turn = 2 * Math.PI * (northTurn + (time === 'evening' ? 0.25 : southern ? 0 : 0.5))
   const elevation = ((time === 'evening' ? 10 : 50) * Math.PI) / 180
   const level = Math.cos(elevation)
   return [Math.sin(turn) * level, Math.sin(elevation), Math.cos(turn) * level]

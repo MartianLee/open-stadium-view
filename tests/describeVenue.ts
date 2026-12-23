@@ -1,6 +1,7 @@
 import { Mesh, Raycaster, Vector3 } from 'three'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { generateSeats } from '../src/domain/generateSeats'
+import { insideField } from '../src/domain/field'
 import { getTargets } from '../src/domain/targets'
 import type { Seat, StadiumSpec } from '../src/domain/types'
 import { createStadium } from '../src/scene/createStadium'
@@ -62,10 +63,7 @@ export function describeVenue(spec: StadiumSpec, { capacity, tolerance }: Expect
     })
 
     it('seats are outside the field', () => {
-      const { length, width } = spec.field
-      const inside = seats.filter(
-        ({ position: [x, , z] }) => Math.abs(x) < length / 2 && Math.abs(z) < width / 2,
-      )
+      const inside = seats.filter(({ position: [x, , z] }) => insideField(spec, x, z))
       expect(inside.map((seat) => seat.id)).toEqual([])
     })
 
@@ -81,7 +79,7 @@ export function describeVenue(spec: StadiumSpec, { capacity, tolerance }: Expect
       expect(bad.map((seat) => seat.id)).toEqual([])
     })
 
-    it('the stands do not hide the center or either goal', () => {
+    it('the stands do not hide the three targets', () => {
       const targets = getTargets(spec)
       const blocked = sample.flatMap((seat) =>
         targets

@@ -27,6 +27,7 @@ import {
   sunDirection,
   type TimeId,
 } from '../domain/environment'
+import { isOvalField } from '../domain/field'
 import type { IndoorLighting, StadiumSpec } from '../domain/types'
 
 // Colors and densities are assumptions for visual comparison.
@@ -168,11 +169,20 @@ function createCeilingLamps({ grid }: IndoorLighting) {
   return lamps
 }
 
-function createRain({ field }: StadiumSpec) {
+function createRain(spec: StadiumSpec) {
+  const { field } = spec
+  const oval = isOvalField(spec)
   const starts = Array.from({ length: RAIN_COUNT }, () => Math.random() * RAIN_HEIGHT)
   const points = starts.flatMap((y) => {
-    const x = (Math.random() - 0.5) * field.length
-    const z = (Math.random() - 0.5) * field.width
+    let x = Math.random() - 0.5
+    let z = Math.random() - 0.5
+    // Redraw points in the corners outside an oval field.
+    while (oval && Math.hypot(x, z) > 0.5) {
+      x = Math.random() - 0.5
+      z = Math.random() - 0.5
+    }
+    x *= field.length
+    z *= field.width
     return [x, y, z, x, y + RAIN_STREAK, z]
   })
   const geometry = new BufferGeometry()

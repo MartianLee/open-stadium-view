@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { localStadium } from '../src/data/localStadium'
+import { insideField } from '../src/domain/field'
 import { sectionMap } from '../src/domain/sectionMap'
 
 type Point = [number, number]
@@ -41,8 +42,7 @@ describe.each(localStadium.list())('$name section map', ({ id }) => {
       for (const [x, y] of outline) {
         expect(Math.abs(x), section).toBeLessThanOrEqual(halfWidth)
         expect(Math.abs(y), section).toBeLessThanOrEqual(halfHeight)
-        const onField = Math.abs(x) < field.length / 2 && Math.abs(y) < field.width / 2
-        expect(onField, section).toBe(false)
+        expect(insideField(spec, x, y), section).toBe(false)
       }
     }
   })

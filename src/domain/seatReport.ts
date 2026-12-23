@@ -31,7 +31,7 @@ export const VERDICT_LABEL: Record<Verdict, string> = {
 }
 
 export const LIMITS =
-  'An estimate that checks only three points: the center and both goals. People in front, player figures, structures missing from the model, lighting and weather are not considered.'
+  'An estimate that checks only three points: the center and one target at each end of the field. People in front, player figures, structures missing from the model, lighting and weather are not considered.'
 
 export const seatName = ({ section, row, number }: SeatReport['seat']) =>
   `Section ${section}, Row ${row}, Seat ${number}`

@@ -106,4 +106,8 @@ Let agents use the app's results accurately, and let people check those results 
 
 ## Public demo
 
-- [ ] T53 Publish the app on GitHub Pages. Make the build work under a subpath, and add a workflow that tests, builds and deploys on every push to main. Link the sources and the repository from the app and use full addresses in copied results. Redraw a still scene only when it changes. Confirm with npm test && npm run build, and open the deployed address in a browser.
+- [x] T53 Publish the app on GitHub Pages. Make the build work under a subpath, and add a workflow that tests, builds and deploys on every push to main. Link the sources and the repository from the app and use full addresses in copied results. Redraw a still scene only when it changes. Confirm with npm test && npm run build, and open the deployed address in a browser. Result (2026-12-22): Deployed by the workflow. The first run failed because a slow stand check passed 5 seconds on the runner, so the test time limit is now 30 seconds. A still scene draws 0 frames, each action draws one and rain draws continuously.
+
+## More sports
+
+- [x] T54 Add three well-known venues that are not for football: Arthur Ashe Stadium (tennis), Michigan Stadium (American football) and the Melbourne Cricket Ground (cricket). Research public figures in docs/venues/ first. Add the fields, end targets and player counts of the three sports, an oval field for cricket and a northern sun for the southern hemisphere. First write checks in the shared venue tests and one test file per venue. Confirm with npm test && npm run build, and look at the overview, a seat and the section map of each venue in a browser. Result (2026-12-22): 291 tests and the build pass. In the browser at 1280×720, checked the overview, front and back rows and section map of the venues in day, evening, night and rain, plus one seat at 375×812, with no console errors.

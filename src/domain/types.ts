@@ -1,5 +1,5 @@
 // Lengths are in meters and angles in degrees. The origin is the center of the field.
-// X runs goal to goal, Y is up, and Z points toward the sideline stands at a right angle to X.
+// X runs between the two end targets, Y is up, and Z points toward the sideline stands at a right angle to X.
 
 export type Vec3 = [number, number, number]
 
@@ -77,10 +77,11 @@ export interface StadiumSpec {
   name: string
   note: string // Sentence shown in the app about the basis and limits of the model
   research: string | null // Repository path of the research document behind the values. null for fictional venues
-  sport: 'football' | 'basketball'
-  field: { length: number; width: number }
-  goalLabels: { plusX: string; minusX: string } // Goal names that match real directions
+  sport: 'football' | 'basketball' | 'tennis' | 'americanFootball' | 'cricket'
+  field: { length: number; width: number } // Cricket fields are ovals with these diameters.
+  goalLabels: { plusX: string; minusX: string } // Names of the two end targets that match real directions
   northTurn: number // turn of north. Sets the direction of the sun.
+  southern?: boolean // In the southern hemisphere the daytime sun is in the north.
   lighting: MatchLighting
   tiers: TierSpec[]
   defaultFov: number

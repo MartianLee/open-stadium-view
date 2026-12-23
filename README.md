@@ -25,7 +25,7 @@ Open the address shown in the terminal (`http://localhost:5173` by default) in a
 
 1. Choose a venue from the "Venue" list.
 2. In the overview, drag to rotate, scroll to zoom, then click a seat. You can also pick a section, row and seat in the form on the left and press "View from seat". "Choose section on map" lets you pick a section on a map seen from above.
-3. Check the verdict from the seat. You can look at the center or either goal and set the field of view from 35° to 90°.
+3. Check the verdict from the seat. You can look at the center or the target at either end (goal, hoop, baseline or wicket) and set the field of view from 35° to 90°.
 4. Change "Time" and "Weather" to compare the same seat by day, in the evening and at night, and in clear, cloudy, rainy and foggy weather. Chase Center is indoors, so it always uses game lighting.
 5. At Chase Center, "Look at scoreboard" turns to the center scoreboard so you can compare the player on the screen with players on the court. Choose a full-body or close-up framing.
 6. "Back to overview" returns to the overview you left.
@@ -51,6 +51,9 @@ node scripts/seat.mjs oval-A-1-6 oval-E-1-6
 | Daegu iM Bank Park | [Research document](docs/venues/daegu-im-bank-park.md) |
 | Allianz Arena | [Research document](docs/venues/allianz-arena.md) |
 | Chase Center (basketball) | [Research document](docs/venues/chase-center.md) |
+| Arthur Ashe Stadium (tennis) | [Research document](docs/venues/arthur-ashe.md) |
+| Michigan Stadium (American football) | [Research document](docs/venues/michigan-stadium.md) |
+| Melbourne Cricket Ground (cricket) | [Research document](docs/venues/mcg.md) |
 
 - The research documents mark each value as confirmed, calculated or estimated and list the sources. Many values that decide the view, such as row counts, stand angles and step heights, are estimates.
 - Section names come from the models and differ from those on real tickets.
@@ -68,16 +71,16 @@ Choose "Fictional Oval Stadium" and pick these seats in the form to see three re
 
 ## Limits of the verdicts
 
-- The check covers only straight lines from the eye to three points: the center of the field and both goals (the middle of the goal in football, the center of the rim in basketball). "No obstruction" can appear even when something else is hidden.
-- The Seoul World Cup Stadium and Daegu iM Bank Park models have no obstacles, because we could not confirm both the size and the position of any. For the auxiliary scoreboard in Daegu, only the size and rough area are confirmed. These venues therefore show "No obstacles to check" instead of "No obstruction".
-- Only the rails, pillars and scoreboards in a model count as obstacles. Allianz Arena and Chase Center include only scoreboards whose size is backed by a source, and their positions are partly estimated. "No obstruction" does not mean that nothing blocks the view in the real venue. People in front, seats and stand structures are not checked.
+- The check covers only straight lines from the eye to three points: the center of the field and one target at each end (the middle of the goal in football, the center of the rim in basketball, the middle of the baseline in tennis, the crossbar in American football, the wicket in cricket). "No obstruction" can appear even when something else is hidden.
+- The Seoul World Cup Stadium, Daegu iM Bank Park, Arthur Ashe Stadium and Melbourne Cricket Ground models have no obstacles, because we could not confirm both the size and the position of any. For the auxiliary scoreboard in Daegu, only the size and rough area are confirmed. These venues therefore show "No obstacles to check" instead of "No obstruction".
+- Only the rails, pillars and scoreboards in a model count as obstacles. Allianz Arena, Chase Center and Michigan Stadium include only scoreboards whose size is backed by a source, and their positions are partly estimated. "No obstruction" does not mean that nothing blocks the view in the real venue. People in front, seats and stand structures are not checked.
 - The players on the field are figures for judging distance and size. Their 1.8 m height is an assumption, and their positions are random each time a venue is opened. A player in front of a point does not change the verdict.
 - Time and weather are only for comparing brightness and contrast. The sun's height, fog density and plan positions of lights are assumptions or estimates, and shadows and roofs are not drawn. Poor visibility in fog does not change the verdict.
-- At night, match lighting is matched to each venue's average illuminance. Sky light and materials add to it, so on-screen brightness is not exactly proportional. Seoul uses a published measurement, Allianz Arena a published main-camera value, and Daegu the K League minimum.
+- At night, match lighting is matched to each venue's average illuminance. Sky light and materials add to it, so on-screen brightness is not exactly proportional. Seoul uses a published measurement, Allianz Arena a published main-camera value, Daegu the K League minimum, and Michigan Stadium the manufacturer's figure. No figure was found for Arthur Ashe Stadium or the Melbourne Cricket Ground, so they borrow Michigan's.
 - Chase Center is indoors, so the court and seating are lit separately from the ceiling. Public documents confirm this method and the height of the ceiling grid. That the lights hang at that height, and the brightness of the two zones, are estimates.
 - Players on the scoreboard are still images of the same figure. The share of the screen they fill (80% for a full body, 90% for an upper body) is an assumption, and the scoreboard's height and depth are estimates, so the angles and ratios shown are estimates too. The screens are not part of the verdict. The real scoreboard has inner screens for courtside seats. They are not in the model, so only the outer screens are compared.
 - The current look direction and field of view do not affect the verdict.
-- Every seat in a real venue currently gets the same verdict: "No obstruction" at Allianz Arena and Chase Center, and "No obstacles to check" in Seoul and Daegu. Verdicts cannot rank seats. The Chase Center result depends on an estimated scoreboard bottom height of 12 m. At 10 m, 574 upper seats would be blocked.
+- Every seat in a real venue currently gets the same verdict: "No obstruction" at Allianz Arena, Chase Center and Michigan Stadium, and "No obstacles to check" at the others. Verdicts cannot rank seats. The Chase Center result depends on an estimated scoreboard bottom height of 12 m. At 10 m, 574 upper seats would be blocked.
 - In the Fictional Oval Stadium, obstacles stand only in front of section A, so just 22 of 1,408 seats are obstructed.
 - Every result is an estimate from a simplified model and does not guarantee the view from a real seat.
 

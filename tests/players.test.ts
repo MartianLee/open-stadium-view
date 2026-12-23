@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { localStadium } from '../src/data/localStadium'
+import { insideField } from '../src/domain/field'
 import { placePlayers } from '../src/domain/players'
+
+const TEAMS = {
+  football: [11, 11],
+  basketball: [5, 5],
+  tennis: [1, 1],
+  americanFootball: [11, 11],
+  cricket: [11, 2], // Fielders and batters
+}
 
 const venues = await Promise.all(
   localStadium.list().map(async ({ id }) => (await localStadium.load(id)).spec),
@@ -12,9 +21,8 @@ describe.each(venues)('$name player placement', (spec) => {
 
   it('both teams have the right number of players for the sport', () => {
     for (const players of layouts) {
-      for (const team of [0, 1]) {
-        expect(players.filter((player) => player.team === team)).toHaveLength(basketball ? 5 : 11)
-      }
+      const sizes = [0, 1].map((team) => players.filter((player) => player.team === team).length)
+      expect(sizes).toEqual(TEAMS[spec.sport])
     }
   })
 
@@ -25,6 +33,15 @@ describe.each(venues)('$name player placement', (spec) => {
       expect(y).toBe(0)
       expect(Math.abs(x)).toBeLessThanOrEqual(maxX)
       expect(Math.abs(z)).toBeLessThanOrEqual(maxZ)
+      expect(insideField(spec, x, z)).toBe(true)
+      if (spec.sport === 'cricket') expect(Math.hypot(Math.abs(x) - 10.06, z)).toBeGreaterThan(0.5)
+    }
+  })
+
+  it('tennis players stay on their own side of the net', () => {
+    if (spec.sport !== 'tennis') return
+    for (const { team, position } of layouts.flat()) {
+      expect(Math.sign(position[0])).toBe(team === 0 ? 1 : -1)
     }
   })
 

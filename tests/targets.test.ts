@@ -1,4 +1,7 @@
 import { expect, it } from 'vitest'
+import { arthurAshe } from '../src/data/arthurAshe'
+import { mcg } from '../src/data/mcg'
+import { michiganStadium } from '../src/data/michiganStadium'
 import { oval } from '../src/data/oval'
 import { getTargets } from '../src/domain/targets'
 
@@ -25,4 +28,13 @@ it('basketball uses the rim centers as goal targets', () => {
 it('goal names use the directions the venue defines', () => {
   const labels = getTargets({ ...oval, goalLabels: { plusX: 'North goal', minusX: 'South goal' } })
   expect(labels.map(({ label }) => label)).toEqual(['Center', 'North goal', 'South goal'])
+})
+
+it('other sports aim at the middle of each baseline, crossbar or wicket', () => {
+  const ends = [arthurAshe, michiganStadium, mcg].map((spec) => getTargets(spec)[1].position)
+  expect(ends[0]).toEqual([11.885, 0, 0]) // Half of 23.77 m
+  expect(ends[1][0]).toBeCloseTo(54.864) // 60 yards
+  expect(ends[1][1]).toBeCloseTo(3.048) // 10 ft
+  expect(ends[2][0]).toBeCloseTo(10.0584) // Half of 22 yards
+  expect(ends[2][1]).toBeCloseTo(0.3556) // Half of 28 inches
 })

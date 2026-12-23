@@ -1,3 +1,5 @@
+import { insideField } from './field'
+import { WICKET } from './targets'
 import type { StadiumSpec, Vec3 } from './types'
 
 export interface Player {
@@ -6,10 +8,16 @@ export interface Player {
   yaw: number // Y rotation of the body direction (radians)
 }
 
-const TEAM_SIZE = { football: 11, basketball: 5 }
+const TEAMS: Record<StadiumSpec['sport'], [number, number]> = {
+  football: [11, 11],
+  basketball: [5, 5],
+  tennis: [1, 1],
+  americanFootball: [11, 11],
+  cricket: [11, 2], // Fielders and batters
+}
 // Basketball hoops stand inside the end lines, so keep that area clear.
-const END_MARGIN = { football: 0.5, basketball: 2.5 }
-const SIDE_MARGIN = 0.5
+const HOOP_MARGIN = 2.5
+const MARGIN = 0.5
 
 /** Picks spots on a 1 m grid without overlap. The same seed always gives the same placement. */
 export function placePlayers(
@@ -17,16 +25,30 @@ export function placePlayers(
   seed: number,
 ): Player[] {
   const random = createRandom(seed)
-  const maxX = Math.floor(field.length / 2 - END_MARGIN[sport])
-  const maxZ = Math.floor(field.width / 2 - SIDE_MARGIN)
+  const maxX = Math.floor(field.length / 2 - (sport === 'basketball' ? HOOP_MARGIN : MARGIN))
+  const maxZ = Math.floor(field.width / 2 - MARGIN)
   const spots: Vec3[] = []
   for (let x = -maxX; x <= maxX; x++) {
-    for (let z = -maxZ; z <= maxZ; z++) spots.push([x, 0, z])
+    for (let z = -maxZ; z <= maxZ; z++) {
+      // The grid already keeps the margin on rectangles, so this only trims the corners of ovals.
+      if (sport === 'cricket') {
+        if (!insideField({ sport, field }, x, z, MARGIN)) continue
+        if (Math.hypot(Math.abs(x) - WICKET.distance, z) <= MARGIN) continue
+      }
+      spots.push([x, 0, z])
+    }
   }
 
-  return Array.from({ length: TEAM_SIZE[sport] * 2 }, (_, index) => {
-    const [position] = spots.splice(Math.floor(random() * spots.length), 1)
-    return { team: index % 2 === 0 ? 0 : 1, position, yaw: random() * 2 * Math.PI }
+  const [first, second] = TEAMS[sport]
+  return Array.from({ length: first + second }, (_, index) => {
+    // Teams take turns until the smaller one is complete.
+    const team = index % 2 === 1 && index < second * 2 ? 1 : 0
+    // Tennis players stay on their own side of the net.
+    const side = team === 0 ? 1 : -1
+    const open = sport === 'tennis' ? spots.filter(([x]) => x * side > 0) : spots
+    const position = open[Math.floor(random() * open.length)]
+    spots.splice(spots.indexOf(position), 1)
+    return { team, position, yaw: random() * 2 * Math.PI }
   })
 }
 

@@ -12,6 +12,7 @@ import {
 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { allianzArena } from '../src/data/allianzArena'
+import { arthurAshe } from '../src/data/arthurAshe'
 import { chaseCenter } from '../src/data/chaseCenter'
 import { daeguImBankPark } from '../src/data/daeguImBankPark'
 import { oval } from '../src/data/oval'
@@ -130,6 +131,7 @@ describe('player figures', () => {
   it.each([
     ['football', oval, 22],
     ['basketball', chaseCenter, 10],
+    ['tennis', arthurAshe, 2],
   ] as const)('a %s venue has two teams in different colors', (_, spec, count) => {
     const { group } = createStadium(spec, generateSeats(spec), 1)
     expect(part(group, 'player-heads').count).toBe(count)

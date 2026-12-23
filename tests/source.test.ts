@@ -47,7 +47,7 @@ describe('localStadium', () => {
         }
       }
       // The goal names and north must agree for the evening sun to be in the west.
-      expect(spec.northTurn, id).toBe(spec.goalLabels.plusX === 'North goal' ? 0.25 : 0.5)
+      expect(spec.northTurn, id).toBe(spec.goalLabels.plusX.startsWith('North') ? 0.25 : 0.5)
     }
   })
 })

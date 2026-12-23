@@ -2,7 +2,7 @@
 
 ## Data contract
 
-These TypeScript interfaces are the reference for the implementation. All lengths are in meters and angles in degrees. The origin is the center of the field, X runs goal to goal, Y is up, and Z points toward the sideline stands at a right angle to X.
+These TypeScript interfaces are the reference for the implementation. All lengths are in meters and angles in degrees. The origin is the center of the field, X runs between the two end targets (goals, hoops, baselines or wickets), Y is up, and Z points toward the sideline stands at a right angle to X.
 
 ```ts
 type Vec3 = [number, number, number]
@@ -81,10 +81,11 @@ interface StadiumSpec {
   name: string
   note: string // Sentence shown in the app about the basis and limits of the model
   research: string | null // Repository path of the research document behind the values. null for fictional venues
-  sport: 'football' | 'basketball'
-  field: { length: number; width: number }
-  goalLabels: { plusX: string; minusX: string } // Goal names that match real directions
+  sport: 'football' | 'basketball' | 'tennis' | 'americanFootball' | 'cricket'
+  field: { length: number; width: number } // Cricket fields are ovals with these diameters.
+  goalLabels: { plusX: string; minusX: string } // Names of the two end targets that match real directions
   northTurn: number // turn of north. Sets the direction of the sun.
+  southern?: boolean // In the southern hemisphere the daytime sun is in the north.
   lighting: MatchLighting
   tiers: TierSpec[]
   defaultFov: number
@@ -112,7 +113,8 @@ The local source reads a seed and generates the seats. A future API would return
 - With `fixed` `seating`, every row has the same number of seats. For N sections, section index i (from 0), M seats per row and seat s (from 1), turn = from + (to − from) × (i + 0.5 + sectionFill × (s − (M+1)/2) / M) / N.
 - With `pitch` `seating`, a row gets as many seats as fit within its section length × sectionFill at the given pitch. Longer back rows get more seats.
 - `ground` `underside` fills the stand down to the ground. `slab` makes it a floating slab above the level below.
-- Basketball goal targets are the rim centers, 3.048 high and 1.6002 inside the end line.
+- The end target depends on the sport. The table under "Selection and camera" lists them.
+- Cricket fields are ovals with the diameters in `field`. Every other field is a rectangle. `src/domain/field.ts` decides whether a point is on the field.
 
 ## Real venue models
 
@@ -133,7 +135,15 @@ In the overview, the camera fits the pitch and all the stands in view. Rotation 
 
 "Choose section on map" in the form opens a map of the sections seen from above. `src/domain/sectionMap.ts` builds the outlines from the same plan curves as the seats, and the UI only draws them. Right is +X and down is +Z, matching the overview. Where levels overlap, the upper level is drawn on top. Pressing a section changes the section in the form, and a row or seat the section lacks snaps to the nearest value. The current seat stays the same until "View from seat" is pressed. The map does not use ticket sellers' seating charts or show availability.
 
-Selecting a seat saves the overview camera position and the control target and turns OrbitControls off. The camera moves to position and applies lookAt. The look direction can switch between the center and both goals: the middle of the goal at [±length/2, 1.22, 0] in football, and the rim center at [±(length/2 − 1.6002), 3.048, 0] in basketball. The field of view can be set from 35° to 90°, and the projection matrix is updated. Returning to the overview restores its camera and controls.
+Selecting a seat saves the overview camera position and the control target and turns OrbitControls off. The camera moves to position and applies lookAt. The look direction can switch between the center and the two end targets. The field of view can be set from 35° to 90°, and the projection matrix is updated. Returning to the overview restores its camera and controls.
+
+| Sport | End target | Position |
+|---|---|---|
+| Football | Middle of the goal | [±length/2, 1.22, 0] |
+| Basketball | Center of the rim | [±(length/2 − 1.6002), 3.048, 0] |
+| Tennis | Middle of the baseline | [±length/2, 0, 0] |
+| American football | Middle of the crossbar | [±length/2, 3.048, 0] |
+| Cricket | Middle of the wicket | [±10.0584, 0.3556, 0] |
 
 ## Address and sharing
 
@@ -161,7 +171,7 @@ These settings compare the same seat under different conditions. Time is day, ev
 | Evening | West, 10° | 0.6 | 0.8 | 50% |
 | Night | None | 0 | 0.25 | 100% |
 
-- `northTurn` sets the sun's direction. Cloudy, rain and fog multiply the sun's intensity by 0.35, 0.2 and 0.15.
+- `northTurn` sets the sun's direction. In venues marked `southern`, the daytime sun is in the north. Cloudy, rain and fog multiply the sun's intensity by 0.35, 0.2 and 0.15.
 - Match lighting uses the representative lights in `lighting`. Divide the field into 5 × 5 cells, sum weight × height ÷ distance³ over the lights at each cell center, and call the average K. A light's intensity is horizontalLux × weight ÷ K × output × (2 ÷ 1500). For match lighting alone, the ratio between venues equals the ratio of their average illuminance, and 1500 lux is intensity 2. Sky light and materials also add to on-screen brightness, so its ratio differs.
 - Indoor venues have `lighting.indoor` and light two zones regardless of time and weather. The court zone hangs the representative lights at the ceiling grid and uses the formula above. The seating zone is treated as light spread over the whole ceiling, with no sun and a sky intensity of seatingLux × (2 ÷ 1500). This light also reaches the court. The lamp array on the ceiling is only a display that gives off no light, and it is hidden in the overview so it does not cover the court.
 - Match lights are SpotLights that fall off with distance squared. They fully light the four corners of the field and fade beyond them. A sphere marks each light's position. Shadows are not computed, so roofs and stands do not block the sun.
