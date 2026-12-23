@@ -7,7 +7,7 @@ import {
   ShapeUtils,
   Vector2,
 } from 'three'
-import { groundedFrom, planPoint, sampleTurns } from '../domain/plan'
+import { arcAt, groundedFrom, planPoint, sampleTurns } from '../domain/plan'
 import type { PlanSpec, TierSpec } from '../domain/types'
 
 const SEGMENTS_PER_TURN = 256
@@ -27,7 +27,9 @@ export function createStand(tier: TierSpec, tiers: TierSpec[]): Mesh {
   const positions: number[] = []
   for (const turn of turns) {
     for (const { x: depth, y } of profile) {
-      const point = planPoint(tier.plan, turn, depth)
+      // Behind a sloped end, the surplus samples of a row meet on the slope.
+      const arc = arcAt(tier, depth)
+      const point = planPoint(tier.plan, Math.min(arc.to, Math.max(arc.from, turn)), depth)
       positions.push(point.x, y, point.z)
     }
   }
@@ -46,8 +48,20 @@ export function createStand(tier: TierSpec, tiers: TierSpec[]): Mesh {
   if (to - from < 1 - 1e-9) {
     // Close both ends of a stand that does not go all the way around.
     const last = (turns.length - 1) * profile.length
-    for (const [a, b, c] of ShapeUtils.triangulateShape(profile, [])) {
-      indices.push(a, b, c, last + a, last + b, last + c)
+    for (const [end, start] of [['from', 0], ['to', last]] as const) {
+      if (tier.trim?.end === end) {
+        // A sloped end is not flat, so it is closed step by step down to the ground.
+        for (let i = 0; i < tier.rows * 2 - 1; i++) {
+          const base = positions.length / 3
+          for (const vertex of [start + i, start + i + 1]) {
+            const [x, y, z] = positions.slice(vertex * 3, vertex * 3 + 3)
+            positions.push(x, y, z, x, 0, z)
+          }
+          indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2)
+        }
+      } else {
+        for (const [a, b, c] of ShapeUtils.triangulateShape(profile, [])) indices.push(start + a, start + b, start + c)
+      }
     }
   }
 

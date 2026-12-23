@@ -166,12 +166,14 @@ it('measures the hidden share on the raised ring in a sumo hall, not on the grou
 
 describe('people and stands together', () => {
   // Rays against a whole stand are slow, so these take a few seats high up in a deep level.
-  const list = generateSeats(tottenhamHotspur)
-  const stands = tottenhamHotspur.tiers.map((tier) => createStand(tier, tottenhamHotspur.tiers))
+  // Without the sloped ends of the south stand, the side stands hide part of the pitch from its ends.
+  const spec = { ...tottenhamHotspur, tiers: tottenhamHotspur.tiers.map((tier) => ({ ...tier, trim: undefined })) }
+  const list = generateSeats(spec)
+  const stands = spec.tiers.map((tier) => createStand(tier, spec.tiers))
   const high = [seatOf('tottenham-hotspur-1SW1-61-1', list), ...[0.4, 0.8].map((at) => list[Math.floor(list.length * at)])]
 
   it('finds what a stand hides like a test against all of its faces', () => {
-    const points = sampleField(tottenhamHotspur, 40).map(([x, z]): Vec3 => [x, 0, z])
+    const points = sampleField(spec, 40).map(([x, z]): Vec3 => [x, 0, z])
     const all: boolean[] = []
     for (const { id, position } of high) {
       const expected = points.map((point) => findBlocker(position, point, stands) !== null)
@@ -183,8 +185,8 @@ describe('people and stands together', () => {
 
   it('does not blame people for what a stand hides anyway', () => {
     const [seat] = high
-    const alone = createCrowd(tottenhamHotspur, list).show(seat, 'full')!.fieldHidden
-    const { fieldHidden } = createCrowd(tottenhamHotspur, list, stands).show(seat, 'full')!
+    const alone = createCrowd(spec, list).show(seat, 'full')!.fieldHidden
+    const { fieldHidden } = createCrowd(spec, list, stands).show(seat, 'full')!
     expect(fieldHidden).toBeGreaterThan(0)
     expect(fieldHidden).toBeLessThan(alone / 2)
   })

@@ -2,7 +2,7 @@ import { Mesh, Raycaster, Vector3 } from 'three'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { generateSeats } from '../src/domain/generateSeats'
 import { insideField } from '../src/domain/field'
-import { groundedFrom, planPoint } from '../src/domain/plan'
+import { arcAt, groundedFrom, planPoint } from '../src/domain/plan'
 import { getTargets } from '../src/domain/targets'
 import type { Seat, StadiumSpec } from '../src/domain/types'
 import { createStadium } from '../src/scene/createStadium'
@@ -84,7 +84,7 @@ export function describeVenue(spec: StadiumSpec, { capacity, tolerance }: Expect
       const open = spec.tiers.flatMap((tier, index) => {
         // Nothing to fill where a lower level reaches farther out. tests/stands.test.ts lists those levels.
         if (tier.underside === 'slab' && groundedFrom(tier, spec.tiers) === null) return []
-        const { from, to } = tier.arc
+        const { from, to } = arcAt(tier, tier.rows * tier.rowDepth) // A sloped end is shortest at the back.
         return [0.02, 0.3, 0.5, 0.7, 0.98].flatMap((share) => {
           const turn = from + (to - from) * share
           const back = (tier.rows - 0.5) * tier.rowDepth

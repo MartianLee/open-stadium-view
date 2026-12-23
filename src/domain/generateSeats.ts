@@ -1,5 +1,5 @@
 import { fieldHeight } from './field'
-import { measureArc, planPoint } from './plan'
+import { arcAt, measureArc, planPoint } from './plan'
 import type { Seat, StadiumSpec, TierSpec } from './types'
 
 /** Creates seats in level → section → row → seat number order. */
@@ -13,7 +13,9 @@ export function generateSeats(spec: StadiumSpec): Seat[] {
       for (let row = 1; row <= tier.rows; row++) {
         const depth = (row - 1) * tier.rowDepth
         const eyeY = tier.baseHeight + (row - 1) * tier.rise + tier.eyeHeight
-        rowTurns(tier, from, from + sectionTurn, depth).forEach((turn, seatIndex) => {
+        const arc = arcAt(tier, depth)
+        const [start, end] = [Math.max(from, arc.from), Math.min(from + sectionTurn, arc.to)]
+        rowTurns(tier, start, end, depth).forEach((turn, seatIndex) => {
           const seat = seatIndex + 1
           const { x, z, yaw } = planPoint(tier.plan, turn, depth)
           seats.push({

@@ -7,7 +7,7 @@ import { oval } from '../src/data/oval'
 import { tottenhamHotspur } from '../src/data/tottenhamHotspur'
 import { generateSeats } from '../src/domain/generateSeats'
 import { createStadium } from '../src/scene/createStadium'
-import { groundedFrom } from '../src/domain/plan'
+import { groundedFrom, planPoint } from '../src/domain/plan'
 import { createStand } from '../src/scene/stands'
 
 const seats = generateSeats(oval)
@@ -96,7 +96,7 @@ describe('groundedFrom', () => {
     // Level 1 is 24 m deep, and levels 2, 3 and 4 start 18, 22 and 26 m behind its front.
     expect(from(tottenhamHotspur, '2E')).toBeCloseTo(24 - 18.4)
     expect(from(tottenhamHotspur, '3E')).toBeCloseTo(26 - 22.4)
-    expect(from(tottenhamHotspur, '4E')).toBeCloseTo(30 - 26.4)
+    expect(from(tottenhamHotspur, '4E')).toBeCloseTo(29.2 - 26.4)
   })
 
   it('is the whole stand when nothing is below, and none of it when a lower level reaches farther out', () => {
@@ -114,5 +114,55 @@ describe('groundedFrom', () => {
       }
     }
     expect(floating).toEqual(['chase-center S'])
+  })
+})
+
+describe.each(['from', 'to'] as const)('a stand whose %s end slopes back', (end) => {
+  const tier: TierSpec = {
+    id: 'sloped',
+    plan: { kind: 'roundedRect', halfX: 58, halfZ: 42, cornerRadius: 5 },
+    arc: { from: 0.02, to: 0.12 },
+    sections: ['A', 'B'],
+    sectionFill: 0.9,
+    seating: { kind: 'pitch', pitch: 0.5 },
+    rows: 20,
+    rowDepth: 0.8,
+    baseHeight: 1,
+    rise: 0.5,
+    eyeHeight: 1.2,
+    underside: 'ground',
+    trim: { end, row: 8, share: 0.5 },
+  }
+  const stand = createStand(tier, [tier])
+  const own = generateSeats({ ...oval, tiers: [tier] })
+  const [outer, inner] = end === 'from' ? ['A', 'B'] : ['B', 'A']
+  const row = (section: string, number: number) => own.filter((seat) => seat.section === section && seat.row === number)
+
+  it('loses seats only behind the given row and only in the outer section', () => {
+    expect(row(outer, 8)).toHaveLength(row(inner, 8).length)
+    expect(row(outer, 14).length).toBeLessThan(row(outer, 8).length)
+    expect(row(outer, 20)).toHaveLength(Math.floor(row(inner, 20).length / 2))
+  })
+
+  it('keeps a floor under every seat and nothing beyond the slope', () => {
+    for (const { position: [x, y, z] } of own) {
+      const hit = new Raycaster(new Vector3(x, 50, z), down).intersectObject(stand)[0]
+      expect(hit?.point.y).toBeCloseTo(y - 1.2)
+    }
+    const { from, to } = tier.arc
+    const { x, z } = planPoint(tier.plan, end === 'from' ? from + 0.01 : to - 0.01, 19 * tier.rowDepth)
+    expect(new Raycaster(new Vector3(x, 50, z), down).intersectObject(stand)).toEqual([])
+  })
+
+  it('is closed along the slope', () => {
+    const { from, to } = tier.arc
+    const turn = end === 'from' ? from + 0.01 : to - 0.01
+    const middle = planPoint(tier.plan, (from + to) / 2, 19 * tier.rowDepth)
+    const outside = planPoint(tier.plan, turn, 19 * tier.rowDepth)
+    for (const height of [0.5, 3, 8]) {
+      const origin = new Vector3(outside.x, height, outside.z)
+      const direction = new Vector3(middle.x - outside.x, 0, middle.z - outside.z).normalize()
+      expect(new Raycaster(origin, direction, 0, 12).intersectObject(stand).length).toBeGreaterThan(0)
+    }
   })
 })

@@ -48,6 +48,9 @@ export interface TierSpec {
   rise: number
   eyeHeight: number
   underside: 'ground' | 'slab' // Filled down to the ground, or open above the level below and filled only behind it.
+  // One end of the block slopes back: rows behind `row` get shorter, until the last row has lost `share` of the
+  // outer section's width. Only for ground levels with seats at a fixed pitch.
+  trim?: { end: 'from' | 'to'; row: number; share: number }
 }
 
 /** Indoor venues light the court and seating separately from the ceiling. Time and weather have no effect. */

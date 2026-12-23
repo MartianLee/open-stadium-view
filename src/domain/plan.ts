@@ -131,6 +131,14 @@ export function sampleTurns(plan: PlanSpec, from: number, to: number, count: num
   return turns.filter((turn, i) => i === 0 || turn - turns[i - 1] > 1e-9)
 }
 
+/** Span of a block at a depth. It is shorter than the block's arc behind a sloped end. */
+export function arcAt({ arc, sections, rows, rowDepth, trim }: TierSpec, depth: number) {
+  if (!trim) return arc
+  const progress = (depth / rowDepth + 1 - trim.row) / (rows - trim.row)
+  const lost = ((arc.to - arc.from) / sections.length) * trim.share * Math.min(1, Math.max(0, progress))
+  return trim.end === 'from' ? { from: arc.from + lost, to: arc.to } : { from: arc.from, to: arc.to - lost }
+}
+
 /** Distance between neighboring seats in the first row. */
 export function seatSpacing({ plan, arc, sections, sectionFill, seating }: TierSpec) {
   if (seating.kind === 'pitch') return seating.pitch

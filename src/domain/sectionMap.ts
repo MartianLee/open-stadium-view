@@ -1,5 +1,5 @@
 import { fieldOutline } from './field'
-import { planPoint, sampleTurns } from './plan'
+import { arcAt, planPoint, sampleTurns } from './plan'
 import type { StadiumSpec } from './types'
 
 type Point = [number, number]
@@ -54,15 +54,19 @@ function longestRun(front: number, back: number, visible: (depth: number) => boo
 /** Builds section outlines from the same plan curves as the seats. Upper levels come later and draw on top where they overlap. */
 export function sectionMap(spec: StadiumSpec): SectionMap {
   const heights = [...new Set(spec.tiers.map(({ baseHeight }) => baseHeight))].sort((a, b) => a - b)
-  const drafts = spec.tiers.flatMap(({ plan, arc, sections, rows, rowDepth, baseHeight }) => {
+  const drafts = spec.tiers.flatMap((tier) => {
+    const { plan, arc, sections, rows, rowDepth, baseHeight, trim } = tier
     const level = heights.indexOf(baseHeight)
     const width = (arc.to - arc.from) / sections.length
     const samples = Math.max(MIN_SAMPLES, Math.ceil(width * SAMPLES_PER_LAP))
     // Eyes sit mid-row, so extend half a row before the first row and after the last.
     const front = -rowDepth / 2
     const back = (rows - 0.5) * rowDepth
+    // A sloped end bends where it starts and curves around a corner, so it needs a point per row.
+    const slope = trim ? Array.from({ length: rows - trim.row + 1 }, (_, i) => (trim.row - 1 + i) * rowDepth) : []
     const at = (turn: number, depth: number): Point => {
-      const { x, z } = planPoint(plan, turn, depth)
+      const { from, to } = arcAt(tier, depth)
+      const { x, z } = planPoint(plan, Math.min(to, Math.max(from, turn)), depth)
       return [x, z]
     }
     return sections.map((section, index) => {
@@ -73,7 +77,9 @@ export function sectionMap(spec: StadiumSpec): SectionMap {
         level,
         outline: [
           ...turns.map((turn) => at(turn, front)),
+          ...slope.map((depth) => at(from + width, depth)),
           ...turns.map((turn) => at(turn, back)).reverse(),
+          ...slope.map((depth) => at(from, depth)).reverse(),
         ],
         front,
         back,

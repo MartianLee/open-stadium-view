@@ -5,6 +5,7 @@ const field = { length: 105, width: 68 } // Confirmed
 const setback = 7.97 // Confirmed for the east, north and west sides
 const southSetback = 4.985 // Confirmed
 const rowDepth = 0.8 // Estimated
+const southRowDepth = 0.75 // Estimated, so that the south stand holds its 17,500 seats without its cut-off ends
 const corner = 8 // Estimated corner radius of the front edge
 
 // Share of a corner left without seats where levels at different heights meet. Estimated; without it
@@ -14,16 +15,26 @@ const GAP = 0.11
 type Side = 'E' | 'NE' | 'N' | 'NW' | 'W' | 'SW' | 'S' | 'SE'
 // From +Z (east) toward +X (north)
 const order: Side[] = ['E', 'NE', 'N', 'NW', 'W', 'SW', 'S', 'SE']
-const slope = (angle: number) => rowDepth * Math.tan((angle * Math.PI) / 180)
+const slope = (angle: number, depth = rowDepth) => depth * Math.tan((angle * Math.PI) / 180)
 
 function stands(
   level: number,
   start: number,
   sides: Array<[side: Side, sections: number, rows: number]>,
   profile: Pick<TierSpec, 'baseHeight' | 'rise' | 'sectionFill'>,
-  { goalSetback = setback, gaps = {} }: { goalSetback?: number; gaps?: Partial<Record<Side, 'start' | 'end'>> } = {},
+  {
+    goalSetback = setback,
+    gaps = {},
+    rowDepth: depth = rowDepth,
+    trims = {},
+  }: {
+    goalSetback?: number
+    gaps?: Partial<Record<Side, 'start' | 'end'>>
+    rowDepth?: number
+    trims?: Partial<Record<Side, TierSpec['trim']>>
+  } = {},
 ): TierSpec[] {
-  const d = start + rowDepth / 2 // The eye is in the middle of the row.
+  const d = start + depth / 2 // The eye is in the middle of the row.
   const plan = {
     kind: 'roundedRect' as const,
     halfX: field.length / 2 + goalSetback + d, // Calculated
@@ -48,9 +59,10 @@ function stands(
       ...profile,
       seating: { kind: 'pitch', pitch: 0.5 }, // Estimated
       rows,
-      rowDepth,
+      rowDepth: depth,
       eyeHeight: 1.2, // Estimated
       underside: level === 1 ? 'ground' : 'slab',
+      trim: trims[side],
     }
   })
 }
@@ -84,12 +96,18 @@ export const tottenhamHotspur: StadiumSpec = {
       rise: slope(22),
       sectionFill: 0.86,
     }),
-    // One level that wraps around the south end. The angle is confirmed.
-    ...stands(1, 0, [['SW', 3, 61], ['S', 7, 61], ['SE', 3, 61]], {
+    // One level that wraps around the south end. The angle is confirmed. Photos show that its ends slope back
+    // above the walkway, which is level with the second level beside it. How far they do is estimated.
+    ...stands(1, 0, [['SW', 3, 65], ['S', 7, 65], ['SE', 3, 65]], {
       baseHeight: 1,
-      rise: slope(34),
+      rise: slope(34, southRowDepth),
       sectionFill: 0.92,
-    }, { goalSetback: southSetback, gaps: { SW: 'start', SE: 'end' } }),
+    }, {
+      goalSetback: southSetback,
+      gaps: { SW: 'start', SE: 'end' },
+      rowDepth: southRowDepth,
+      trims: { SW: { end: 'from', row: 22, share: 0.65 }, SE: { end: 'to', row: 22, share: 0.65 } },
+    }),
     // Two shallow premium levels on the long sides, and one deeper level in the north.
     ...stands(2, 18, [['E', 9, 10], ['W', 9, 10]], { baseHeight: 11.5, rise: slope(29), sectionFill: 0.86 }),
     ...stands(2, 18, [['NE', 3, 14], ['N', 6, 14], ['NW', 3, 14]], {
@@ -97,7 +115,8 @@ export const tottenhamHotspur: StadiumSpec = {
       rise: slope(31),
       sectionFill: 0.86,
     }, { gaps: { NE: 'start', NW: 'end' } }),
-    ...stands(3, 22, [['E', 9, 10], ['W', 9, 10]], { baseHeight: 16.6, rise: slope(33), sectionFill: 0.86 }),
+    // A tenth row would lie so far under the upper level that a third of the pitch is hidden.
+    ...stands(3, 22, [['E', 9, 9], ['W', 9, 9]], { baseHeight: 16.6, rise: slope(33), sectionFill: 0.86 }),
     ...stands(4, 26, [['E', 9, 23], ['NE', 4, 25], ['N', 6, 25], ['NW', 4, 25], ['W', 9, 22]], {
       baseHeight: 21.9,
       rise: slope(35),
