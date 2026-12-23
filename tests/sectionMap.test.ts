@@ -34,6 +34,16 @@ describe.each(localStadium.list())('$name section map', ({ id }) => {
     }
   })
 
+  it('names sit on the part of a section that upper levels leave visible', async () => {
+    const { spec } = await localStadium.load(id)
+    const { sections } = sectionMap(spec)
+    const covered = sections.filter(({ label }, index) =>
+      sections.slice(index + 1).some(({ outline }) => contains(outline, label)),
+    )
+    expect(covered.map(({ section }) => section)).toEqual([])
+    for (const { section, size } of sections) expect(size.depth, section).toBeGreaterThanOrEqual(1) // Chase Center's boxes have one row.
+  })
+
   it('outlines stay within the map and do not overlap the field', async () => {
     const { spec } = await localStadium.load(id)
     const { sections, halfWidth, halfHeight, field } = sectionMap(spec)
