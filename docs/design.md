@@ -138,13 +138,28 @@ These are simplified models built from public figures and estimates. Each venue'
 - With d = (r−1) × rowDepth, the position is [(radiusX+d)sinθ, baseHeight+(r−1)rise+eyeHeight, (radiusZ+d)cosθ]. Seat meshes sit below the eye.
 - IDs have the form `stadiumId-section-row-seat`. For example, the eye position of `oval-A-1-6` is [0, 2.2, 54]. The default lookAt is [0, 0, 0].
 
+## Screen layout
+
+On screens wider than 768 px, a 320 px panel sits beside the 3D scene. On narrower screens the scene takes the top half and the panel the bottom half. The panel scrolls on its own, so opening details never resizes the scene.
+
+The seat ID alone decides what the panel shows. There is no separate mode.
+
+| | Overview | View from a seat |
+|---|---|---|
+| Open | Country, venue, "Choose section on map", seat form | "Back to overview", "Copy link", seat name, verdict card, "Previous seat" and "Next seat", look direction, field of view, "Copy result" |
+| Folded | Lighting and weather, model details and sources | Limits and distances inside the card, scoreboard comparison, "Change seat or venue", lighting and weather, model details and sources |
+
+The seat form is the same element in both views, so values that were not submitted survive folding and going back. When the control that was used disappears, the focus moves to the seat name or, in the overview, to "View from seat".
+
 ## Selection and camera
 
-In the overview, the camera fits the pitch and all the stands in view. Rotation and zoom are allowed. Pointer coordinates are normalized to the canvas, and the instanceId of the seat InstancedMesh is converted to a seat ID. The end of a drag is not a click. Seats behind stands, rails, pillars and goals are not picked, but seats behind the scoreboard can be, because it is see-through in the overview. "View from seat" in the section, row and seat form calls the same selection function.
+In the overview, the camera fits the pitch and all the stands in view. Rotation and zoom are allowed. Pointer coordinates are normalized to the canvas, and the instanceId of the seat InstancedMesh is converted to a seat ID. The end of a drag is not a click. Seats behind stands, rails, pillars and goals are not picked, but seats behind the scoreboard can be, because it is see-through in the overview. "View from seat" in the section, row and seat form calls the same selection function. A click that hits no seat shows a short message, but a drag or pinch does not.
 
-"Choose section on map" in the form opens a map of the sections seen from above. `src/domain/sectionMap.ts` builds the outlines from the same plan curves as the seats, and the UI only draws them. Right is +X and down is +Z, matching the overview. Where levels overlap, the upper level is drawn on top. Pressing a section changes the section in the form, and a row or seat the section lacks snaps to the nearest value. The current seat stays the same until "View from seat" is pressed. The map does not use ticket sellers' seating charts or show availability.
+"Choose section on map" in the form opens a map of the sections seen from above. `src/domain/sectionMap.ts` builds the outlines from the same plan curves as the seats, and the UI only draws them. Right is +X and down is +Z, matching the overview. Where levels overlap, the upper level is drawn on top. Pressing a section changes the section in the form, and a row or seat the section lacks snaps to the nearest value, which the form then reports. The current seat stays the same until "View from seat" is pressed. The map zooms from 100% to 400% in a scrollable area. Names that would be too small to read are hidden until the map is zoomed in, and the header always names the section under the pointer or focus. The map does not use ticket sellers' seating charts or show availability.
 
 Selecting a seat saves the overview camera position and the control target and turns OrbitControls off. The camera moves to position and applies lookAt. The look direction can switch between the center and the two end targets. The field of view can be set from 35° to 90°, and the projection matrix is updated. Returning to the overview restores its camera and controls.
+
+"Previous seat" and "Next seat" move by seat number within the same section and row and stop at both ends (`src/domain/neighborSeats.ts`). They keep the look direction and field of view, so neighboring seats can be compared. Every other way into a seat, including the back button, starts from the defaults.
 
 | Sport | End target | Position |
 |---|---|---|
@@ -164,6 +179,7 @@ The address holds the view state so the same seat can be opened again. It looks 
 - Changing the venue or seat adds a history entry. Changing only the time or weather edits the current entry.
 - An unknown seat or venue is reported as not found, not replaced with a similar one.
 - Look direction, field of view, scoreboard framing and the random player placement are left out. None of them affects the verdict.
+- "Copy link" puts only the address of this view on the clipboard. If the clipboard is unavailable, both copy buttons show the text to copy by hand.
 - "Copy result" turns the `SeatReport` into text and puts the verdict, distances, limits, research document and address on the clipboard. Nothing is sent elsewhere.
 
 `scripts/seat.mjs` builds reports from the same data and `inspectSeat` without a browser. It loads the app's TypeScript through Vite and opens no port.
@@ -216,4 +232,4 @@ The result is a single `SeatReport` shared by the app, the status message, the c
 | `clear` No obstruction | Obstacles were checked and every target is open. Shows the number of obstacles checked. |
 | `no-obstacles` No obstacles to check | The model has no obstacles. This does not mean nothing blocks the view. |
 
-Every sentence that gives a verdict also says it is an estimate. The current look direction and field of view do not affect the verdict. It does not guarantee that players, crowds or real structures leave the view clear.
+The verdict card always has "Estimate" in its title. Its short reasons, distances and results come from `src/domain/seatReport.ts`, like the status message and the copied text, and the full limits are in its details. The status message and the copied text give the limits with the verdict. The current look direction and field of view do not affect the verdict. It does not guarantee that players, crowds or real structures leave the view clear.

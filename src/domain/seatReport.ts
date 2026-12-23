@@ -33,7 +33,7 @@ export const VERDICT_LABEL: Record<Verdict, string> = {
 export const LIMITS =
   'An estimate that checks only three points: the center and one target at each end of the field. People in front, player figures, structures missing from the model, lighting and weather are not considered.'
 
-export const seatName = ({ section, row, number }: SeatReport['seat']) =>
+export const seatName = ({ section, row, number }: Omit<SeatReport['seat'], 'id'>) =>
   `Section ${section}, Row ${row}, Seat ${number}`
 
 /** Explains the verdict as a list of sentences. */
@@ -47,6 +47,33 @@ export function explainVerdict({ verdict, checkedObstacles, targets }: SeatRepor
   return targets.flatMap(({ label, obstacle }) =>
     obstacle ? [`${label}: blocked by ${obstacle.name}`] : [],
   )
+}
+
+/** Title of the verdict card. Always says it is an estimate, in case nothing else is read. */
+export const verdictTitle = ({ verdict }: SeatReport) => `Estimate · ${VERDICT_LABEL[verdict]}`
+
+/** Short reasons for the verdict card. The full limits and distances are in its details. */
+export function summarizeVerdict(report: SeatReport): string[] {
+  return [
+    ...(report.verdict === 'clear'
+      ? ['No modeled obstacle blocks the three checked points.']
+      : explainVerdict(report)),
+    ...(report.stadium.model === 'approximate'
+      ? ['Simplified model. The real view may differ.']
+      : []),
+  ]
+}
+
+/** Distance to each point and whether it is blocked. Gives no result when there was nothing to check. */
+export function describeTargets({ verdict, targets }: SeatReport) {
+  return targets.map(({ id, label, distance, obstacle }) => {
+    const result = obstacle ? `, blocked by ${obstacle.name}` : ', not blocked'
+    return {
+      id,
+      label,
+      result: `${distance.toFixed(1)} m${verdict === 'no-obstacles' ? '' : result}`,
+    }
+  })
 }
 
 /** For screen readers. The verdict comes first and the limits last, so it can be interrupted. */

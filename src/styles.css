@@ -9,13 +9,23 @@
 }
 
 body {
+  --control: 40px;
+  --control-text: 0.875rem;
   margin: 0;
+  font-size: 0.875rem;
 }
 
 main {
-  position: relative;
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
+}
+
+.stage {
+  position: relative;
+  grid-area: 1 / 2;
+  min-height: 0;
 }
 
 .viewer {
@@ -30,18 +40,37 @@ main {
   touch-action: none;
 }
 
-.sidebar {
+/* Must not catch clicks or drags meant for the scene. */
+.notice {
   position: absolute;
-  top: 16px;
+  right: 16px;
+  bottom: 16px;
   left: 16px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #17212b;
+  color: #fff;
+  pointer-events: none;
+}
+
+.notice:empty {
+  padding: 0;
+}
+
+.sidebar {
+  position: relative;
+  grid-area: 1 / 1;
   display: grid;
+  align-content: start;
   gap: 12px;
-  width: min(280px, calc(100% - 32px));
-  max-height: calc(100% - 32px);
+  min-height: 0;
   overflow-y: auto;
-  padding: 16px;
-  border-radius: 12px;
-  background: rgb(255 255 255 / 92%);
+  padding: 12px 16px 16px;
+  border-right: 1px solid #d5dce3;
+  background: #fff;
+  overflow-wrap: anywhere;
 }
 
 h1,
@@ -52,6 +81,7 @@ p {
 
 h1 {
   font-size: 1.125rem;
+  line-height: 1.5rem;
 }
 
 .sidebar header {
@@ -60,49 +90,105 @@ h1 {
   justify-content: space-between;
 }
 
+/* A 44px target around the 22px icon, lined up with the edge of the panel. */
 .sidebar header a {
   display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -4px -11px -4px 0;
   color: inherit;
 }
 
 h2 {
-  font-size: 1rem;
+  width: fit-content;
+  text-wrap: balance;
+  font-size: 1.25rem;
+  line-height: 1.625rem;
 }
 
-.card {
+h2:focus-visible {
+  outline-offset: 0;
+}
+
+.seat-panel,
+.picker,
+.fields {
   display: grid;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid #d5dce3;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
 
+.pair,
 .environment {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
+.pair > :is(p, textarea),
 .environment .hint {
   grid-column: 1 / -1;
 }
 
 .picker {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 12px 8px;
 }
 
-.picker button {
+.picker > :is(button, p) {
   grid-column: 1 / -1;
 }
 
-ul {
-  margin: 4px 0 0;
-  padding-left: 18px;
+/* Takes no space while empty but stays in the page, so screen readers notice new text. */
+.message:empty {
+  position: absolute;
+}
+
+summary {
+  padding: 4px 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+details[open] > summary {
+  margin-bottom: 4px;
+}
+
+dl {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+dd {
+  margin: 0;
+  text-align: right;
 }
 
 .verdict {
   padding: 8px 12px;
   border-radius: 6px;
-  font-size: 0.875rem;
+}
+
+.verdict strong {
+  display: block;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.verdict summary {
+  padding-bottom: 0;
+}
+
+.verdict dl {
+  margin-bottom: 8px;
 }
 
 .verdict.blocked {
@@ -122,53 +208,65 @@ ul {
 
 .looks {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  font-size: 0.8125rem;
-}
-
-.framings {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-.scoreboard-sample {
-  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  font-size: 0.875rem;
 }
 
-.scoreboard-sample dl {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px 8px;
-  margin: 0;
+.looks .wide {
+  grid-column: 1 / -1;
 }
 
-.scoreboard-sample dd {
-  margin: 0;
-  text-align: right;
+.scoreboard-sample > * + * {
+  margin-top: 8px;
 }
 
-.looks button[aria-pressed='true'],
-.scoreboard-sample > button[aria-pressed='true'] {
+/* The thicker border keeps the pressed state from depending on color alone. */
+button[aria-pressed='true'] {
   border-color: #1f5fae;
   background: #e3eefb;
+  box-shadow: inset 0 0 0 1px #1f5fae;
+}
+
+button[aria-disabled='true'] {
+  border-color: #d5dce3;
+  background: #f3f5f7;
+  color: #52606d;
+  cursor: default;
 }
 
 label {
   display: grid;
-  gap: 4px;
-  font-size: 0.8125rem;
+  gap: 2px;
+}
+
+.fov input {
+  width: 100%;
+  height: var(--control);
+  margin: 0;
 }
 
 select,
 button {
-  min-height: 36px;
-  border: 1px solid #a9b4bf;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control);
+  padding: 0 8px;
+  border: 1px solid #7a8998;
   border-radius: 6px;
   background: #fff;
   color: inherit;
   font: inherit;
+  font-size: var(--control-text);
+}
+
+button {
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+:focus-visible {
+  outline: 3px solid #174c91;
+  outline-offset: 2px;
 }
 
 button {
@@ -188,6 +286,7 @@ button[type='submit'] {
   border: 0;
   border-radius: 12px;
   color: inherit;
+  --map-height: calc(100dvh - 166px);
 }
 
 .section-map::backdrop {
@@ -196,19 +295,47 @@ button[type='submit'] {
 
 .section-map header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.section-map header p {
+  flex: 1;
 }
 
 .section-map header button {
+  width: auto;
   padding: 0 16px;
 }
 
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zoom button {
+  width: auto;
+  min-width: var(--control);
+}
+
+.zoom span {
+  min-width: 5ch;
+  text-align: center;
+}
+
+.map-area {
+  display: grid;
+  height: max(200px, var(--map-height));
+  margin: 8px 0;
+  overflow: auto;
+}
+
+/* Auto margins center a small map and still let a large one scroll to every edge. */
 .section-map svg {
   display: block;
-  width: 100%;
-  max-height: calc(100dvh - 150px);
-  margin: 8px 0;
+  margin: auto;
 }
 
 .section-map text {
@@ -257,21 +384,13 @@ button[type='submit'] {
   fill: #fff;
 }
 
-.copy-report button,
-.copy-report textarea {
+textarea {
   width: 100%;
-}
-
-.copy-report textarea {
-  box-sizing: border-box;
   font: inherit;
-  font-size: 0.8125rem;
 }
 
-.seat-id,
 .hint {
   color: #52606d;
-  font-size: 0.8125rem;
 }
 
 a {
@@ -291,23 +410,65 @@ a {
   white-space: nowrap;
 }
 
-/* On narrow screens, place the panel below the scene so it does not cover the center of the view. */
-@media (max-width: 640px) {
-  main {
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+.for-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .for-mouse {
+    display: none;
   }
 
-  .viewer {
-    position: relative;
-    inset: auto;
+  .for-touch {
+    display: inline;
+  }
+}
+
+/* On narrow screens, stack the scene and the panel at fixed heights, so opening details does not resize the scene. */
+@media (max-width: 768px) {
+  body {
+    --control: 44px;
+    --control-text: 1rem;
+  }
+
+  main {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage {
+    grid-area: 1 / 1;
   }
 
   .sidebar {
-    position: static;
-    width: 100%;
-    max-height: 50dvh;
-    border-radius: 0;
-    background: #fff;
+    grid-area: 2 / 1;
+    gap: 8px;
+    padding-block: 8px;
+    border-right: 0;
+  }
+
+  .seat-panel,
+  .picker,
+  .fields {
+    gap: 8px;
+  }
+
+  h2 {
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+
+  /* The zoom buttons get a row of their own. */
+  .zoom {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .section-map {
+    width: calc(100vw - 16px);
+    max-width: none;
+    max-height: calc(100dvh - 16px);
+    padding: 12px;
+    --map-height: min(100dvh - 246px, 110vw);
   }
 }
