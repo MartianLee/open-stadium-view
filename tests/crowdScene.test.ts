@@ -167,7 +167,7 @@ it('measures the hidden share on the raised ring in a sumo hall, not on the grou
 describe('people and stands together', () => {
   // Rays against a whole stand are slow, so these take a few seats high up in a deep level.
   const list = generateSeats(tottenhamHotspur)
-  const stands = tottenhamHotspur.tiers.map(createStand)
+  const stands = tottenhamHotspur.tiers.map((tier) => createStand(tier, tottenhamHotspur.tiers))
   const high = [seatOf('tottenham-hotspur-1SW1-61-1', list), ...[0.4, 0.8].map((at) => list[Math.floor(list.length * at)])]
 
   it('finds what a stand hides like a test against all of its faces', () => {
@@ -221,7 +221,7 @@ describe.each(FIGURES)(
     it('stays inside its own seat and row, above the floor of the stand', () => {
       expect(box.max.x - box.min.x).toBeLessThan(pitch)
       const [tier] = withTier({ eyeHeight, rowDepth, rise }).tiers
-      const stand = createStand(tier)
+      const stand = createStand(tier, [tier])
       const seat = generateSeats({ ...oval, tiers: [tier] }).find(({ id }) => id === 'oval-A-5-6')!
       for (const z of [box.min.z, box.max.z]) {
         expect(Math.abs(z)).toBeLessThan(rowDepth / 2)

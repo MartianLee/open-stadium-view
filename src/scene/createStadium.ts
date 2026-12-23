@@ -17,7 +17,7 @@ export function createStadium(
   const group = new Group()
   const { surface, goals } = createField(spec)
   const { mesh: seatMesh, seatIds } = createSeatMesh(spec, seats)
-  const standMeshes = spec.tiers.map(createStand)
+  const standMeshes = spec.tiers.map((tier) => createStand(tier, spec.tiers))
   const obstacleMeshes = createObstacleMeshes(spec.obstacles)
   // Objects that hide seats in the overview. The view check uses only obstacleMeshes.
   // The scoreboard is see-through in the overview, so leave it out and let seats behind it be picked.

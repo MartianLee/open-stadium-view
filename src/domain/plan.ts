@@ -138,6 +138,46 @@ export function seatSpacing({ plan, arc, sections, sectionFill, seating }: TierS
   return (sectionLength * sectionFill) / seating.seatsPerRow
 }
 
+const GROUND_SAMPLES = 32
+
+/**
+ * Depth from which a level can be filled down to the ground without covering the levels below it.
+ * null when a lower level reaches at least as far out along its whole width.
+ */
+export function groundedFrom(tier: TierSpec, tiers: TierSpec[]): number | null {
+  const { plan, arc, rows, rowDepth, baseHeight } = tier
+  const outer = (rows - 0.5) * rowDepth
+  let depth = -0.5 * rowDepth
+  // Midpoints, because levels side by side share their end lines.
+  const lines = Array.from({ length: GROUND_SAMPLES }, (_, i) => {
+    const turn = arc.from + ((arc.to - arc.from) * (i + 0.5)) / GROUND_SAMPLES
+    return [planPoint(plan, turn, 0), planPoint(plan, turn, 1)]
+  })
+  for (const other of tiers) {
+    if (other.baseHeight >= baseHeight) continue
+    const back = (other.rows - 0.5) * other.rowDepth
+    const edge = sampleTurns(other.plan, other.arc.from, other.arc.to, 128).map((turn) =>
+      planPoint(other.plan, turn, back),
+    )
+    for (const [origin, next] of lines) {
+      const [dx, dz] = [next.x - origin.x, next.z - origin.z]
+      for (let i = 1; i < edge.length; i++) {
+        const [a, b] = [edge[i - 1], edge[i]]
+        // Which side of the line outward from this level each end of the edge is on.
+        const sideA = dx * (a.z - origin.z) - dz * (a.x - origin.x)
+        const sideB = dx * (b.z - origin.z) - dz * (b.x - origin.x)
+        if (sideA > 0 === sideB > 0) continue
+        const t = sideA / (sideA - sideB)
+        const x = a.x + t * (b.x - a.x) - origin.x
+        const z = a.z + t * (b.z - a.z) - origin.z
+        // A line may run at a slant, so that it takes more than 1 m to get 1 m deeper.
+        depth = Math.max(depth, (x * dx + z * dz) / (dx * dx + dz * dz))
+      }
+    }
+  }
+  return depth < outer - 1e-6 ? depth : null
+}
+
 /** Horizontal distance and height of the farthest stand point from the origin, including behind the last row. */
 export function stadiumExtent({ tiers }: StadiumSpec) {
   let radius = 0

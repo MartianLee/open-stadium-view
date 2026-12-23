@@ -44,6 +44,7 @@ The home of Tottenham Hotspur since 2019. Unusually many figures that decide the
 - The last floor of each stand is within 1 of its confirmed height. The sources do not say from where the height is measured.
 - The real South Stand is less steep near the front and has a walkway in the middle. The model uses the one published angle throughout.
 - Small gaps without seats, 11% of a corner, separate levels at different heights. They are estimated. In the real stadium the ends of the stands are sloped.
+- Each upper level is filled down to the ground behind the level below, with a plain wall that does not copy the real facade. Because the model's side stands end in an upright wall and not a slope, about 1 in 75 of the sampled seats at the outer ends of the South Stand lose sight of a far corner of the pitch, at most about 3% of it. The three checked points stay visible.
 
 ### Match lighting
 

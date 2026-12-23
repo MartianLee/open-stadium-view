@@ -2,9 +2,12 @@ import type { TierSpec } from '../src/domain/types'
 import { Matrix4, Raycaster, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { bellCentre } from '../src/data/bellCentre'
+import { localStadium } from '../src/data/localStadium'
 import { oval } from '../src/data/oval'
+import { tottenhamHotspur } from '../src/data/tottenhamHotspur'
 import { generateSeats } from '../src/domain/generateSeats'
 import { createStadium } from '../src/scene/createStadium'
+import { groundedFrom } from '../src/domain/plan'
 import { createStand } from '../src/scene/stands'
 
 const seats = generateSeats(oval)
@@ -53,7 +56,7 @@ it('a deep stand around a tight corner stays round, so its back rows do not leav
     eyeHeight: 1.2,
     underside: 'ground',
   }
-  const position = createStand(tier).geometry.getAttribute('position')
+  const position = createStand(tier, [tier]).geometry.getAttribute('position')
   const profile = 60 * 2 + 2
   // Compare the middle of each edge along the last row with the true curve around the corner's center.
   const errors: number[] = []
@@ -65,10 +68,13 @@ it('a deep stand around a tight corner stays round, so its back rows do not leav
   expect(Math.max(...errors)).toBeLessThan(0.1)
 })
 
+// A lower level that reaches farther out than the given one.
+const below = (tier: TierSpec): TierSpec => ({ ...tier, baseHeight: 1, rise: 0.1, rows: tier.rows + 5, underside: 'ground' })
+
 it.each([bellCentre.tiers[2], bellCentre.tiers[1], { ...bellCentre.tiers[2], rows: 1 }])(
-  'a floating stand of $rows rows is at least 0.2 m thick under every step',
+  'the part of a stand of $rows rows above the level below is at least 0.2 m thick under every step',
   (tier) => {
-    const stand = createStand(tier)
+    const stand = createStand(tier, [tier, below(tier)])
     const { halfZ } = tier.plan as { halfZ: number }
     for (let row = 0; row < tier.rows; row++) {
       for (const side of [-0.49, 0, 0.49]) {
@@ -81,3 +87,32 @@ it.each([bellCentre.tiers[2], bellCentre.tiers[1], { ...bellCentre.tiers[2], row
     }
   },
 )
+
+describe('groundedFrom', () => {
+  const from = ({ tiers }: { tiers: TierSpec[] }, id: string) =>
+    groundedFrom(tiers.find((tier) => tier.id === id)!, tiers)
+
+  it('starts right behind the level below, so it leaves the rows under the overhang free', () => {
+    // Level 1 is 24 m deep, and levels 2, 3 and 4 start 18, 22 and 26 m behind its front.
+    expect(from(tottenhamHotspur, '2E')).toBeCloseTo(24 - 18.4)
+    expect(from(tottenhamHotspur, '3E')).toBeCloseTo(26 - 22.4)
+    expect(from(tottenhamHotspur, '4E')).toBeCloseTo(30 - 26.4)
+  })
+
+  it('is the whole stand when nothing is below, and none of it when a lower level reaches farther out', () => {
+    const [tier] = bellCentre.tiers.slice(-1)
+    expect(groundedFrom(tier, [tier])).toBe(-tier.rowDepth / 2)
+    expect(groundedFrom(tier, [tier, below(tier)])).toBeNull()
+  })
+
+  it('leaves only the suites of Chase Center without a wall of their own', async () => {
+    const floating: string[] = []
+    for (const { id } of localStadium.list()) {
+      const { spec } = await localStadium.load(id)
+      for (const tier of spec.tiers) {
+        if (tier.underside === 'slab' && groundedFrom(tier, spec.tiers) === null) floating.push(`${id} ${tier.id}`)
+      }
+    }
+    expect(floating).toEqual(['chase-center S'])
+  })
+})

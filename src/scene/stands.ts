@@ -7,16 +7,19 @@ import {
   ShapeUtils,
   Vector2,
 } from 'three'
-import { planPoint, sampleTurns } from '../domain/plan'
+import { groundedFrom, planPoint, sampleTurns } from '../domain/plan'
 import type { PlanSpec, TierSpec } from '../domain/types'
 
 const SEGMENTS_PER_TURN = 256
 const SLAB_THICKNESS = 0.2 // At the thinnest point, the outer edge of each step
 const MAX_BEND = 0.1 // Radians per segment. Back rows 60 m from a corner's center then stay within 0.1 m of the curve.
 
-/** Builds a stand by sweeping a profile that steps up once per row along the plan curve. */
-export function createStand(tier: TierSpec): Mesh {
-  const profile = createProfile(tier)
+/**
+ * Builds a stand by sweeping a profile that steps up once per row along the plan curve.
+ * It needs all levels of the venue to know what it stands on.
+ */
+export function createStand(tier: TierSpec, tiers: TierSpec[]): Mesh {
+  const profile = createProfile(tier, tier.underside === 'ground' ? -0.5 * tier.rowDepth : groundedFrom(tier, tiers))
   const { from, to } = tier.arc
   const count = Math.max(1, Math.ceil((to - from) * SEGMENTS_PER_TURN))
   const turns = roundCorners(tier.plan, sampleTurns(tier.plan, from, to, count))
@@ -73,8 +76,11 @@ function roundCorners(plan: PlanSpec, turns: number[]) {
   })
 }
 
-/** A closed profile. x is the distance outward from the first row's eye position and y is height. */
-function createProfile({ rows, rowDepth, baseHeight, rise, underside }: TierSpec) {
+/**
+ * A closed profile. x is the distance outward from the first row's eye position and y is height.
+ * It is filled down to the ground from the depth `grounded` outward, or not at all if that is null.
+ */
+function createProfile({ rows, rowDepth, baseHeight, rise }: TierSpec, grounded: number | null) {
   const profile: Vector2[] = []
   for (let row = 0; row < rows; row++) {
     const floor = baseHeight + row * rise
@@ -83,13 +89,13 @@ function createProfile({ rows, rowDepth, baseHeight, rise, underside }: TierSpec
   }
   const inner = -0.5 * rowDepth
   const outer = (rows - 0.5) * rowDepth
-  if (underside === 'ground') {
-    profile.push(new Vector2(outer, 0), new Vector2(inner, 0))
-    return profile
-  }
+  if (grounded !== null) profile.push(new Vector2(outer, 0), new Vector2(grounded, 0))
+  if (grounded === inner) return profile
   // Level below the first row, then parallel to the steps, so it never comes closer than the thickness.
   const bottom = baseHeight - SLAB_THICKNESS
-  if (rows > 1) profile.push(new Vector2(outer, bottom + (rows - 1) * rise))
-  profile.push(new Vector2(0.5 * rowDepth, bottom), new Vector2(inner, bottom))
+  const flat = 0.5 * rowDepth
+  const end = grounded ?? outer
+  if (end > flat) profile.push(new Vector2(end, bottom + ((end - flat) / rowDepth) * rise))
+  profile.push(new Vector2(Math.min(end, flat), bottom), new Vector2(inner, bottom))
   return profile
 }

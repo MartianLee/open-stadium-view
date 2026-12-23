@@ -47,7 +47,7 @@ export interface TierSpec {
   baseHeight: number // Floor height of the first row
   rise: number
   eyeHeight: number
-  underside: 'ground' | 'slab' // Filled down to the ground, or a floating slab.
+  underside: 'ground' | 'slab' // Filled down to the ground, or open above the level below and filled only behind it.
 }
 
 /** Indoor venues light the court and seating separately from the ceiling. Time and weather have no effect. */
