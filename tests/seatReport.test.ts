@@ -4,7 +4,15 @@ import { localStadium } from '../src/data/localStadium'
 import { oval } from '../src/data/oval'
 import { seoulWorldCup } from '../src/data/seoulWorldCup'
 import { generateSeats } from '../src/domain/generateSeats'
-import { announceReport, formatReport, LIMITS, VERDICT_LABEL } from '../src/domain/seatReport'
+import {
+  announceReport,
+  describeTargets,
+  formatReport,
+  LIMITS,
+  summarizeVerdict,
+  VERDICT_LABEL,
+  verdictTitle,
+} from '../src/domain/seatReport'
 import type { StadiumSpec } from '../src/domain/types'
 import { inspectSeat } from '../src/scene/inspectSeat'
 import { createObstacleMeshes } from '../src/scene/obstacles'
@@ -91,5 +99,43 @@ describe('report text', () => {
     const report = inspect(oval, 'oval-A-2-4')
     expect(announceReport(report)).toContain('East goal: blocked by pillar P1')
     expect(formatReport(report)).toContain('East goal: blocked by pillar P1')
+  })
+})
+
+describe('verdict card', () => {
+  const blocked = inspect(oval, 'oval-A-1-6')
+  const clear = inspect(oval, 'oval-E-1-6')
+  const unknown = inspect(seoulWorldCup, 'seoul-world-cup-2E4-27-1')
+
+  it('says it is an estimate in every title', () => {
+    expect([blocked, clear, unknown].map(verdictTitle)).toEqual([
+      'Estimate · Partly obstructed',
+      'Estimate · No obstruction',
+      'Estimate · No obstacles to check',
+    ])
+  })
+
+  it('keeps the three meanings apart in the summary', () => {
+    expect(summarizeVerdict(blocked)).toEqual(['Center: blocked by rail R1'])
+    expect(summarizeVerdict(clear)).toEqual(['No modeled obstacle blocks the three checked points.'])
+    expect(summarizeVerdict(unknown)[0]).toBe(
+      'The model has no obstacles, so it cannot tell whether anything blocks the view.',
+    )
+  })
+
+  it('warns that the real view may differ in real venues only', () => {
+    const warning = 'Simplified model. The real view may differ.'
+    expect(summarizeVerdict(unknown)).toContain(warning)
+    expect(summarizeVerdict(inspect(chaseCenter, generateSeats(chaseCenter)[0].id))).toContain(warning)
+    expect(summarizeVerdict(clear)).not.toContain(warning)
+  })
+
+  it('gives the distance and result of each point, but no result when nothing was checked', () => {
+    expect(describeTargets(blocked).map(({ label, result }) => [label, result])).toEqual([
+      ['Center', '54.0 m, blocked by rail R1'],
+      ['East goal', '75.3 m, not blocked'],
+      ['West goal', '75.3 m, not blocked'],
+    ])
+    for (const { result } of describeTargets(unknown)) expect(result).toMatch(/^[\d.]+ m$/)
   })
 })

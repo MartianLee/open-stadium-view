@@ -1,106 +1,182 @@
-import { useState } from 'react'
+import type { Ref } from 'react'
+import type { neighborSeats } from '../domain/neighborSeats'
 import type { Framing, ScreenView } from '../domain/scoreboard'
-import { explainVerdict, type SeatReport, seatName, VERDICT_LABEL } from '../domain/seatReport'
+import {
+  describeTargets,
+  formatReport,
+  type SeatReport,
+  seatName,
+  summarizeVerdict,
+  verdictTitle,
+} from '../domain/seatReport'
 import type { TargetId } from '../domain/targets'
 import type { Seat } from '../domain/types'
-import { CopyReport } from './CopyReport'
+import { CopyText } from './CopyText'
 import { ScoreboardSample } from './ScoreboardSample'
 
+/** Where the camera points and how wide it sees. fov is null until the user changes the seat's own value. */
+export interface Look {
+  at: TargetId | 'scoreboard'
+  fov: number | null
+}
+
 interface SeatPanelProps {
+  venue: string
   seat: Seat
-  report: SeatReport
+  neighbors: ReturnType<typeof neighborSeats>
+  sight: { report: SeatReport; screen: ScreenView | null } | null // null when the 3D view failed
   shareUrl: string
-  screen: ScreenView | null // null for venues without scoreboard screens
+  look: Look
   framing: Framing
   fovRange: { min: number; max: number }
-  onLook: (targetId: TargetId) => void
-  onLookScreen: () => void
+  titleRef: Ref<HTMLHeadingElement>
+  onLookChange: (change: Partial<Look>) => void
   onFramingChange: (framing: Framing) => void
-  onFovChange: (fov: number) => void
+  onStep: (id: string) => void
   onExit: () => void
 }
 
-/** Use with key={seat.id}, because look direction and field of view reset for each seat. */
+/** Stays mounted from seat to seat, so the focus and open details survive stepping along a row. */
 export function SeatPanel({
+  venue,
   seat,
-  report,
+  neighbors,
+  sight,
   shareUrl,
-  screen,
+  look,
   framing,
   fovRange,
-  onLook,
-  onLookScreen,
+  titleRef,
+  onLookChange,
   onFramingChange,
-  onFovChange,
+  onStep,
   onExit,
 }: SeatPanelProps) {
-  const [looking, setLooking] = useState<TargetId | 'scoreboard'>('center')
-  const [fov, setFov] = useState(seat.fov)
+  const fov = look.fov ?? seat.fov
+  const { section, row, seat: number } = seat
 
   return (
-    <section className="card" aria-label="Selected seat">
-      <h2>{seatName(report.seat)}</h2>
-      <p className="seat-id">{seat.id}</p>
-
-      <div className={`verdict ${report.verdict}`}>
-        <strong>{VERDICT_LABEL[report.verdict]}</strong>
-        <ul>
-          {explainVerdict(report).map((reason) => (
-            <li key={reason}>{reason}</li>
-          ))}
-        </ul>
-      </div>
-      <p className="hint">{report.limits} Player figures are assumed to be 1.8 m tall.</p>
-
-      <div className="looks" role="group" aria-label="Look direction">
-        {report.targets.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={looking === id}
-            onClick={() => {
-              setLooking(id)
-              onLook(id)
-            }}
-          >
-            {label}
-          </button>
-        ))}
+    <section className="seat-panel" aria-label="Selected seat">
+      <div className="pair">
+        <button type="button" onClick={onExit}>
+          Back to overview
+        </button>
+        <CopyText key={shareUrl} name="Copy link" text={shareUrl} success="Link copied." rows={3} />
       </div>
 
-      {screen && (
-        <ScoreboardSample
-          screen={screen}
-          framing={framing}
-          looking={looking === 'scoreboard'}
-          onFramingChange={onFramingChange}
-          onLook={() => {
-            setLooking('scoreboard')
-            onLookScreen()
-          }}
-        />
+      <div>
+        <p>{venue}</p>
+        <h2 ref={titleRef} tabIndex={-1}>
+          {seatName({ section, row, number })}
+        </h2>
+      </div>
+
+      {sight && <VerdictCard report={sight.report} />}
+
+      <div className="pair" role="group" aria-label="Seats in this row">
+        <StepButton name="Previous seat" seat={neighbors.previous} onStep={onStep} />
+        <StepButton name="Next seat" seat={neighbors.next} onStep={onStep} />
+      </div>
+
+      {sight && (
+        <>
+          <div className="looks" role="group" aria-label="Look direction">
+            {sight.report.targets.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={look.at === id}
+                onClick={() => onLookChange({ at: id })}
+              >
+                {label}
+              </button>
+            ))}
+            {sight.screen && (
+              <button
+                type="button"
+                className="wide"
+                aria-pressed={look.at === 'scoreboard'}
+                onClick={() => onLookChange({ at: 'scoreboard' })}
+              >
+                Look at scoreboard
+              </button>
+            )}
+          </div>
+
+          <label className="fov">
+            Field of view {fov}°
+            <input
+              type="range"
+              min={fovRange.min}
+              max={fovRange.max}
+              value={fov}
+              onChange={(event) => onLookChange({ fov: Number(event.target.value) })}
+            />
+          </label>
+
+          {sight.screen && (
+            <ScoreboardSample
+              screen={sight.screen}
+              framing={framing}
+              onFramingChange={onFramingChange}
+            />
+          )}
+
+          <CopyText
+            key={shareUrl}
+            name="Copy result"
+            text={formatReport(sight.report, shareUrl)}
+            success="Copied the verdict, its limits and the address of this view."
+            rows={8}
+          />
+        </>
       )}
-
-      <label>
-        Field of view {fov}°
-        <input
-          type="range"
-          min={fovRange.min}
-          max={fovRange.max}
-          value={fov}
-          onChange={(event) => {
-            const next = Number(event.target.value)
-            setFov(next)
-            onFovChange(next)
-          }}
-        />
-      </label>
-
-      <CopyReport key={shareUrl} report={report} url={shareUrl} />
-
-      <button type="button" onClick={onExit}>
-        Back to overview
-      </button>
     </section>
+  )
+}
+
+function VerdictCard({ report }: { report: SeatReport }) {
+  return (
+    <div className={`verdict ${report.verdict}`}>
+      <strong>{verdictTitle(report)}</strong>
+      {summarizeVerdict(report).map((reason) => (
+        <p key={reason}>{reason}</p>
+      ))}
+      <details>
+        <summary>What was checked and limits</summary>
+        <dl>
+          {describeTargets(report).map(({ id, label, result }) => (
+            <div key={id}>
+              <dt>{label}</dt>
+              <dd>{result}</dd>
+            </div>
+          ))}
+          <div>
+            <dt>Modeled obstacles checked</dt>
+            <dd>{report.checkedObstacles}</dd>
+          </div>
+          <div>
+            <dt>Seat ID</dt>
+            <dd>{report.seat.id}</dd>
+          </div>
+        </dl>
+        <p>{report.limits} Player figures are assumed to be 1.8 m tall.</p>
+      </details>
+    </div>
+  )
+}
+
+interface StepButtonProps {
+  name: string
+  seat: Seat | null
+  onStep: (id: string) => void
+}
+
+/** Uses aria-disabled at the end of a row, because a disabled button would drop the keyboard focus. */
+function StepButton({ name, seat, onStep }: StepButtonProps) {
+  return (
+    <button type="button" aria-disabled={!seat} onClick={() => seat && onStep(seat.id)}>
+      {name}
+    </button>
   )
 }

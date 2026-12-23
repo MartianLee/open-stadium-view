@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { localStadium } from './data/localStadium'
 import { countryOf, groupByCountry } from './domain/countries'
+import { neighborSeats } from './domain/neighborSeats'
 import { documentUrl, REPOSITORY_URL } from './domain/repository'
 import type { Framing, ScreenView } from './domain/scoreboard'
 import { sectionMap } from './domain/sectionMap'
@@ -11,17 +13,21 @@ import { SEAT_FOV_RANGE } from './scene/camera'
 import { createViewer, type Viewer } from './scene/viewer'
 import { EnvironmentPicker } from './ui/EnvironmentPicker'
 import { GitHubIcon } from './ui/GitHubIcon'
-import { SeatPanel } from './ui/SeatPanel'
+import { type Look, SeatPanel } from './ui/SeatPanel'
 import { SeatPicker } from './ui/SeatPicker'
 
 const STADIUMS = localStadium.list()
 const COUNTRIES = groupByCountry(STADIUMS)
 const STADIUM_IDS = STADIUMS.map(({ id }) => id)
+const DEFAULT_LOOK: Look = { at: 'center', fov: null }
+const MISS_MESSAGE_MS = 5000
 const readAddress = () => parseViewState(window.location.search, STADIUM_IDS)
 
 export function App() {
   const containerRef = useRef<HTMLDivElement>(null)
   const viewerRef = useRef<Viewer | null>(null)
+  const sidebarRef = useRef<HTMLElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const pickerButtonRef = useRef<HTMLButtonElement>(null)
   const [initial] = useState(readAddress)
   const [stadiumId, setStadiumId] = useState(initial.stadiumId)
@@ -36,20 +42,49 @@ export function App() {
     report: SeatReport
     screen: ScreenView | null
   } | null>(null)
+  const [look, setLook] = useState(DEFAULT_LOOK)
   const [framing, setFraming] = useState<Framing>('full')
+  // Whether the seat form is unfolded in the view from a seat. The overview always shows it.
+  const [changing, setChanging] = useState(false)
+  // Clicks in the 3D view that hit no seat. A count, so that each one restarts the message.
+  const [misses, setMisses] = useState(0)
   // Taken from the venue, so an address or the back button can never leave the two apart.
   const country = countryOf(STADIUMS, stadiumId)
   const map = useMemo(() => stadium && sectionMap(stadium.spec), [stadium])
   const selected = stadium?.seats.find((seat) => seat.id === selectedId) ?? null
+  const neighbors = useMemo(
+    () => stadium && selected && neighborSeats(stadium.seats, selected),
+    [stadium, selected],
+  )
   const missingSeat = stadium !== null && selectedId !== null && !selected
+
+  /** Every way to change the view except stepping along a row starts from the default look and the top of the panel. */
+  const arrive = (change: () => void) => {
+    const focused = document.activeElement
+    // Update the page right away, so the focus can move to something that is already there.
+    flushSync(() => {
+      change()
+      setLook(DEFAULT_LOOK)
+      setChanging(false)
+      setMisses(0)
+    })
+    sidebarRef.current?.scrollTo(0, 0)
+    // The control that was used may have been removed or folded away.
+    if (focused && !focused.checkVisibility()) {
+      const next = titleRef.current ?? pickerButtonRef.current
+      next?.focus()
+    }
+  }
 
   // Apply the address restored by the back and forward buttons.
   useEffect(() => {
     const restore = () => {
       const view = readAddress()
-      setStadiumId(view.stadiumId)
-      setSelectedId(view.seatId)
-      setConditions(view.conditions)
+      arrive(() => {
+        setStadiumId(view.stadiumId)
+        setSelectedId(view.seatId)
+        setConditions(view.conditions)
+      })
     }
     window.addEventListener('popstate', restore)
     return () => window.removeEventListener('popstate', restore)
@@ -82,10 +117,15 @@ export function App() {
     }
   }, [stadiumId])
 
-  useEffect(() => {
+  // Everything that drives the viewer runs before the browser paints. Otherwise the panel would show
+  // one frame without a verdict, and the buttons below it would jump on every step.
+  useLayoutEffect(() => {
     if (!stadium || !containerRef.current) return
     try {
-      viewerRef.current = createViewer(containerRef.current, stadium, setSelectedId)
+      viewerRef.current = createViewer(containerRef.current, stadium, (id) => {
+        if (id) enterSeat(id)
+        else setMisses((count) => count + 1)
+      })
     } catch (reason) {
       setError(`Could not open the 3D view. Check that your browser supports WebGL 2. ${reason}`)
       return
@@ -97,11 +137,11 @@ export function App() {
   }, [stadium])
 
   // A rebuilt scene starts with the default conditions, so send them when the venue changes too.
-  useEffect(() => {
+  useLayoutEffect(() => {
     viewerRef.current?.setEnvironment(conditions)
   }, [stadium, conditions])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const viewer = viewerRef.current
     if (!viewer) return
     if (!selected) {
@@ -115,17 +155,34 @@ export function App() {
     })
   }, [selected])
 
-  // Apply the chosen framing to the new screens when a venue is reopened.
-  useEffect(() => viewerRef.current?.showFraming(framing), [framing, stadium])
+  // Runs after the seat is entered, so a look kept while stepping replaces the seat's default.
+  useLayoutEffect(() => {
+    const viewer = viewerRef.current
+    if (!viewer || !selected) return
+    if (look.at === 'scoreboard') viewer.lookAtScreen(selected)
+    else viewer.lookAt(look.at)
+    viewer.setFov(look.fov ?? selected.fov)
+  }, [selected, look])
 
-  const openStadium = (id: string) => {
-    setSelectedId(null)
-    setStadiumId(id)
-  }
+  useEffect(() => {
+    if (!misses) return
+    const timer = setTimeout(() => setMisses(0), MISS_MESSAGE_MS)
+    return () => clearTimeout(timer)
+  }, [misses])
+
+  // Apply the chosen framing to the new screens when a venue is reopened.
+  useLayoutEffect(() => viewerRef.current?.showFraming(framing), [framing, stadium])
+
+  const openStadium = (id: string) =>
+    arrive(() => {
+      setSelectedId(null)
+      setStadiumId(id)
+    })
+
+  const enterSeat = (id: string) => arrive(() => setSelectedId(id))
 
   const exitSeat = () => {
-    setSelectedId(null)
-    // The pressed button disappears with the panel, so move focus to the form.
+    arrive(() => setSelectedId(null))
     pickerButtonRef.current?.focus()
   }
 
@@ -139,16 +196,22 @@ export function App() {
 
   return (
     <main>
-      <div
-        className="viewer"
-        ref={containerRef}
-        role="img"
-        aria-label="3D stadium. The seat form selects the same seats."
-      />
+      <div className="stage" aria-busy={!stadium && !error}>
+        <div
+          className="viewer"
+          ref={containerRef}
+          role="img"
+          aria-label="3D stadium. The seat form selects the same seats."
+        />
+        <p className="notice" role="status">
+          {!stadium && !error && 'Loading venue…'}
+          {misses > 0 && 'No seat there. Zoom in or use the seat form.'}
+        </p>
+      </div>
       <p className="visually-hidden" role="status" aria-label="View verdict">
         {current && announceReport(current.report)}
       </p>
-      <aside className="sidebar">
+      <aside className="sidebar" ref={sidebarRef}>
         <header>
           <h1>Open Stadium View</h1>
           <a
@@ -163,90 +226,117 @@ export function App() {
         </header>
         {error && <p role="alert">{error}</p>}
         {missingSeat && (
-          <p role="alert">Seat {selectedId} from the address does not exist in this venue model.</p>
+          <>
+            <p role="alert">
+              Seat {selectedId} from the address does not exist in this venue model.
+            </p>
+            <button type="button" onClick={exitSeat}>
+              Back to overview
+            </button>
+          </>
         )}
-        <label>
-          Country
-          <select
-            value={country ?? ''}
-            onChange={(event) => {
-              const group = COUNTRIES.find((entry) => entry.country === event.target.value)
-              if (group) openStadium(group.venues[0].id)
-            }}
-          >
-            {country === null && (
-              <option value="" disabled>
-                Choose a country
-              </option>
-            )}
-            {COUNTRIES.map((group) => (
-              <option key={group.country}>{group.country}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Venue
-          <select value={stadiumId} onChange={(event) => openStadium(event.target.value)}>
-            {!STADIUM_IDS.includes(stadiumId) && (
-              <option value={stadiumId} disabled>
-                Unknown venue
-              </option>
-            )}
-            {COUNTRIES.find((group) => group.country === country)?.venues.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {stadium && (
-          <p className="hint">
-            {stadium.spec.note}
-            {stadium.spec.research && (
-              <>
-                {' '}
-                <a href={documentUrl(stadium.spec.research)} target="_blank" rel="noreferrer">
-                  Sources
-                </a>
-              </>
-            )}
-          </p>
-        )}
-        {stadium && !error && (
-          <EnvironmentPicker
-            conditions={conditions}
-            lighting={stadium.spec.lighting}
-            onChange={setConditions}
-          />
-        )}
-        {stadium && map && !error && (
-          <SeatPicker
-            key={stadium.spec.id}
-            seats={stadium.seats}
-            map={map}
-            selected={selected}
-            onSelect={setSelectedId}
-            submitRef={pickerButtonRef}
-          />
-        )}
-        {selected && current && (
+        {stadium && selected && neighbors && (
           <SeatPanel
-            key={selected.id}
+            venue={stadium.spec.name}
             seat={selected}
-            report={current.report}
+            neighbors={neighbors}
+            sight={current}
             shareUrl={shareUrl}
-            screen={current.screen}
+            look={look}
             framing={framing}
             fovRange={SEAT_FOV_RANGE}
-            onLook={(targetId) => viewerRef.current?.lookAt(targetId)}
-            onLookScreen={() => viewerRef.current?.lookAtScreen(selected)}
+            titleRef={titleRef}
+            onLookChange={(change) => setLook((before) => ({ ...before, ...change }))}
             onFramingChange={setFraming}
-            onFovChange={(fov) => viewerRef.current?.setFov(fov)}
+            onStep={setSelectedId}
             onExit={exitSeat}
           />
         )}
+        {/* The same element in both views, so what was typed into the form survives. */}
+        <details
+          className="choose"
+          open={!selected || changing}
+          onToggle={(event) => selected && setChanging(event.currentTarget.open)}
+        >
+          <summary hidden={!selected}>Change seat or venue</summary>
+          <div className="fields">
+            <label>
+              Country
+              <select
+                value={country ?? ''}
+                onChange={(event) => {
+                  const group = COUNTRIES.find((entry) => entry.country === event.target.value)
+                  if (group) openStadium(group.venues[0].id)
+                }}
+              >
+                {country === null && (
+                  <option value="" disabled>
+                    Choose a country
+                  </option>
+                )}
+                {COUNTRIES.map((group) => (
+                  <option key={group.country}>{group.country}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Venue
+              <select value={stadiumId} onChange={(event) => openStadium(event.target.value)}>
+                {!STADIUM_IDS.includes(stadiumId) && (
+                  <option value={stadiumId} disabled>
+                    Unknown venue
+                  </option>
+                )}
+                {COUNTRIES.find((group) => group.country === country)?.venues.map(({ id, name }) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {stadium && map && !error && (
+              <SeatPicker
+                key={stadium.spec.id}
+                seats={stadium.seats}
+                map={map}
+                selected={selected}
+                onSelect={enterSeat}
+                submitRef={pickerButtonRef}
+              />
+            )}
+          </div>
+        </details>
         {!selected && !error && (
-          <p className="hint">Drag to rotate, scroll to zoom, then click a seat.</p>
+          <p className="hint">
+            <span className="for-mouse">Drag to rotate, scroll to zoom, then click a seat.</span>
+            <span className="for-touch">Drag to rotate, pinch to zoom, then tap a seat.</span>
+          </p>
+        )}
+        {stadium && !error && (
+          <details>
+            <summary>Lighting and weather</summary>
+            <EnvironmentPicker
+              conditions={conditions}
+              lighting={stadium.spec.lighting}
+              onChange={setConditions}
+            />
+          </details>
+        )}
+        {stadium && (
+          <details>
+            <summary>Model details and sources</summary>
+            <p className="hint">
+              {stadium.spec.note}
+              {stadium.spec.research && (
+                <>
+                  {' '}
+                  <a href={documentUrl(stadium.spec.research)} target="_blank" rel="noreferrer">
+                    Sources
+                  </a>
+                </>
+              )}
+            </p>
+          </details>
         )}
         <p className="hint">
           <a href={REPOSITORY_URL} target="_blank" rel="noreferrer">

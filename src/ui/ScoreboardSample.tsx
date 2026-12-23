@@ -10,28 +10,18 @@ const FRAMINGS = Object.keys(FRAMING_LABEL) as Framing[]
 interface ScoreboardSampleProps {
   screen: ScreenView
   framing: Framing
-  looking: boolean
   onFramingChange: (framing: Framing) => void
-  onLook: () => void
 }
 
 /** Compares how large a player on the scoreboard looks from this seat with a player on the court. */
-export function ScoreboardSample({
-  screen,
-  framing,
-  looking,
-  onFramingChange,
-  onLook,
-}: ScoreboardSampleProps) {
+export function ScoreboardSample({ screen, framing, onFramingChange }: ScoreboardSampleProps) {
   const { part, share } = FRAMING_LABEL[framing]
   const { height, angle, courtAngle } = screen.sizes[framing]
 
   return (
-    <div className="scoreboard-sample" role="group" aria-label="Players on the scoreboard">
-      <button type="button" aria-pressed={looking} onClick={onLook}>
-        Look at scoreboard
-      </button>
-      <div className="looks framings" role="group" aria-label="Screen framing">
+    <details className="scoreboard-sample">
+      <summary>Scoreboard comparison</summary>
+      <div className="pair" role="group" aria-label="Screen framing">
         {FRAMINGS.map((id) => (
           <button
             key={id}
@@ -59,6 +49,6 @@ export function ScoreboardSample({
         depth of the scoreboard are also estimates. The real scoreboard has inner screens for courtside
         seats that are not in the model, so only the outer screens are compared.
       </p>
-    </div>
+    </details>
   )
 }

@@ -17,10 +17,12 @@ const unique = <T,>(values: T[]) => [...new Set(values)]
 export function SeatPicker({ seats, map, selected, onSelect, submitRef }: SeatPickerProps) {
   const [draft, setDraft] = useState(selected ?? seats[0])
   const [synced, setSynced] = useState(selected)
+  const [adjusted, setAdjusted] = useState(false)
 
   // Show a seat picked on the canvas in the form too.
   if (selected !== synced) {
     setSynced(selected)
+    setAdjusted(false)
     if (selected) setDraft(selected)
   }
 
@@ -30,7 +32,9 @@ export function SeatPicker({ seats, map, selected, onSelect, submitRef }: SeatPi
   const inRow = inSection.filter((seat) => seat.row === draft.row)
 
   const choose = (section: string, row: number, number: number) => {
-    setDraft(nearestSeat(seats, section, row, number) ?? draft)
+    const next = nearestSeat(seats, section, row, number) ?? draft
+    setDraft(next)
+    setAdjusted(next.row !== row || next.seat !== number)
   }
 
   const submit = (event: FormEvent) => {
@@ -39,7 +43,7 @@ export function SeatPicker({ seats, map, selected, onSelect, submitRef }: SeatPi
   }
 
   return (
-    <form className="card picker" onSubmit={submit} aria-label="Seat selection">
+    <form className="picker" onSubmit={submit} aria-label="Seat selection">
       <SectionMap
         map={map}
         selected={draft.section}
@@ -78,6 +82,9 @@ export function SeatPicker({ seats, map, selected, onSelect, submitRef }: SeatPi
           ))}
         </select>
       </label>
+      <p className="hint message" role="status">
+        {adjusted && `Adjusted to the nearest seat: Row ${draft.row}, Seat ${draft.seat}.`}
+      </p>
       <button type="submit" ref={submitRef}>View from seat</button>
     </form>
   )

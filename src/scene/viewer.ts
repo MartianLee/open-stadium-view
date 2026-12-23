@@ -26,7 +26,7 @@ export type Viewer = ReturnType<typeof createViewer>
 export function createViewer(
   container: HTMLElement,
   { spec, seats }: { spec: StadiumSpec; seats: Seat[] },
-  onPickSeat: (id: string) => void,
+  onPickSeat: (id: string | null) => void, // null when a click hit no seat
 ) {
   const renderer = new WebGLRenderer({ antialias: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -91,8 +91,7 @@ export function createViewer(
     if (!clicks.up(event) || !controls.enabled) return
     const rect = canvas.getBoundingClientRect()
     const { seatMesh, seatIds, pickOccluders } = stadium
-    const id = pickSeat(event, rect, camera, seatMesh, seatIds, pickOccluders)
-    if (id) onPickSeat(id)
+    onPickSeat(pickSeat(event, rect, camera, seatMesh, seatIds, pickOccluders))
   }
   canvas.addEventListener('pointerdown', clicks.down)
   canvas.addEventListener('pointermove', clicks.move)
