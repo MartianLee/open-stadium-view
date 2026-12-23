@@ -25,8 +25,8 @@ Open the address shown in the terminal (`http://localhost:5173` by default) in a
 
 1. Choose a country, then a venue in that country. Choosing a country opens its first venue. The made-up stadium is under "Fictional".
 2. In the overview, drag to rotate, scroll to zoom, then click a seat. You can also pick a section, row and seat in the form on the left and press "View from seat". "Choose section on map" lets you pick a section on a map seen from above.
-3. Check the verdict from the seat. You can look at the center or the target at either end (goal, hoop, baseline or wicket) and set the field of view from 35° to 90°.
-4. Change "Time" and "Weather" to compare the same seat by day, in the evening and at night, and in clear, cloudy, rainy and foggy weather. Chase Center is indoors, so it always uses game lighting.
+3. Check the verdict from the seat. You can look at the center or the target at either end (such as a goal, hoop or home plate) and set the field of view from 35° to 90°.
+4. Change "Time" and "Weather" to compare the same seat by day, in the evening and at night, and in clear, cloudy, rainy and foggy weather. Chase Center and KSPO Dome are indoors, so they always use game lighting.
 5. At Chase Center, "Look at scoreboard" turns to the center scoreboard so you can compare the player on the screen with players on the court. Choose a full-body or close-up framing.
 6. "Back to overview" returns to the overview you left.
 
@@ -49,6 +49,8 @@ node scripts/seat.mjs oval-A-1-6 oval-E-1-6
 | Fictional Oval Stadium | Made-up dimensions for demonstrating verdicts |
 | Seoul World Cup Stadium | [Research document](docs/venues/seoul-world-cup.md) |
 | Daegu iM Bank Park | [Research document](docs/venues/daegu-im-bank-park.md) |
+| Jamsil Baseball Stadium (baseball) | [Research document](docs/venues/jamsil-baseball.md) |
+| KSPO Dome, the Olympic Gymnastics Arena (handball) | [Research document](docs/venues/kspo-dome.md) |
 | Allianz Arena | [Research document](docs/venues/allianz-arena.md) |
 | Chase Center (basketball) | [Research document](docs/venues/chase-center.md) |
 | Arthur Ashe Stadium (tennis) | [Research document](docs/venues/arthur-ashe.md) |
@@ -57,7 +59,7 @@ node scripts/seat.mjs oval-A-1-6 oval-E-1-6
 
 - The research documents mark each value as confirmed, calculated or estimated and list the sources. Many values that decide the view, such as row counts, stand angles and step heights, are estimates.
 - Section names come from the models and differ from those on real tickets.
-- The project does not use ticket sellers' seating charts, photos taken from seats, or live booking and price data.
+- The project does not use ticket sellers' seating charts, or live booking and price data. Photos serve only to check or correct the layout of some venues. Values read from them are marked as estimates, and the photos are not stored here.
 
 ## Reproduce the verdicts
 
@@ -71,13 +73,14 @@ Choose "Fictional Oval Stadium" and pick these seats in the form to see three re
 
 ## Limits of the verdicts
 
-- The check covers only straight lines from the eye to three points: the center of the field and one target at each end (the middle of the goal in football, the center of the rim in basketball, the middle of the baseline in tennis, the crossbar in American football, the wicket in cricket). "No obstruction" can appear even when something else is hidden.
-- The Seoul World Cup Stadium, Daegu iM Bank Park, Arthur Ashe Stadium and Melbourne Cricket Ground models have no obstacles, because we could not confirm both the size and the position of any. For the auxiliary scoreboard in Daegu, only the size and rough area are confirmed. These venues therefore show "No obstacles to check" instead of "No obstruction".
+- The check covers only straight lines from the eye to three points: the center of the field and one target at each end (the middle of the goal in football, the center of the rim in basketball, the middle of the baseline in tennis, the crossbar in American football, the wicket in cricket, home plate and center field in baseball). "No obstruction" can appear even when something else is hidden.
+- The Seoul World Cup Stadium, Daegu iM Bank Park, Jamsil Baseball Stadium, KSPO Dome, Arthur Ashe Stadium and Melbourne Cricket Ground models have no obstacles, because we could not confirm both the size and the position of any. For the auxiliary scoreboard in Daegu, only the size and rough area are confirmed. These venues therefore show "No obstacles to check" instead of "No obstruction".
 - Only the rails, pillars and scoreboards in a model count as obstacles. Allianz Arena, Chase Center and Michigan Stadium include only scoreboards whose size is backed by a source, and their positions are partly estimated. "No obstruction" does not mean that nothing blocks the view in the real venue. People in front, seats and stand structures are not checked.
-- On 2026-12-22, three randomly drawn venues were compared by eye with photos on Wikimedia Commons. Allianz Arena matched well apart from the missing roof. At Arthur Ashe Stadium the lowest level is too shallow. At Daegu iM Bank Park the west stand and at least one corner are wrong. The research documents list the differences.
+- On 2026-12-22, five venues were compared by eye with public photos: Allianz Arena, Arthur Ashe Stadium, Daegu iM Bank Park, Jamsil Baseball Stadium and KSPO Dome. The layout of the stands matches, after Arthur Ashe Stadium and Daegu iM Bank Park were corrected. Roofs and scoreboards are mostly missing, and few photos of KSPO Dome were available. The research documents list the differences.
 - The players on the field are figures for judging distance and size. Their 1.8 m height is an assumption, and their positions are random each time a venue is opened. A player in front of a point does not change the verdict.
 - Time and weather are only for comparing brightness and contrast. The sun's height, fog density and plan positions of lights are assumptions or estimates, and shadows and roofs are not drawn. Poor visibility in fog does not change the verdict.
-- At night, match lighting is matched to each venue's average illuminance. Sky light and materials add to it, so on-screen brightness is not exactly proportional. Seoul uses a published measurement, Allianz Arena a published main-camera value, Daegu the K League minimum, and Michigan Stadium the manufacturer's figure. No figure was found for Arthur Ashe Stadium or the Melbourne Cricket Ground, so they borrow Michigan's.
+- At night, match lighting is matched to each venue's average illuminance. Sky light and materials add to it, so on-screen brightness is not exactly proportional. Seoul uses a published measurement, Allianz Arena a published main-camera value, Daegu the K League minimum, and Michigan Stadium the manufacturer's figure. No figure was found for Arthur Ashe Stadium, the Melbourne Cricket Ground or Jamsil Baseball Stadium, so they borrow Michigan's.
+- KSPO Dome is shown with a handball court, not a concert stage. Its brightness is an estimate.
 - Chase Center is indoors, so the court and seating are lit separately from the ceiling. Public documents confirm this method and the height of the ceiling grid. That the lights hang at that height, and the brightness of the two zones, are estimates.
 - Players on the scoreboard are still images of the same figure. The share of the screen they fill (80% for a full body, 90% for an upper body) is an assumption, and the scoreboard's height and depth are estimates, so the angles and ratios shown are estimates too. The screens are not part of the verdict. The real scoreboard has inner screens for courtside seats. They are not in the model, so only the outer screens are compared.
 - The current look direction and field of view do not affect the verdict.

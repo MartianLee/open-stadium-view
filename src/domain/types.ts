@@ -72,14 +72,21 @@ export interface ScreenSpec {
   end: { width: number; height: number } // The two faces toward ±X
 }
 
+/** Baseball. The line from home plate to center field runs along +X. */
+export interface Diamond {
+  homeX: number // X of home plate
+  foulWidth: number // Foul ground outside each foul line, up to the stands
+}
+
 export interface StadiumSpec {
   id: string
   name: string
   country: string | null // English country name. null for fictional venues
   note: string // Sentence shown in the app about the basis and limits of the model
   research: string | null // Repository path of the research document behind the values. null for fictional venues
-  sport: 'football' | 'basketball' | 'tennis' | 'americanFootball' | 'cricket'
-  field: { length: number; width: number } // Cricket fields are ovals with these diameters.
+  sport: 'football' | 'basketball' | 'tennis' | 'americanFootball' | 'cricket' | 'baseball' | 'handball'
+  field: { length: number; width: number } // Cricket and baseball fields are ovals with these diameters.
+  diamond?: Diamond // Baseball only
   goalLabels: { plusX: string; minusX: string } // Names of the two end targets that match real directions
   northTurn: number // turn of north. Sets the direction of the sun.
   southern?: boolean // In the southern hemisphere the daytime sun is in the north.

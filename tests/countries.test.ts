@@ -20,7 +20,12 @@ describe('venues by country', () => {
     const ids = groups.flatMap((group) => group.venues.map(({ id }) => id))
     expect([...ids].sort()).toEqual(venues.map(({ id }) => id).sort())
     const korea = groups.find(({ country }) => country === 'South Korea')!
-    expect(korea.venues.map(({ id }) => id)).toEqual(['seoul-world-cup', 'daegu-im-bank-park'])
+    expect(korea.venues.map(({ id }) => id)).toEqual([
+      'seoul-world-cup',
+      'daegu-im-bank-park',
+      'jamsil-baseball',
+      'kspo-dome',
+    ])
   })
 
   it('finds the country of a venue, and none for an unknown one', () => {

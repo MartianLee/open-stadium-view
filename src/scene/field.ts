@@ -2,6 +2,8 @@ import {
   BoxGeometry,
   type BufferGeometry,
   CircleGeometry,
+  CylinderGeometry,
+  DoubleSide,
   Group,
   Mesh,
   MeshBasicMaterial,
@@ -9,10 +11,12 @@ import {
   type Material,
   PlaneGeometry,
   RingGeometry,
+  Shape,
+  ShapeGeometry,
   TorusGeometry,
 } from 'three'
-import { CROSSBAR_HEIGHT, GOAL_HEIGHT, HOOP, WICKET } from '../domain/targets'
-import type { StadiumSpec } from '../domain/types'
+import { CROSSBAR_HEIGHT, GOAL_HEIGHT, HANDBALL_GOAL, HOOP, WICKET } from '../domain/targets'
+import type { Diamond, StadiumSpec } from '../domain/types'
 
 /** Creates the surface and goals for the sport. Goals are returned separately because they can hide seats. */
 export function createField(spec: StadiumSpec): { surface: Group; goals: Group[] } {
@@ -21,13 +25,19 @@ export function createField(spec: StadiumSpec): { surface: Group; goals: Group[]
     case 'basketball':
       return { surface: createCourt(spec), goals: [createHoop('goal-east', x, 1), createHoop('goal-west', x, -1)] }
     case 'football':
-      return { surface: createPitch(spec), goals: [createGoal('goal-east', x), createGoal('goal-west', -x)] }
+      return { surface: createPitch(spec), goals: [createGoal('goal-east', x, GOAL), createGoal('goal-west', -x, GOAL)] }
+    case 'handball': {
+      const goal = { ...HANDBALL_GOAL, post: 0.08 }
+      return { surface: createHandballCourt(spec), goals: [createGoal('goal-east', x, goal), createGoal('goal-west', -x, goal)] }
+    }
     case 'tennis':
       return { surface: createTennisCourt(spec), goals: [createNet(spec)] }
     case 'americanFootball':
       return { surface: createGridiron(spec), goals: [createUprights('goal-east', x, 1), createUprights('goal-west', x, -1)] }
     case 'cricket':
       return { surface: createCricketField(spec), goals: [createWicket('goal-east', 1), createWicket('goal-west', -1)] }
+    case 'baseball':
+      return { surface: createBallpark(spec), goals: [createFence(spec)] }
   }
 }
 
@@ -123,23 +133,23 @@ function createCourt(spec: StadiumSpec) {
 
 const GOAL = { width: 7.32, height: GOAL_HEIGHT, post: 0.12 }
 
-function createGoal(name: string, x: number) {
+function createGoal(name: string, x: number, size: typeof GOAL) {
   const goal = new Group()
   goal.name = name
   goal.position.x = x
 
   const material = new MeshLambertMaterial({ color: 0xffffff })
-  const post = new BoxGeometry(GOAL.post, GOAL.height, GOAL.post)
+  const post = new BoxGeometry(size.post, size.height, size.post)
   for (const side of [-1, 1]) {
     const mesh = new Mesh(post, material)
-    mesh.position.set(0, GOAL.height / 2, (side * (GOAL.width + GOAL.post)) / 2)
+    mesh.position.set(0, size.height / 2, (side * (size.width + size.post)) / 2)
     goal.add(mesh)
   }
   const bar = new Mesh(
-    new BoxGeometry(GOAL.post, GOAL.post, GOAL.width + GOAL.post * 2),
+    new BoxGeometry(size.post, size.post, size.width + size.post * 2),
     material,
   )
-  bar.position.y = GOAL.height + GOAL.post / 2
+  bar.position.y = size.height + size.post / 2
   goal.add(bar)
   return goal
 }
@@ -171,13 +181,13 @@ function createHoop(name: string, halfLength: number, side: 1 | -1) {
   return hoop
 }
 
-/** A flat patch of color between the surface and its lines. */
-const patchMaterial = (color: number) =>
+/** A flat patch of color between the surface and its lines. Higher layers cover lower ones. */
+const patchMaterial = (color: number, layer = 1) =>
   new MeshLambertMaterial({
     color,
     polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -4,
+    polygonOffsetFactor: -layer,
+    polygonOffsetUnits: -4 * layer,
   })
 
 // Rules of Tennis: singles width, distance from the net to the service line, net height at the middle and post offset.
@@ -276,4 +286,109 @@ function createWicket(name: string, side: 1 | -1) {
     wicket.add(mesh)
   }
   return wicket
+}
+
+function createHandballCourt(spec: StadiumSpec) {
+  const line = 0.05
+  const goalArea = 6 // From the goal line and the posts
+  const { surface, addShape, addLine, addHalfwayLine } = createSurface(spec, 0x3a76b0, line)
+  addHalfwayLine()
+  for (const side of [-1, 1]) {
+    const end = (side * spec.field.length) / 2
+    addLine(line, HANDBALL_GOAL.width, end - side * goalArea, 0)
+    for (const post of [-1, 1]) {
+      // A quarter circle around each post, on the court side of the goal line.
+      const start = side === 1 ? (post === 1 ? Math.PI / 2 : Math.PI) : post === 1 ? 0 : -Math.PI / 2
+      addShape(
+        new RingGeometry(goalArea - line, goalArea, 24, 1, start, Math.PI / 2),
+        end,
+        (post * HANDBALL_GOAL.width) / 2,
+      )
+    }
+  }
+  return surface
+}
+
+// Official Baseball Rules: 90 ft bases, 60 ft 6 in to the pitcher's plate, 95 ft infield arc, 18 ft mound, 26 ft home circle.
+const BALLPARK = { base: 27.432, pitcher: 18.44, infield: 28.956, mound: 2.743, homeCircle: 3.962 }
+// The grass edge, the width of dirt outside the foul lines and the warning track are estimates.
+const DIRT = { grassInset: 2, foulSide: 1.5, track: 4.5 }
+const FENCE = { height: 2.6, poleAngle: Math.PI / 4, poleHeight: 15 } // The pole height is an estimate.
+
+function createBallpark({ field, diamond }: StadiumSpec) {
+  const { homeX } = diamond!
+  const radius = field.length / 2
+  const surface = new Group()
+  surface.name = 'pitch'
+  surface.rotation.x = -Math.PI / 2
+  const add = (geometry: BufferGeometry, material: Material, x = 0, y = 0, turn = 0) => {
+    const mesh = new Mesh(geometry, material)
+    mesh.position.set(x, y, 0)
+    mesh.rotation.z = turn
+    surface.add(mesh)
+  }
+  const dirt = patchMaterial(0xb9804f)
+  const white = patchMaterial(0xffffff, 4)
+  add(new CircleGeometry(radius, 128), new MeshLambertMaterial({ color: 0x3b9448 }))
+  add(new RingGeometry(radius - DIRT.track, radius, 128), dirt)
+
+  // The infield dirt lies inside a circle around the pitcher's plate and a little outside the foul lines.
+  const pitcherX = homeX + BALLPARK.pitcher
+  const outline = new Shape()
+  outline.moveTo(homeX - DIRT.foulSide, 0)
+  for (let step = -180; step <= 180; step++) {
+    const angle = (step * Math.PI) / 180
+    const x = pitcherX + BALLPARK.infield * Math.cos(angle)
+    const y = BALLPARK.infield * Math.sin(angle)
+    if (Math.abs(y) <= x - homeX + DIRT.foulSide) outline.lineTo(x, y)
+  }
+  add(new ShapeGeometry(outline), dirt)
+  const middle = homeX + BALLPARK.base * Math.SQRT1_2
+  const grass = BALLPARK.base - DIRT.grassInset * 2
+  add(new PlaneGeometry(grass, grass), patchMaterial(0x3b9448, 2), middle, 0, Math.PI / 4)
+  add(new CircleGeometry(BALLPARK.mound, 32), patchMaterial(0xb9804f, 3), pitcherX)
+  add(new CircleGeometry(BALLPARK.homeCircle, 32), patchMaterial(0xb9804f, 3), homeX)
+
+  add(new PlaneGeometry(0.15, 0.61), white, pitcherX)
+  add(new PlaneGeometry(0.43, 0.43), white, homeX, 0, Math.PI / 4)
+  const half = BALLPARK.base * Math.SQRT1_2
+  const pole = polePosition(radius, diamond!)
+  const lineLength = Math.hypot(pole.x - homeX, pole.z)
+  add(new PlaneGeometry(0.38, 0.38), white, homeX + 2 * half, 0, Math.PI / 4)
+  for (const side of [-1, 1]) {
+    add(new PlaneGeometry(0.38, 0.38), white, homeX + half, side * half, Math.PI / 4)
+    add(new PlaneGeometry(lineLength, 0.1), white, (homeX + pole.x) / 2, (side * pole.z) / 2, (side * Math.PI) / 4)
+  }
+  return surface
+}
+
+/** Where a foul line meets the circular fence, on the +Z side. */
+function polePosition(radius: number, { homeX }: Diamond) {
+  const along = homeX * Math.cos(FENCE.poleAngle)
+  const distance = -along + Math.sqrt(along ** 2 - homeX ** 2 + radius ** 2)
+  return { x: homeX + distance * Math.cos(FENCE.poleAngle), z: distance * Math.sin(FENCE.poleAngle) }
+}
+
+/** The outfield fence and foul poles. Drawn, but not part of the view check. */
+function createFence({ field, diamond }: StadiumSpec) {
+  const radius = field.length / 2
+  const pole = polePosition(radius, diamond!)
+  const start = Math.atan2(pole.x, pole.z)
+  const fence = new Group()
+  fence.name = 'fence'
+  const wall = new Mesh(
+    new CylinderGeometry(radius, radius, FENCE.height, 96, 1, true, start, Math.PI - 2 * start),
+    new MeshLambertMaterial({ color: 0x24406e, side: DoubleSide }),
+  )
+  wall.position.y = FENCE.height / 2
+  fence.add(wall)
+  for (const side of [-1, 1]) {
+    const mesh = new Mesh(
+      new BoxGeometry(0.15, FENCE.poleHeight, 0.15),
+      new MeshLambertMaterial({ color: 0xf2c230 }),
+    )
+    mesh.position.set(pole.x, FENCE.poleHeight / 2, side * pole.z)
+    fence.add(mesh)
+  }
+  return fence
 }

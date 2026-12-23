@@ -4,6 +4,8 @@ import { allianzArena } from './allianzArena'
 import { arthurAshe } from './arthurAshe'
 import { chaseCenter } from './chaseCenter'
 import { daeguImBankPark } from './daeguImBankPark'
+import { jamsilBaseball } from './jamsilBaseball'
+import { kspoDome } from './kspoDome'
 import { mcg } from './mcg'
 import { michiganStadium } from './michiganStadium'
 import { oval } from './oval'
@@ -14,6 +16,8 @@ const specs = new Map<string, StadiumSpec>(
     oval,
     seoulWorldCup,
     daeguImBankPark,
+    jamsilBaseball,
+    kspoDome,
     allianzArena,
     chaseCenter,
     arthurAshe,

@@ -1,4 +1,4 @@
-import { insideField } from './field'
+import { type FieldSpec, insideField, isOvalField } from './field'
 import { WICKET } from './targets'
 import type { StadiumSpec, Vec3 } from './types'
 
@@ -14,16 +14,16 @@ const TEAMS: Record<StadiumSpec['sport'], [number, number]> = {
   tennis: [1, 1],
   americanFootball: [11, 11],
   cricket: [11, 2], // Fielders and batters
+  baseball: [9, 1], // Fielders and the batter
+  handball: [7, 7],
 }
 // Basketball hoops stand inside the end lines, so keep that area clear.
 const HOOP_MARGIN = 2.5
 const MARGIN = 0.5
 
 /** Picks spots on a 1 m grid without overlap. The same seed always gives the same placement. */
-export function placePlayers(
-  { sport, field }: Pick<StadiumSpec, 'sport' | 'field'>,
-  seed: number,
-): Player[] {
+export function placePlayers(spec: FieldSpec, seed: number): Player[] {
+  const { sport, field } = spec
   const random = createRandom(seed)
   const maxX = Math.floor(field.length / 2 - (sport === 'basketball' ? HOOP_MARGIN : MARGIN))
   const maxZ = Math.floor(field.width / 2 - MARGIN)
@@ -31,10 +31,8 @@ export function placePlayers(
   for (let x = -maxX; x <= maxX; x++) {
     for (let z = -maxZ; z <= maxZ; z++) {
       // The grid already keeps the margin on rectangles, so this only trims the corners of ovals.
-      if (sport === 'cricket') {
-        if (!insideField({ sport, field }, x, z, MARGIN)) continue
-        if (Math.hypot(Math.abs(x) - WICKET.distance, z) <= MARGIN) continue
-      }
+      if (isOvalField(spec) && !insideField(spec, x, z, MARGIN)) continue
+      if (sport === 'cricket' && Math.hypot(Math.abs(x) - WICKET.distance, z) <= MARGIN) continue
       spots.push([x, 0, z])
     }
   }

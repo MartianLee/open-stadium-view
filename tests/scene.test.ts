@@ -15,6 +15,7 @@ import { allianzArena } from '../src/data/allianzArena'
 import { arthurAshe } from '../src/data/arthurAshe'
 import { chaseCenter } from '../src/data/chaseCenter'
 import { daeguImBankPark } from '../src/data/daeguImBankPark'
+import { kspoDome } from '../src/data/kspoDome'
 import { oval } from '../src/data/oval'
 import { seoulWorldCup } from '../src/data/seoulWorldCup'
 import { TIMES, WEATHERS } from '../src/domain/environment'
@@ -132,6 +133,7 @@ describe('player figures', () => {
     ['football', oval, 22],
     ['basketball', chaseCenter, 10],
     ['tennis', arthurAshe, 2],
+    ['handball', kspoDome, 14],
   ] as const)('a %s venue has two teams in different colors', (_, spec, count) => {
     const { group } = createStadium(spec, generateSeats(spec), 1)
     expect(part(group, 'player-heads').count).toBe(count)

@@ -9,6 +9,8 @@ const TEAMS = {
   tennis: [1, 1],
   americanFootball: [11, 11],
   cricket: [11, 2], // Fielders and batters
+  baseball: [9, 1], // Fielders and the batter
+  handball: [7, 7],
 }
 
 const venues = await Promise.all(

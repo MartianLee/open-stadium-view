@@ -35,7 +35,7 @@ describe('localStadium', () => {
         expect(weight, id).toBeGreaterThan(0)
       }
       expect(note, id).not.toBe('')
-      expect(indoor !== null, id).toBe(id === 'chase-center')
+      expect(indoor !== null, id).toBe(['chase-center', 'kspo-dome'].includes(id))
       if (indoor) {
         // The seating zone is darker than the court, and every light hangs from the ceiling grid.
         expect(indoor.seatingLux).toBeGreaterThan(0)
@@ -47,7 +47,9 @@ describe('localStadium', () => {
         }
       }
       // The goal names and north must agree for the evening sun to be in the west.
-      expect(spec.northTurn, id).toBe(spec.goalLabels.plusX.startsWith('North') ? 0.25 : 0.5)
+      // Jamsil's goal names are not directions. Its center field faces south-southwest, read from a satellite image.
+      const expected = id === 'jamsil-baseball' ? 0.806 : spec.goalLabels.plusX.startsWith('North') ? 0.25 : 0.5
+      expect(spec.northTurn, id).toBe(expected)
     }
   })
 })
