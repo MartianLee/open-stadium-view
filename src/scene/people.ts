@@ -10,6 +10,7 @@ const MAX_NEAR = 6000 // Room for them. Anyone beyond it stays a simple figure.
 
 const CLOTHES = [0x3a4a63, 0x7d8590, 0x7c3f45, 0x6b6f4e, 0xb8a98c, 0xd5d3cb, 0x33373d, 0x4b6f73]
 const SKIN = [0xf0c8a8, 0xdca57f, 0xb97f5a, 0x8a5a3c, 0x5f3d2a]
+const HAIR = [0x1c1917, 0x1c1917, 0x241d19, 0x2b211b, 0x2b211b, 0x3d2c20, 0x3d2c20, 0x553d2a, 0x77592f, 0x6e6863]
 
 /**
  * Everyone who sits at one eye height. They are sorted by the occupancy they arrive at, so changing it
@@ -32,6 +33,7 @@ export function createPeople(seats: Seat[], eyeHeight: number) {
 
   const clothes = CLOTHES.map((color) => new Color(color))
   const skin = SKIN.map((color) => new Color(color))
+  const hair = HAIR.map((color) => new Color(color))
   order.forEach((seatIndex, index) => {
     const { id, position, yaw } = seats[seatIndex]
     const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)]
@@ -80,9 +82,11 @@ export function createPeople(seats: Seat[], eyeHeight: number) {
       detailed.matrices.array.set(places.subarray(index * 16, index * 16 + 16), slot * 16)
       detailed.clothes.copyAt(slot, simple.clothes, index)
       detailed.skin.copyAt(slot, simple.skin, index)
+      const lot = hashId(`${seats[order[index]].id} hair`)
+      hair[Math.floor(lot * hair.length)].toArray(detailed.hair!.array, slot * 3)
     })
     simple.matrices.needsUpdate = true
-    for (const list of [detailed.matrices, detailed.clothes, detailed.skin]) list.needsUpdate = true
+    for (const list of [detailed.matrices, detailed.clothes, detailed.skin, detailed.hair!]) list.needsUpdate = true
   }
 
   return {

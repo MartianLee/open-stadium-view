@@ -201,7 +201,7 @@ The view from a seat can show people in the other seats: empty (the default), 30
 
 - `src/domain/crowd.ts` decides who sits where from the seat IDs alone. Ten seats side by side always hold exactly 3, 5, 8 or 10 people, and whoever is there at a lower share is also there at every higher one. The viewer's own seat is left empty, so stepping to the next seat moves nobody else.
 - The origin of a figure is the eye position of its seat. The top of the head is 0.12 above the eyes, the head is 0.16 wide and 0.20 deep, the shoulders are 0.44 wide and 0.20 below the eyes, and the body reaches from 0.32 in front of the eyes to 0.22 behind them. All are assumptions. The body ends at the floor, `eyeHeight` below the eyes, so people who sit on the floor have only low, folded legs. A venue with several eye heights gets one set of figures for each.
-- People within 15 of the viewer are detailed figures. Everyone else is two boxes, 24 triangles in all. Nothing is built until people are first shown.
+- People within 15 of the viewer are detailed figures with hair, ears and arms. Everyone else is two boxes, 24 triangles in all. Nothing is built until people are first shown.
 - `src/scene/crowdSight.ts` tests the line from the eye to each of the three targets against the figures as they are drawn. People far from every line of sight are skipped first by distance and height. The same test on 600 evenly spread points gives the share of the field that people hide, which is shown as an approximate percentage.
 - The result is a `CrowdReport`, separate from the `SeatReport`. It has its own text, status message and line in the copied result, and never changes the verdict. The command line does not include it.
 

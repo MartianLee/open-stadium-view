@@ -171,16 +171,21 @@ const FIGURES = ROWS.flatMap((row) => [true, false].map((detailed) => ({ ...row,
 describe.each(FIGURES)(
   'figure $posture, detailed: $detailed',
   ({ detailed, eyeHeight, rowDepth, pitch, rise }) => {
-    const { head, body } = createSpectator(detailed, eyeHeight)
+    const { skin: head, hair, clothes: body } = createSpectator(detailed, eyeHeight)
     head.computeBoundingBox()
+    const headBox = head.boundingBox!.clone()
+    if (hair) {
+      hair.computeBoundingBox()
+      headBox.union(hair.boundingBox!)
+    }
     body.computeBoundingBox()
-    const box = head.boundingBox!.clone().union(body.boundingBox!)
+    const box = headBox.clone().union(body.boundingBox!)
 
     it('has its eyes at the eye position, the crown 0.12 m above it and its lowest point on the floor', () => {
       expect(box.max.y).toBeCloseTo(0.12)
       // -Z is the way the seat faces, so the head is behind the eyes.
-      expect(head.boundingBox!.min.z).toBeCloseTo(0)
-      expect(head.boundingBox!.max.z).toBeCloseTo(0.2)
+      expect(headBox.min.z).toBeCloseTo(0)
+      expect(headBox.max.z).toBeCloseTo(0.2)
       expect(box.min.y).toBeCloseTo(-eyeHeight)
     })
 
@@ -210,3 +215,20 @@ describe.each(FIGURES)(
     })
   },
 )
+
+it('the detailed figure has hair on top and behind, but not over the face, ears or neck', () => {
+  const { skin, hair, clothes } = createSpectator(true, 1.2)
+  const parts = { skin, hair: hair!, clothes }
+  const meshes = Object.entries(parts).map(([name, geometry]) => Object.assign(new Mesh(geometry), { name }))
+  const seen = (from: [number, number, number], to: [number, number, number]) => {
+    const start = new Vector3(...from)
+    const way = new Vector3(...to).sub(start).normalize()
+    return new Raycaster(start, way).intersectObjects(meshes)[0]?.object.name
+  }
+  expect(seen([0, 2, 0.1], [0, 0, 0.1])).toBe('hair')
+  expect(seen([0, 0.02, 2], [0, 0.02, 0])).toBe('hair')
+  expect(seen([0, 0, -2], [0, 0, 0])).toBe('skin')
+  expect(seen([2, -0.012, 0.11], [0, -0.012, 0.11])).toBe('skin')
+  expect(seen([0, -0.13, 2], [0, -0.13, 0])).toBe('skin')
+  expect(seen([0, -0.3, 2], [0, -0.3, 0])).toBe('clothes')
+})
