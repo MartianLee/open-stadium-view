@@ -23,7 +23,7 @@ Open the address shown in the terminal (`http://localhost:5173` by default) in a
 
 ## How to use
 
-1. Choose a venue from the "Venue" list.
+1. Choose a country, then a venue in that country. Choosing a country opens its first venue. The made-up stadium is under "Fictional".
 2. In the overview, drag to rotate, scroll to zoom, then click a seat. You can also pick a section, row and seat in the form on the left and press "View from seat". "Choose section on map" lets you pick a section on a map seen from above.
 3. Check the verdict from the seat. You can look at the center or the target at either end (goal, hoop, baseline or wicket) and set the field of view from 35° to 90°.
 4. Change "Time" and "Weather" to compare the same seat by day, in the evening and at night, and in clear, cloudy, rainy and foggy weather. Chase Center is indoors, so it always uses game lighting.
@@ -74,6 +74,7 @@ Choose "Fictional Oval Stadium" and pick these seats in the form to see three re
 - The check covers only straight lines from the eye to three points: the center of the field and one target at each end (the middle of the goal in football, the center of the rim in basketball, the middle of the baseline in tennis, the crossbar in American football, the wicket in cricket). "No obstruction" can appear even when something else is hidden.
 - The Seoul World Cup Stadium, Daegu iM Bank Park, Arthur Ashe Stadium and Melbourne Cricket Ground models have no obstacles, because we could not confirm both the size and the position of any. For the auxiliary scoreboard in Daegu, only the size and rough area are confirmed. These venues therefore show "No obstacles to check" instead of "No obstruction".
 - Only the rails, pillars and scoreboards in a model count as obstacles. Allianz Arena, Chase Center and Michigan Stadium include only scoreboards whose size is backed by a source, and their positions are partly estimated. "No obstruction" does not mean that nothing blocks the view in the real venue. People in front, seats and stand structures are not checked.
+- On 2026-12-22, three randomly drawn venues were compared by eye with photos on Wikimedia Commons. Allianz Arena matched well apart from the missing roof. At Arthur Ashe Stadium the lowest level is too shallow. At Daegu iM Bank Park the west stand and at least one corner are wrong. The research documents list the differences.
 - The players on the field are figures for judging distance and size. Their 1.8 m height is an assumption, and their positions are random each time a venue is opened. A player in front of a point does not change the verdict.
 - Time and weather are only for comparing brightness and contrast. The sun's height, fog density and plan positions of lights are assumptions or estimates, and shadows and roofs are not drawn. Poor visibility in fog does not change the verdict.
 - At night, match lighting is matched to each venue's average illuminance. Sky light and materials add to it, so on-screen brightness is not exactly proportional. Seoul uses a published measurement, Allianz Arena a published main-camera value, Daegu the K League minimum, and Michigan Stadium the manufacturer's figure. No figure was found for Arthur Ashe Stadium or the Melbourne Cricket Ground, so they borrow Michigan's.

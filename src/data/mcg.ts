@@ -21,6 +21,7 @@ function tier(name: string, count: number, d0: number) {
 export const mcg: StadiumSpec = {
   id: 'mcg',
   name: 'Melbourne Cricket Ground',
+  country: 'Australia',
   note: 'A simplified model built from public figures and estimates that gives both stands the same four tiers. The real view from a seat may differ.',
   research: 'docs/venues/mcg.md',
   sport: 'cricket',

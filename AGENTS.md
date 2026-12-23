@@ -40,6 +40,6 @@ node scripts/seat.mjs oval-A-1-6 oval-E-1-6 --json
 
 1. Research public sources and write `docs/venues/<venue ID>.md`, giving each value's source and whether it is confirmed, calculated or estimated. Rule 3 in CLAUDE.md lists the sources you must not use.
 2. In `tests/<venue>.test.ts`, call the shared checks in `tests/describeVenue.ts` with the confirmed seat count and the allowed error.
-3. Create a `StadiumSpec` in `src/data/<venue>.ts`. Set `research` to the path of the document from step 1 and `note` to the limits shown in the app. Leave out obstacles whose size or position has no source.
+3. Create a `StadiumSpec` in `src/data/<venue>.ts`. Set `country` to the English country name, `research` to the path of the document from step 1 and `note` to the limits shown in the app. Leave out obstacles whose size or position has no source.
 4. Register it in the list in `src/data/localStadium.ts` and add it to the venue table in README.md.
 5. Run the checks above, then look at the front and back rows and the section map in a browser.

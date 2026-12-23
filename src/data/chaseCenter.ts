@@ -51,6 +51,7 @@ const standardPitch = 0.51 // Estimated, regular seat pitch in the lower and upp
 export const chaseCenter: StadiumSpec = {
   id: 'chase-center',
   name: 'Chase Center',
+  country: 'United States',
   note: 'A simplified model built from public figures and estimates; the real view from a seat may differ. The 12 m scoreboard bottom height is an estimate, and verdicts for upper seats could change if the real one hangs lower.',
   research: 'docs/venues/chase-center.md',
   sport: 'basketball',

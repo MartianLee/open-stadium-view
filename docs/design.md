@@ -79,6 +79,7 @@ interface ScreenSpec {
 interface StadiumSpec {
   id: string
   name: string
+  country: string | null // English country name. null for fictional venues
   note: string // Sentence shown in the app about the basis and limits of the model
   research: string | null // Repository path of the research document behind the values. null for fictional venues
   sport: 'football' | 'basketball' | 'tennis' | 'americanFootball' | 'cricket'
@@ -93,8 +94,10 @@ interface StadiumSpec {
   obstacles: Obstacle[]
 }
 
+type StadiumEntry = Pick<StadiumSpec, 'id' | 'name' | 'country'>
+
 interface StadiumSource {
-  list(): Array<{ id: string; name: string }>
+  list(): StadiumEntry[]
   load(id: string): Promise<{ spec: StadiumSpec; seats: Seat[] }>
 }
 

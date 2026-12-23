@@ -3,6 +3,7 @@ import type { StadiumSpec } from '../domain/types'
 export const oval: StadiumSpec = {
   id: 'oval',
   name: 'Fictional Oval Stadium',
+  country: null,
   note: 'A fictional stadium built from made-up parameters.',
   research: null,
   sport: 'football',

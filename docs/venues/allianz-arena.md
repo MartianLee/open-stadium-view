@@ -229,3 +229,17 @@ All were accessed on 2026-12-18.
 15. *Allianz Arena capacity increased to 71,000*, FC Bayern München, 2012-08-28. https://fcbayern.com/en/news/2012/08/allianz-arena-capacity-increased-to-71000 — about 2,000 more seats in the upper level
 16. *FAQ: Floodlights*, Allianz Arena. https://allianz-arena.com/en/faq — 296 lights (224 before), 2,500 lux (1,400 lux before), toward the main camera. Viewed on 2026-12-18
 17. *Presseinformation Allianz Arena*, Philips Lighting, 2017-12-13. https://www.signify.com/b-dam/b2b-li/de_DE/company/newsroom/news/2017/20171213-alianz-arena-muenchen/Presseinformation_Philips_Lighting_Allianz_Arena_CH.pdf — 296 LED floodlights installed in summer 2017, UEFA Elite A level
+
+## Photo comparison
+
+Compared by eye on 2026-12-22 with a model view from a similar place. The photos were only used as a check. No value in the model comes from them, and they are not stored in this repository.
+
+Photos: [1](https://commons.wikimedia.org/wiki/File:Allianz_Arena_(Ank_Kumar,_Infosys_Limited)_05.jpg), [2](https://commons.wikimedia.org/wiki/File:Allianz_Arena_(Bayern_Munich).jpg) on Wikimedia Commons.
+
+| Part | Photo | Model | Match |
+|---|---|---|---|
+| Levels | Three, each a full ring | Same | Yes |
+| Corners | Rounded and filled with seats on every level | Same | Yes |
+| Gaps between levels | Narrow bands, with the upper levels overhanging | Same | Yes |
+| Video board | Hangs under the roof near a goal end | In a similar place | Yes |
+| Roof | Covers the stands and hides most of the sky | Left out, so the board seems to float | No |

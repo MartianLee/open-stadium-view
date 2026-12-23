@@ -26,6 +26,7 @@ function ring(name: string, count: number, d0: number) {
 export const arthurAshe: StadiumSpec = {
   id: 'arthur-ashe',
   name: 'Arthur Ashe Stadium',
+  country: 'United States',
   note: 'A simplified model of the stadium before its 2026 rebuild, built from public figures and estimates. Suites are left out and the roof stays open. The real view from a seat may differ.',
   research: 'docs/venues/arthur-ashe.md',
   sport: 'tennis',

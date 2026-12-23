@@ -201,3 +201,19 @@ All were accessed on 2026-12-18. Titles of Korean sources are translated, with t
 | 23 | 5.2 Seating and Standing Areas | FIFA | https://publications.fifa.com/fr/football-stadiums-guidelines/technical-guideline/stadium-guidelines/seating-and-standing-areas | Row depth of 800 mm and seat pitch of 500 mm (recommended minimums) |
 | 24 | SG01 Safe standing in seated areas | SGSA | https://sgsa.org.uk/wp-content/uploads/2024/01/SG01-Safe-standing-in-seated-areas-July-2022.pdf | UK limit of 35° for seated stands |
 | 25 | K League competition regulations, Article 10 (lighting) (K리그 대회요강 제10조(조명장치)) | K League | https://www.kleague.com/about/competition.do | Average of at least 1,200 lux on the pitch. A league rule, not a measurement of this stadium. Viewed on 2026-12-18 |
+
+## Photo comparison
+
+Compared by eye on 2026-12-22 with a model view from a similar place. The photos were only used as a check. No value in the model comes from them, and they are not stored in this repository.
+
+Photos: [1](https://commons.wikimedia.org/wiki/File:Daegu_DGB_Bank_Park_2019.jpg) on Wikimedia Commons, taken in 2019. The stand with the main building and the dugouts is taken to be the W stand, which puts the S stand at the far end.
+
+| Part | Photo | Model | Match |
+|---|---|---|---|
+| Distance to the pitch | Stands start close to the lines | Same | Yes |
+| S stand | One steep block, sky blue below and navy above, with small gaps for entrances | Two levels with a 2 m walkway all along | Partly |
+| W stand | One low level, with the main building behind it instead of an upper level | Two full levels, the same as the E stand | **No** |
+| Corner between the S and W stands | Open, without seats | Filled with seats on both levels | **No** |
+| Roof | Above all visible stands | Left out | No |
+
+The model therefore has seats in the W stand and in at least one corner that do not exist, and the other stands have too few to make up the same total. This supports the reading in section 6 that the W stand is much smaller than the E stand. The other three corners cannot be judged from this photo.

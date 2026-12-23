@@ -51,6 +51,7 @@ function scoreboard(id: string, x: number): Obstacle {
 export const allianzArena: StadiumSpec = {
   id: 'allianz-arena',
   name: 'Allianz Arena',
+  country: 'Germany',
   note: 'A simplified model built from public figures and estimates. The real view from a seat may differ.',
   research: 'docs/venues/allianz-arena.md',
   sport: 'football',

@@ -54,6 +54,17 @@ h1 {
   font-size: 1.125rem;
 }
 
+.sidebar header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar header a {
+  display: grid;
+  color: inherit;
+}
+
 h2 {
   font-size: 1rem;
 }

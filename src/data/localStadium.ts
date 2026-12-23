@@ -23,7 +23,7 @@ const specs = new Map<string, StadiumSpec>(
 )
 
 export const localStadium: StadiumSource = {
-  list: () => [...specs.values()].map(({ id, name }) => ({ id, name })),
+  list: () => [...specs.values()].map(({ id, name, country }) => ({ id, name, country })),
   async load(id) {
     const spec = specs.get(id)
     if (!spec) throw new Error(`Unknown venue: ${id}`)

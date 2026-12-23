@@ -14,7 +14,7 @@ describe('localStadium', () => {
 
   it('every venue in the list can be loaded', async () => {
     const entries = localStadium.list()
-    expect(entries[0]).toEqual({ id: 'oval', name: 'Fictional Oval Stadium' })
+    expect(entries[0]).toEqual({ id: 'oval', name: 'Fictional Oval Stadium', country: null })
     for (const { id } of entries) {
       const { spec, seats } = await localStadium.load(id)
       expect(spec.id).toBe(id)

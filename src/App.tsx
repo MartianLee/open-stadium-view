@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { localStadium } from './data/localStadium'
+import { countryOf, groupByCountry } from './domain/countries'
 import { documentUrl, REPOSITORY_URL } from './domain/repository'
 import type { Framing, ScreenView } from './domain/scoreboard'
 import { sectionMap } from './domain/sectionMap'
@@ -9,10 +10,12 @@ import { formatViewState, parseViewState } from './domain/viewState'
 import { SEAT_FOV_RANGE } from './scene/camera'
 import { createViewer, type Viewer } from './scene/viewer'
 import { EnvironmentPicker } from './ui/EnvironmentPicker'
+import { GitHubIcon } from './ui/GitHubIcon'
 import { SeatPanel } from './ui/SeatPanel'
 import { SeatPicker } from './ui/SeatPicker'
 
 const STADIUMS = localStadium.list()
+const COUNTRIES = groupByCountry(STADIUMS)
 const STADIUM_IDS = STADIUMS.map(({ id }) => id)
 const readAddress = () => parseViewState(window.location.search, STADIUM_IDS)
 
@@ -34,6 +37,8 @@ export function App() {
     screen: ScreenView | null
   } | null>(null)
   const [framing, setFraming] = useState<Framing>('full')
+  // Taken from the venue, so an address or the back button can never leave the two apart.
+  const country = countryOf(STADIUMS, stadiumId)
   const map = useMemo(() => stadium && sectionMap(stadium.spec), [stadium])
   const selected = stadium?.seats.find((seat) => seat.id === selectedId) ?? null
   const missingSeat = stadium !== null && selectedId !== null && !selected
@@ -113,6 +118,11 @@ export function App() {
   // Apply the chosen framing to the new screens when a venue is reopened.
   useEffect(() => viewerRef.current?.showFraming(framing), [framing, stadium])
 
+  const openStadium = (id: string) => {
+    setSelectedId(null)
+    setStadiumId(id)
+  }
+
   const exitSeat = () => {
     setSelectedId(null)
     // The pressed button disappears with the panel, so move focus to the form.
@@ -139,26 +149,50 @@ export function App() {
         {current && announceReport(current.report)}
       </p>
       <aside className="sidebar">
-        <h1>Open Stadium View</h1>
+        <header>
+          <h1>Open Stadium View</h1>
+          <a
+            href={REPOSITORY_URL}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Source code on GitHub"
+            title="Source code on GitHub"
+          >
+            <GitHubIcon />
+          </a>
+        </header>
         {error && <p role="alert">{error}</p>}
         {missingSeat && (
           <p role="alert">Seat {selectedId} from the address does not exist in this venue model.</p>
         )}
         <label>
-          Venue
+          Country
           <select
-            value={stadiumId}
+            value={country ?? ''}
             onChange={(event) => {
-              setSelectedId(null)
-              setStadiumId(event.target.value)
+              const group = COUNTRIES.find((entry) => entry.country === event.target.value)
+              if (group) openStadium(group.venues[0].id)
             }}
           >
+            {country === null && (
+              <option value="" disabled>
+                Choose a country
+              </option>
+            )}
+            {COUNTRIES.map((group) => (
+              <option key={group.country}>{group.country}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Venue
+          <select value={stadiumId} onChange={(event) => openStadium(event.target.value)}>
             {!STADIUM_IDS.includes(stadiumId) && (
               <option value={stadiumId} disabled>
                 Unknown venue
               </option>
             )}
-            {STADIUMS.map(({ id, name }) => (
+            {COUNTRIES.find((group) => group.country === country)?.venues.map(({ id, name }) => (
               <option key={id} value={id}>
                 {name}
               </option>

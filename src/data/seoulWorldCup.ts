@@ -43,6 +43,7 @@ function stands(
 export const seoulWorldCup: StadiumSpec = {
   id: 'seoul-world-cup',
   name: 'Seoul World Cup Stadium',
+  country: 'South Korea',
   note: 'A simplified model built from public figures and estimates. The real view from a seat may differ.',
   research: 'docs/venues/seoul-world-cup.md',
   sport: 'football',

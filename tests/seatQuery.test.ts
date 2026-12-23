@@ -7,7 +7,7 @@ describe('runSeatQuery', () => {
     const { text, data } = await runSeatQuery(['list'])
     expect(text).toContain('oval')
     expect(data).toContainEqual(
-      expect.objectContaining({ id: 'seoul-world-cup', seats: 63532, obstacles: 0 }),
+      expect.objectContaining({ id: 'seoul-world-cup', country: 'South Korea', seats: 63532, obstacles: 0 }),
     )
   })
 

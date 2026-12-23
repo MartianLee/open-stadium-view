@@ -31,15 +31,15 @@ export async function runSeatQuery(args: string[]): Promise<QueryResult> {
 
 async function listStadiums(): Promise<QueryResult> {
   const data = await Promise.all(
-    localStadium.list().map(async ({ id, name }) => {
+    localStadium.list().map(async ({ id, name, country }) => {
       const { spec, seats } = await localStadium.load(id)
       const { note, research, obstacles } = spec
-      return { id, name, seats: seats.length, obstacles: obstacles.length, note, research }
+      return { id, name, country, seats: seats.length, obstacles: obstacles.length, note, research }
     }),
   )
   const lines = data.map(
-    ({ id, name, seats, obstacles, note }) =>
-      `${id}: ${name}, ${seats} modeled seats, ${obstacles} obstacles to check. ${note}`,
+    ({ id, name, country, seats, obstacles, note }) =>
+      `${id}: ${name}, ${country ?? 'fictional'}, ${seats} modeled seats, ${obstacles} obstacles to check. ${note}`,
   )
   return { text: lines.join('\n'), data }
 }

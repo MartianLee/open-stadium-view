@@ -80,3 +80,17 @@ All were accessed on 2026-12-22.
 | 3 | Tennis court | Wikipedia | https://en.wikipedia.org/wiki/Tennis_court |
 | 4 | U.S. Open's Arthur Ashe Stadium In Midst Of Major Remodel | Forbes (search excerpt only) | https://www.forbes.com/sites/timnewcomb/2026/08/26/us-opens-arthur-ashe-stadium-in-midst-of-major-remodel/ |
 | 5 | Arthur Ashe Stadium | Musco Lighting | https://www.musco.com/we/project/ashe/ |
+
+## Photo comparison
+
+Compared by eye on 2026-12-22 with a model view from a similar place. The photos were only used as a check. No value in the model comes from them, and they are not stored in this repository.
+
+Photos: [1](https://commons.wikimedia.org/wiki/File:Arthur_ashe_stadium_interior.jpg), [2](https://commons.wikimedia.org/wiki/File:Arthur_Ashe_Stadium_Retractable_Roof_Open_US_Open_Tennis.jpg) on Wikimedia Commons.
+
+| Part | Photo | Model | Match |
+|---|---|---|---|
+| Plan | Octagon with cut corners | Same | Yes |
+| Order of the levels | Courtside, two suite rings, loge, promenade | Same, but the suites are a blank wall | Partly |
+| Lowest level | Clearly deeper, reaching up to the suites | 12 rows | No, too shallow |
+| Step between loge and promenade | Low wall with entrances | Similar low wall without entrances | Partly |
+| Roof, video boards | Present in the photo from after 2016 | Left out | No |

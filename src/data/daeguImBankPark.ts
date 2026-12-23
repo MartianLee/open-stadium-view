@@ -48,7 +48,8 @@ function stands(
 export const daeguImBankPark: StadiumSpec = {
   id: 'daegu-im-bank-park',
   name: 'Daegu iM Bank Park',
-  note: 'A simplified model built from public figures at opening and estimates. The real view from a seat may differ.',
+  country: 'South Korea',
+  note: 'A simplified model built from public figures at opening and estimates. The real west stand is smaller, with a building in place of the upper level, and not every corner has seats. The real view from a seat may differ.',
   research: 'docs/venues/daegu-im-bank-park.md',
   sport: 'football',
   field,

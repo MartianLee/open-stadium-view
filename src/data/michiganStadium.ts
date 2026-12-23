@@ -10,6 +10,7 @@ function videoBoard(id: string, x: number): Obstacle {
 export const michiganStadium: StadiumSpec = {
   id: 'michigan-stadium',
   name: 'Michigan Stadium',
+  country: 'United States',
   note: 'A simplified single bowl built from public figures and estimates. The club and suite buildings on the east and west sides are left out. The real view from a seat may differ.',
   research: 'docs/venues/michigan-stadium.md',
   sport: 'americanFootball',
