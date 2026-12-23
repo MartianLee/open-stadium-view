@@ -38,7 +38,7 @@ const CLOUDINESS = { clear: 0, cloudy: 0.35, rain: 0.5, fog: 0.65 }
 const FOG_DENSITY = { clear: 0, cloudy: 0, rain: 0.004, fog: 0.01 }
 const PENUMBRA = 0.15
 
-const CEILING_ROWS = [-24, -12, 12, 24] // Z of the lamp rows, clear of the scoreboard. A display assumption
+const CEILING_ROWS = { shares: [-1, -0.5, 0.5, 1], reach: 24 } // Z of the lamp rows, clear of the scoreboard. A display assumption
 const CEILING_SPACING = 4
 const RAIN_COUNT = 2500
 const RAIN_HEIGHT = 40
@@ -152,16 +152,17 @@ function createLamps(spots: SpotLight[]) {
 
 /** Indoor lights appear as flat lamps in rows on the ceiling grid. The light itself comes from spots and sky. */
 function createCeilingLamps({ grid }: IndoorLighting) {
+  const reach = Math.min(CEILING_ROWS.reach, grid.width / 2 - 1)
   const perRow = Math.floor((grid.length - 2) / CEILING_SPACING) + 1
   const mesh = new InstancedMesh(
     new BoxGeometry(1.4, 0.15, 0.6),
     new MeshBasicMaterial({ color: 0xffffff }),
-    perRow * CEILING_ROWS.length,
+    perRow * CEILING_ROWS.shares.length,
   )
-  CEILING_ROWS.forEach((z, row) => {
+  CEILING_ROWS.shares.forEach((share, row) => {
     for (let i = 0; i < perRow; i++) {
       const x = (i - (perRow - 1) / 2) * CEILING_SPACING
-      mesh.setMatrixAt(row * perRow + i, new Matrix4().makeTranslation(x, grid.height, z))
+      mesh.setMatrixAt(row * perRow + i, new Matrix4().makeTranslation(x, grid.height, share * reach))
     }
   })
   const lamps = new Group().add(mesh)

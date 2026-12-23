@@ -19,7 +19,7 @@ function fence(degrees: number) {
 it('the fence is 125 m away in center, 100 m at the poles and about 120 m in between', () => {
   expect(fence(0)).toBeCloseTo(125, 1)
   expect(fence(45)).toBeCloseTo(100, 0)
-  expect(Math.abs(fence(22.5) - 120)).toBeLessThan(2.5)
+  expect(fence(22.5)).toBeCloseTo(118.3, 1) // Published: 120
 })
 
 it('foul ground ends 20 m outside the foul lines', () => {

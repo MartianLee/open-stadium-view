@@ -16,7 +16,7 @@ node scripts/seat.mjs oval-A-1-6 oval-E-1-6 --json
 
 - A seat ID is `venue-section-row-seat`. Section names come from the model and differ from those on real tickets. If the user names a section from a ticket, do not guess a matching model section. Tell them about the difference.
 - An unknown seat returns an error and exit code 1. Do not answer with a nearby seat instead.
-- To let a person check the view, append the `address` from the result to the app URL, for example `https://martianlee.github.io/open-stadium-view/?stadium=oval&seat=oval-A-1-6` for the public demo or `http://localhost:5173/?stadium=oval&seat=oval-A-1-6` for a local server. You can also add `time` (day, evening, night) and `weather` (clear, cloudy, rain, fog).
+- To let a person check the view, append the `address` from the result to the app URL, for example `https://martianlee.github.io/open-stadium-view/?stadium=oval&seat=oval-A-1-6` for the public demo or `http://localhost:5173/?stadium=oval&seat=oval-A-1-6` for a local server. You can also add `time` (day, evening, night), `weather` (clear, cloudy, rain, fog) and `crowd` (30, 50, 80, full).
 - In a browser, opening a seat puts the verdict and its limits in the `role="status"` element named "View verdict". The text from "Copy result" also has the distances, research document and address.
 
 ## Relaying results

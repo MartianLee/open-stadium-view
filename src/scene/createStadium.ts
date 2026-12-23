@@ -24,11 +24,15 @@ export function createStadium(
   // Players only help judge size, so they belong to neither list.
   const solidObstacles = obstacleMeshes.filter((_, i) => spec.obstacles[i].kind !== 'scoreboard')
   const pickOccluders = [...standMeshes, ...solidObstacles, ...goals]
+  // The parts of the field's edge that hide the field behind them. They never change the verdict.
+  const barrierMeshes = goals.flatMap(({ children }) =>
+    children.filter((child): child is Mesh => child.name === 'boards' || child.name === 'fence'),
+  )
   const players = createPlayerFigures(placePlayers(spec, playerSeed))
   group.add(createGround(spec), surface, players, seatMesh)
   group.add(...standMeshes, ...obstacleMeshes, ...goals)
 
-  return { group, seatMesh, seatIds, standMeshes, obstacleMeshes, pickOccluders }
+  return { group, seatMesh, seatIds, standMeshes, obstacleMeshes, barrierMeshes, pickOccluders }
 }
 
 function createGround(spec: StadiumSpec) {

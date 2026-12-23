@@ -71,7 +71,7 @@ export const anfield: StadiumSpec = {
   },
   // Rows are estimated from the seats and the depth of each stand.
   tiers: [
-    stand('Dalglish', 'DalglishLower', 0, 0.4, 9, 26, { rows: 35, baseHeight: 1, underside: 'ground' }),
+    stand('Dalglish', 'DalglishLower', 0, 0.4, 9, 26, { rows: 34, baseHeight: 1, underside: 'ground' }),
     stand('Dalglish', 'DalglishUpper', 17, 0.35, 9, 35, { rows: 23, baseHeight: 13.7, underside: 'slab' }),
     stand('Road', 'RoadLower', 0, 1, 8, 24, { rows: 40, baseHeight: 1, underside: 'ground' }),
     stand('Road', 'RoadUpper', 28, 0.9, 10, 34, { rows: 37, baseHeight: 17.5, underside: 'slab' }),

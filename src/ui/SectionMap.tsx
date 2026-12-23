@@ -122,7 +122,11 @@ export function SectionMap({ map, selected, onPick }: SectionMapProps) {
     if (neighbor === undefined && event.key !== 'Enter' && event.key !== ' ') return
     event.preventDefault()
     if (neighbor === undefined) pick(section)
-    else if (neighbor instanceof SVGElement && neighbor.matches('.section')) neighbor.focus()
+    else if (neighbor instanceof SVGElement && neighbor.matches('.section')) {
+      // The header names what Enter would choose, even if the pointer still rests on another section.
+      setHovered(null)
+      neighbor.focus()
+    }
   }
 
   return (

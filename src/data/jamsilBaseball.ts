@@ -60,7 +60,7 @@ export const jamsilBaseball: StadiumSpec = {
       { position: [0, 40, 100], weight: 1 },
       { position: [0, 40, -100], weight: 1 },
     ],
-    note: 'No illuminance or tower height was found, so the brightness and light positions are estimates based on a photo.',
+    note: 'No illuminance or tower height was found, so both are estimates: the brightness is borrowed from Michigan Stadium, and the light positions follow a photo.',
   },
   tiers: [
     {

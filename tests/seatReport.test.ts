@@ -107,35 +107,41 @@ describe('report text', () => {
 describe('crowd text', () => {
   const crowd = (
     occupancy: CrowdReport['occupancy'],
-    hidden: boolean[],
+    hiddenBy: Array<'people' | 'venue' | null>,
     fieldHidden: number,
   ): CrowdReport => ({
     seatId: 'oval-A-1-6',
     occupancy,
     fieldHidden,
-    targets: getTargets(oval).map(({ id, label }, index) => ({ id, label, hidden: hidden[index] })),
+    targets: getTargets(oval).map(({ id, label }, index) => ({ id, label, hiddenBy: hiddenBy[index] })),
   })
 
   it('names the points hidden by people apart from the clear ones', () => {
-    expect(describeCrowd(crowd('80', [false, true, false], 0.123))).toEqual([
+    expect(describeCrowd(crowd('80', [null, 'people', null], 0.123))).toEqual([
       'With 80% of seats taken: East goal hidden by a person in front; Center and West goal clear of people.',
       'People hide about 12% of the field.',
     ])
-    expect(describeCrowd(crowd('full', [true, true, true], 0.995))).toEqual([
+    expect(describeCrowd(crowd('full', ['people', 'people', 'people'], 0.995))).toEqual([
       'With every seat taken: Center, East goal and West goal hidden by a person in front.',
       'People hide more than 99% of the field.',
     ])
-    expect(describeCrowd(crowd('30', [false, false, false], 0))).toEqual([
+    expect(describeCrowd(crowd('30', [null, null, null], 0))).toEqual([
       'With 30% of seats taken: Center, East goal and West goal clear of people.',
       'People hide less than 1% of the field.',
     ])
+  })
+
+  it('does not blame people for a point that the venue itself hides', () => {
+    expect(describeCrowd(crowd('full', ['people', 'venue', null], 0.123))[0]).toBe(
+      'With every seat taken: Center hidden by a person in front; East goal behind part of the venue even without people; West goal clear of people.',
+    )
   })
 
   it('is added to the copied text with its caveat and leaves the rest as it was', () => {
     const report = inspect(oval, 'oval-A-1-6')
     const link = 'https://example.test/'
     const without = formatReport(report, link).split('\n')
-    const lines = formatReport(report, link, crowd('80', [true, false, false], 0.2)).split('\n')
+    const lines = formatReport(report, link, crowd('80', ['people', null, null], 0.2)).split('\n')
     const added = lines.filter((line) => !without.includes(line))
     expect(lines.filter((line) => without.includes(line))).toEqual(without)
     expect(added).toHaveLength(1)
@@ -145,6 +151,10 @@ describe('crowd text', () => {
 
   it('the limits say that the verdict does not consider people', () => {
     expect(LIMITS).toContain('The verdict does not consider people in front')
+  })
+
+  it('the limits say that the verdict does not consider the stands, fences and boards of the model', () => {
+    expect(LIMITS).toContain('stands, fences and boards')
   })
 })
 

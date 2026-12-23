@@ -33,7 +33,7 @@ The figures from source 3 are marked as estimated because only a search excerpt 
 
 | Level | Rows | Angle | First to last floor height | C-value (mm) | Seats |
 |---|---|---|---|---|---|
-| Dalglish lower | 35 | 26 | 1.0 to 13.6 | 10 to 52 | 6,840 |
+| Dalglish lower | 34 | 26 | 1.0 to 13.2 | 11 to 52 | 6,630 |
 | Dalglish upper | 23 | 35 | 13.7 to 25.4 | 15 to 25 | 4,752 |
 | Anfield Road lower | 40 | 24 | 1.0 to 14.2 | 4 to 24 | 7,092 |
 | Anfield Road upper | 37 | 34 | 17.5 to 36.0 | 48 to 85 | 8,742 |
@@ -46,7 +46,8 @@ The figures from source 3 are marked as estimated because only a search excerpt 
 - The stands start 5 from the pitch lines, estimated from photos. The building outlines leave only 3.4, but they include the roofs.
 - Each stand covers its straight side and part of the corners, and never crosses the diagonal of a corner. How far each level reaches is estimated.
 - Row depth of 0.76, seat pitch of 0.5, eye height of 1.2 and a fill ratio of 0.9 are estimated. With them, the published seats fit into the depth of each building, which is a rough check of the row counts.
-- The model has 60,734 seats, 0.9% fewer than 61,276.
+- The lower level of the Dalglish Stand has 34 rows. In a 35th row, the upper level would hide up to 16% of the pitch. How far the real upper level reaches over it was not found.
+- The model has 60,524 seats, 1.2% fewer than 61,276.
 
 ### Match lighting
 

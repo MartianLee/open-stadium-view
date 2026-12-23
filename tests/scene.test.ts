@@ -13,9 +13,12 @@ import {
 import { describe, expect, it } from 'vitest'
 import { allianzArena } from '../src/data/allianzArena'
 import { arthurAshe } from '../src/data/arthurAshe'
+import { bellCentre } from '../src/data/bellCentre'
 import { chaseCenter } from '../src/data/chaseCenter'
 import { daeguImBankPark } from '../src/data/daeguImBankPark'
+import { gocheok } from '../src/data/gocheok'
 import { jamsilBaseball } from '../src/data/jamsilBaseball'
+import { kokugikan } from '../src/data/kokugikan'
 import { kspoDome } from '../src/data/kspoDome'
 import { mcg } from '../src/data/mcg'
 import { oval } from '../src/data/oval'
@@ -89,6 +92,34 @@ describe('pickSeat', () => {
     const { seatMesh, seatIds, pickOccluders } = stadium
     expect(pickSeat(center, rect, outside, seatMesh, seatIds)).not.toBeNull()
     expect(pickSeat(center, rect, outside, seatMesh, seatIds, pickOccluders)).toBeNull()
+  })
+
+  it('what the near plane cuts off is not picked, in the middle and toward the edges of the view', () => {
+    const { seatMesh, seatIds } = stadium
+    const depthOf = (id: string, view: PerspectiveCamera) => {
+      const [x, y, z] = seats.find((seat) => seat.id === id)!.position
+      return -new Vector3(x, y - 0.8, z).applyMatrix4(view.matrixWorldInverse).z
+    }
+    let checked = 0
+    for (let clientX = 150; clientX <= 850; clientX += 50) {
+      for (let clientY = 100; clientY <= 600; clientY += 50) {
+        const close = camera.clone()
+        close.position.set(0, 3.4, 52)
+        close.lookAt(0, 2.4, 54)
+        close.updateMatrixWorld(true)
+        const pick = () => pickSeat({ clientX, clientY }, rect, close, seatMesh, seatIds)
+        const first = pick()
+        if (!first) continue
+        checked++
+        // A seat reaches less than 0.7 m from its middle, so this cuts it off whole and keeps what lies 0.7 m farther.
+        close.near = depthOf(first, close) + 0.7
+        close.updateProjectionMatrix()
+        const next = pick()
+        expect(next).not.toBe(first)
+        if (next) expect(depthOf(next, close)).toBeGreaterThan(close.near - 0.7)
+      }
+    }
+    expect(checked).toBeGreaterThan(20)
   })
 
   it.each([
@@ -284,20 +315,20 @@ describe('time and weather', () => {
     expect(lamps.visible).toBe(true)
   })
 
-  it('indoor ceiling lamps hang in rows inside the grid and show only from a seat', () => {
+  it.each([chaseCenter, bellCentre, gocheok, kokugikan, kspoDome])('ceiling lamps of $name hang in rows inside the grid and show only from a seat', (spec) => {
     const scene = new Scene()
-    const environment = createEnvironment(scene, chaseCenter)
+    const environment = createEnvironment(scene, spec)
     const lamps = scene.getObjectByName('match-lamps')!
     expect(lamps.visible).toBe(false) // They would cover the court in the overview.
     environment.setSeatView(true)
     expect(lamps.visible).toBe(true)
 
-    const { grid } = chaseCenter.lighting.indoor!
+    const { grid } = spec.lighting.indoor!
     const { min, max } = new Box3().setFromObject(lamps)
     expect(Math.max(-min.x, max.x)).toBeLessThanOrEqual(grid.length / 2)
     expect(Math.max(-min.z, max.z)).toBeLessThanOrEqual(grid.width / 2)
     expect(min.y).toBeGreaterThan(grid.height - 0.5)
-    expect((lamps.children[0] as InstancedMesh).count).toBeGreaterThan(40)
+    expect((lamps.children[0] as InstancedMesh).count).toBeGreaterThan(30)
   })
 
   it('the indoor scene is the same in every condition', () => {

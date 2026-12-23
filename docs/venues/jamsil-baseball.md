@@ -30,7 +30,7 @@ The home of the LG Twins and Doosan Bears from the 1980s until 2026. The last ga
 
 The origin is the center of the circle that the outfield fence follows, not a point of the diamond. +X points from home plate to center field and +Z to right field.
 
-**Fence**: a circle through both foul poles (100 from home, 45° to each side) and center field (125) has a radius of 73.2, with home plate 51.8 from its center (calculated). It passes 122 from home in left-center and right-center, 2 more than the published 120.
+**Fence**: a circle through both foul poles (100 from home, 45° to each side) and center field (125) has a radius of 73.2, with home plate 51.8 from its center (calculated). It passes 118.3 from home in left-center and right-center, measured 22.5° from the line to center field, 1.7 less than the published 120.
 
 **Infield stands**: an octagon whose 45° corners run parallel to the foul lines. Foul ground is 20 wide (estimated), and the first row is 1 behind it (estimated).
 
@@ -45,7 +45,7 @@ The origin is the center of the circle that the outfield fence follows, not a po
 | Seats | 10,902 | 7,694 | 2,619 each | Calculated |
 
 - The row depth of 0.8, seat pitch of 0.5, eye height of 1.2 and the fill ratios of 0.82 (infield) and 0.86 (outfield) are estimated.
-- The model has 23,834 seats, 84 (0.4%) more than 23,750. The fill ratio was fitted to the total, so this match does not support the row counts.
+- The model has 23,672 seats, 78 (0.3%) fewer than 23,750. The fill ratio was fitted to the total, so this match does not support the row counts.
 - Section names are our own and differ from those on tickets.
 - North is read from a satellite image, with center field at about 200° (estimated).
 

@@ -1,5 +1,7 @@
 import { type InstancedMesh, Matrix4, Mesh, Raycaster, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
+import { bellCentre } from '../src/data/bellCentre'
+import { jamsilBaseball } from '../src/data/jamsilBaseball'
 import { kokugikan } from '../src/data/kokugikan'
 import { michiganStadium } from '../src/data/michiganStadium'
 import { oval } from '../src/data/oval'
@@ -9,6 +11,7 @@ import { sampleField } from '../src/domain/field'
 import { generateSeats } from '../src/domain/generateSeats'
 import type { Seat, StadiumSpec, Vec3 } from '../src/domain/types'
 import { createCrowd } from '../src/scene/crowd'
+import { createStadium } from '../src/scene/createStadium'
 import { createSpectator } from '../src/scene/spectators'
 import { hiddenByStands } from '../src/scene/standSight'
 import { createStand } from '../src/scene/stands'
@@ -124,14 +127,14 @@ describe('what people hide', () => {
   it('a person straight in front hides the center on flat rows but not in a steep stand', () => {
     const flat = report(withTier({ rise: 0 }), 'oval-A-4-6', 'full')
     const steep = report(withTier({ rise: 0.6 }), 'oval-A-4-6', 'full')
-    expect(flat.targets[0]).toMatchObject({ id: 'center', hidden: true })
-    expect(steep.targets.map(({ hidden }) => hidden)).toEqual([false, false, false])
+    expect(flat.targets[0]).toMatchObject({ id: 'center', hiddenBy: 'people' })
+    expect(steep.targets.map(({ hiddenBy }) => hiddenBy)).toEqual([null, null, null])
     expect(flat.fieldHidden).toBeGreaterThan(0.1)
     expect(steep.fieldHidden).toBe(0)
   })
 
   it('nobody hides the center from the first row', () => {
-    expect(report(oval, 'oval-E-1-6', 'full').targets[0].hidden).toBe(false)
+    expect(report(oval, 'oval-E-1-6', 'full').targets[0].hiddenBy).toBeNull()
   })
 
   it('more people hide more', () => {
@@ -190,7 +193,34 @@ describe('people and stands together', () => {
     expect(fieldHidden).toBeGreaterThan(0)
     expect(fieldHidden).toBeLessThan(alone / 2)
   })
+
+  it('names the venue and not people when a stand hides a target', () => {
+    const seat = seatOf('tottenham-hotspur-1SW1-45-1', list)
+    const [, north] = createCrowd(spec, list, stands).show(seat, 'full')!.targets
+    expect(findBlocker(seat.position, [52.5, 1.22, 0], stands)).toBe('stand-4W')
+    expect(north).toMatchObject({ id: 'goal-east', hiddenBy: 'venue' })
+  })
 })
+
+it.each([
+  [bellCentre, 'bell-centre-Red1-2-2', 'boards'],
+  [jamsilBaseball, 'jamsil-baseball-Left6-13-5', 'fence'],
+] as const)('does not blame people for the field that the edge of $name hides', (spec, id, name) => {
+  const list = generateSeats(spec)
+  const seat = seatOf(id, list)
+  const { standMeshes, barrierMeshes } = createStadium(spec, list)
+  expect(new Set(barrierMeshes.map((mesh) => mesh.name))).toEqual(new Set([name]))
+  const without = createCrowd(spec, list, standMeshes).show(seat, 'full')!.fieldHidden
+  const crowd = createCrowd(spec, list, standMeshes, barrierMeshes)
+  const { fieldHidden } = crowd.show(seat, 'full')!
+  const points = sampleField(spec, 600).map(([x, z]): Vec3 => [x, 0, z])
+  const people = crowd.hides(seat, points)
+  const expected = points.filter(
+    (point, index) => people[index] && findBlocker(seat.position, point, [...standMeshes, ...barrierMeshes]) === null,
+  )
+  expect(fieldHidden).toBeCloseTo(expected.length / points.length)
+  expect(fieldHidden).toBeLessThan(without)
+}, 60_000)
 
 // The tightest rows on chairs, and people sitting on the floor as in a sumo arena.
 const ROWS = [

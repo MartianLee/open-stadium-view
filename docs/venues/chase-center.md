@@ -224,10 +224,10 @@ All the angles below are **calculated** from the estimated profile. The values i
 | Catwalk and scoreboard | From some upper seats, certain screens are partly hidden. The source does not say that the court is hidden. | Confirmed | 9 |
 | Auxiliary scoreboards (gantry boards) | 4 above the sidelines and baselines. Left out of the model because their size and height were not found. | Confirmed (existence) | 9 |
 | Pillars | No authoritative source says the view is free of pillars. They are not in the model. | Estimated | - |
-| Rails | No height data. Placed 0.6 in front of the first U row with a height of 0.66. | Estimated | - |
-| Basket supports | No size data. Placed at center [±16.0, 1.4, 0] with size [1.8, 2.8, 1.0]. | Estimated | - |
+| Rails | No height data, so they are not in the model. A rail 0.6 in front of the first U row with a height of 0.66 was only calculated, see below. | Estimated | - |
+| Basket supports | No size data, so they are not in the model. Only the rim and the backboard are drawn. | Estimated | - |
 
-The sight line from the first U row to the near sideline passes the rail 0.84 above the floor. A rail height of 0.66 or 0.81 does not block it, and 0.91 or more does.
+The sight line from the first U row to the near sideline would pass such a rail 0.84 above the floor. A rail height of 0.66 or 0.81 would not block it, and 0.91 or more would.
 
 ## 6. Conflicts between sources and missing items
 

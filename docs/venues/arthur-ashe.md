@@ -44,7 +44,7 @@ The plan is an octagon with 45° corners. The first courtside row is at half-wid
 
 - The order of the levels and their rough depth follow photos (see the photo comparison). A photo shows about 17 to 20 courtside rows, 3 rows in each suite ring and 14 loge rows.
 - The seat pitch of 0.5, eye height of 1.2 and seat fill ratio of 0.8 are estimated.
-- The model has 23,796 seats, 25 (0.1%) more than 23,771. The promenade rows and the fill ratio were fitted to the total, so this match does not support them. The photo shows more than 20 promenade rows, but that would give too many seats at this seat pitch.
+- The model has 23,584 seats, 187 (0.8%) fewer than 23,771. The promenade rows and the fill ratio were fitted to the total, so this match does not support them. The photo shows more than 20 promenade rows, but that would give too many seats at this seat pitch.
 - The courtside level has more seats than the roughly 3,000 in a news excerpt (4). That number may cover only part of the level.
 - The section names are our own and differ from those on tickets.
 

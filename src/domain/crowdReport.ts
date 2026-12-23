@@ -5,8 +5,9 @@ import type { TargetId } from './targets'
 export interface CrowdReport {
   seatId: string
   occupancy: OccupancyId
-  targets: Array<{ id: TargetId; label: string; hidden: boolean }>
-  fieldHidden: number // Share of the field area behind people, from 0 to 1
+  // What the venue hides anyway is not the fault of the people.
+  targets: Array<{ id: TargetId; label: string; hiddenBy: 'people' | 'venue' | null }>
+  fieldHidden: number // Share of the field area that only people hide, from 0 to 1
 }
 
 export const CROWD_CAVEAT = 'An example with made-up people of average size, not a prediction.'
@@ -16,11 +17,15 @@ export function describeCrowd({ occupancy, targets, fieldHidden }: CrowdReport):
     occupancy === 'full'
       ? 'every seat'
       : `${OCCUPANCIES.find(({ id }) => id === occupancy)?.label} of seats`
-  const list = (hidden: boolean, result: string) => {
-    const labels = targets.filter((target) => target.hidden === hidden).map(({ label }) => label)
+  const list = (hiddenBy: CrowdReport['targets'][number]['hiddenBy'], result: string) => {
+    const labels = targets.filter((target) => target.hiddenBy === hiddenBy).map(({ label }) => label)
     return labels.length ? [`${joinNames(labels)} ${result}`] : []
   }
-  const results = [...list(true, 'hidden by a person in front'), ...list(false, 'clear of people')]
+  const results = [
+    ...list('people', 'hidden by a person in front'),
+    ...list('venue', 'behind part of the venue even without people'),
+    ...list(null, 'clear of people'),
+  ]
   return [
     `With ${taken} taken: ${results.join('; ')}.`,
     `People hide ${formatShare(fieldHidden)} of the field.`,

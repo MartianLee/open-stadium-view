@@ -1,4 +1,4 @@
-import { Mesh, Raycaster, Vector3 } from 'three'
+import { Matrix4, Mesh, Raycaster, Vector3 } from 'three'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { generateSeats } from '../src/domain/generateSeats'
 import { insideField } from '../src/domain/field'
@@ -6,6 +6,7 @@ import { arcAt, groundedFrom, planPoint } from '../src/domain/plan'
 import { getTargets } from '../src/domain/targets'
 import type { Seat, StadiumSpec } from '../src/domain/types'
 import { createStadium } from '../src/scene/createStadium'
+import { createSeatMesh } from '../src/scene/seats'
 import { findBlocker } from '../src/scene/visibility'
 
 interface Expectation {
@@ -61,6 +62,27 @@ export function describeVenue(spec: StadiumSpec, { capacity, tolerance }: Expect
         return Math.hypot(nextX - x, nextZ - z) < 0.4
       })
       expect(tight.map((seat) => seat.id)).toEqual([])
+    })
+
+    it('neighboring seats in a row do not run into each other, not even where the row bends', () => {
+      const { mesh } = createSeatMesh(spec, seats)
+      const [a, b] = [new Matrix4(), new Matrix4()]
+      // Width and depth axes of a seat as seen from above, each half as long as the seat.
+      const axes = ({ elements: e }: Matrix4) => [[e[0] / 2, e[2] / 2], [e[8] / 2, e[10] / 2]]
+      const overlapping = seats.filter((seat, index) => {
+        const next = seats[index + 1]
+        if (next?.section !== seat.section || next.row !== seat.row || next.yaw === seat.yaw) return false
+        mesh.getMatrixAt(index, a)
+        mesh.getMatrixAt(index + 1, b)
+        const [own, other] = [axes(a), axes(b)]
+        const [dx, dz] = [b.elements[12] - a.elements[12], b.elements[14] - a.elements[14]]
+        // Two rectangles are apart if they are apart along one of their axes.
+        return [...own, ...other].every(([x, z]) => {
+          const reach = [...own, ...other].reduce((sum, [u, w]) => sum + Math.abs(u * x + w * z), 0)
+          return Math.abs(dx * x + dz * z) < reach - 1e-6
+        })
+      })
+      expect(overlapping.map((seat) => seat.id)).toEqual([])
     })
 
     it('seats are outside the field', () => {

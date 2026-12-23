@@ -1,6 +1,10 @@
 import { expect, it } from 'vitest'
 import { anfield as spec } from '../src/data/anfield'
+import { sampleField } from '../src/domain/field'
 import { generateSeats } from '../src/domain/generateSeats'
+import type { Vec3 } from '../src/domain/types'
+import { hiddenByStands } from '../src/scene/standSight'
+import { createStand } from '../src/scene/stands'
 import { describeVenue } from './describeVenue'
 
 describeVenue(spec, { capacity: 61_276, tolerance: 0.03 }) // Confirmed
@@ -39,4 +43,17 @@ it('no stand is deeper than its building on the map', () => {
       expect(back, id).toBeLessThanOrEqual(depth + 1)
     }
   }
+})
+
+it('no upper level hides the pitch from the last row of the level below', () => {
+  const stands = spec.tiers.map((tier) => createStand(tier, spec.tiers))
+  const points = sampleField(spec, 100).map(([x, z]): Vec3 => [x, 0, z])
+  const seats = generateSeats(spec)
+  const hidden = spec.tiers.flatMap(({ rows, sections }) => {
+    const row = seats.filter((seat) => seat.row === rows && sections.includes(seat.section))
+    return [row[0], row[Math.floor(row.length / 2)], row[row.length - 1]]
+      .filter(({ position }) => hiddenByStands(position, points, stands).some(Boolean))
+      .map(({ id }) => id)
+  })
+  expect(hidden).toEqual([])
 })

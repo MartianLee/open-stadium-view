@@ -399,6 +399,7 @@ function createFence({ field, diamond }: StadiumSpec) {
     new CylinderGeometry(radius, radius, fenceHeight, 96, 1, true, start, Math.PI - 2 * start),
     new MeshLambertMaterial({ color: 0x24406e, side: DoubleSide }),
   )
+  wall.name = 'fence'
   wall.position.y = fenceHeight / 2
   fence.add(wall)
   for (const side of [-1, 1]) {
@@ -499,7 +500,9 @@ function createBoards(spec: StadiumSpec) {
   geometry.computeVertexNormals()
   const boards = new Group()
   boards.name = 'boards'
-  boards.add(new Mesh(geometry, new MeshLambertMaterial({ color: 0xf4f4f4, side: DoubleSide })))
+  const wall = new Mesh(geometry, new MeshLambertMaterial({ color: 0xf4f4f4, side: DoubleSide }))
+  wall.name = 'boards'
+  boards.add(wall)
   return boards
 }
 
