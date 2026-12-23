@@ -53,3 +53,15 @@ export function fieldOutline(spec: FieldSpec, margin = 0): Array<[number, number
     return [distance * cos, distance * sin]
   })
 }
+
+/** Points spread evenly over the field, as [x, z]. Always the same ones for the same field. */
+export function sampleField(spec: FieldSpec, count: number): Array<[number, number]> {
+  const points: Array<[number, number]> = []
+  // A sequence without rows and columns (R2), which could line up with the rows of seats.
+  for (let i = 1; points.length < count; i++) {
+    const x = (((i * 0.7548776662466927) % 1) - 0.5) * spec.field.length
+    const z = (((i * 0.5698402909980532) % 1) - 0.5) * spec.field.width
+    if (insideField(spec, x, z)) points.push([x, z])
+  }
+  return points
+}

@@ -1,3 +1,4 @@
+import { CROWD_CAVEAT, type CrowdReport, describeCrowd } from './crowdReport'
 import { documentUrl } from './repository'
 import type { TargetId } from './targets'
 
@@ -31,7 +32,7 @@ export const VERDICT_LABEL: Record<Verdict, string> = {
 }
 
 export const LIMITS =
-  'An estimate that checks only three points: the center and one target at each end of the field. People in front, player figures, structures missing from the model, lighting and weather are not considered.'
+  'An estimate that checks only three points: the center and one target at each end of the field. The verdict does not consider people in front, player figures, structures missing from the model, lighting or weather.'
 
 export const seatName = ({ section, row, number }: Omit<SeatReport['seat'], 'id'>) =>
   `Section ${section}, Row ${row}, Seat ${number}`
@@ -84,7 +85,11 @@ export function announceReport(report: SeatReport): string {
 }
 
 /** Includes the basis and limits so it can be handed to another person or an AI as is. */
-export function formatReport(report: SeatReport, link?: string): string {
+export function formatReport(
+  report: SeatReport,
+  link?: string,
+  crowd?: CrowdReport | null, // null or left out when the seats are empty
+): string {
   const { stadium, seat, verdict, targets, limits } = report
   return [
     `${stadium.name}, ${seatName(seat)} (${seat.id})`,
@@ -92,6 +97,7 @@ export function formatReport(report: SeatReport, link?: string): string {
     ...explainVerdict(report).map((reason) => `- ${reason}`),
     `Distance: ${targets.map(({ label, distance }) => `${label} ${distance.toFixed(1)} m`).join(', ')}`,
     `Limits: ${limits}`,
+    ...(crowd ? [`People in seats: ${describeCrowd(crowd).join(' ')} ${CROWD_CAVEAT}`] : []),
     `Model: ${stadium.note}`,
     ...(stadium.research ? [`Sources: ${documentUrl(stadium.research)}`] : []),
     ...(link ? [`View: ${link}`] : []),

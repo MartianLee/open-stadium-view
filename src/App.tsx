@@ -4,6 +4,7 @@ import { localStadium } from './data/localStadium'
 import { countryOf, groupByCountry } from './domain/countries'
 import { neighborSeats } from './domain/neighborSeats'
 import { documentUrl, REPOSITORY_URL } from './domain/repository'
+import { type CrowdReport, describeCrowd } from './domain/crowdReport'
 import type { Framing, ScreenView } from './domain/scoreboard'
 import { sectionMap } from './domain/sectionMap'
 import { announceReport, type SeatReport } from './domain/seatReport'
@@ -38,6 +39,8 @@ export function App() {
   // A seat ID means the view from that seat; null means the overview.
   const [selectedId, setSelectedId] = useState(initial.seatId)
   const [conditions, setConditions] = useState(initial.conditions)
+  const [occupancy, setOccupancy] = useState(initial.occupancy)
+  const [crowd, setCrowd] = useState<CrowdReport | null>(null)
   const [sight, setSight] = useState<{
     report: SeatReport
     screen: ScreenView | null
@@ -84,21 +87,23 @@ export function App() {
         setStadiumId(view.stadiumId)
         setSelectedId(view.seatId)
         setConditions(view.conditions)
+        setOccupancy(view.occupancy)
       })
     }
     window.addEventListener('popstate', restore)
     return () => window.removeEventListener('popstate', restore)
   }, [])
 
-  // A new venue or seat adds a history entry; a time or weather change only edits the current one.
+  // A new venue or seat adds a history entry; a change of time, weather or occupancy only edits the current one.
   useEffect(() => {
     const before = readAddress()
-    const search = formatViewState({ stadiumId, seatId: selectedId, conditions }, STADIUM_IDS)
+    const view = { stadiumId, seatId: selectedId, conditions, occupancy }
+    const search = formatViewState(view, STADIUM_IDS)
     if (formatViewState(before, STADIUM_IDS) === search) return
     const moved = before.stadiumId !== stadiumId || before.seatId !== selectedId
     const url = window.location.pathname + search + window.location.hash
     window.history[moved ? 'pushState' : 'replaceState'](null, '', url)
-  }, [stadiumId, selectedId, conditions])
+  }, [stadiumId, selectedId, conditions, occupancy])
 
   useEffect(() => {
     let active = true
@@ -155,6 +160,10 @@ export function App() {
     })
   }, [selected])
 
+  useLayoutEffect(() => {
+    if (selected) setCrowd(viewerRef.current?.showCrowd(selected, occupancy) ?? null)
+  }, [selected, occupancy])
+
   // Runs after the seat is entered, so a look kept while stepping replaces the seat's default.
   useLayoutEffect(() => {
     const viewer = viewerRef.current
@@ -189,10 +198,14 @@ export function App() {
   // The address bar may hold values unrelated to the app, so build the shared URL from the view state only.
   const { origin, pathname } = window.location
   const shareUrl =
-    origin + pathname + formatViewState({ stadiumId, seatId: selectedId, conditions }, STADIUM_IDS)
+    origin +
+    pathname +
+    formatViewState({ stadiumId, seatId: selectedId, conditions, occupancy }, STADIUM_IDS)
 
   // Use the verdict only when the ID matches, so the previous seat's never shows even briefly.
   const current = selected && sight?.report.seat.id === selected.id ? sight : null
+  const currentCrowd =
+    selected && crowd?.seatId === selected.id && crowd.occupancy === occupancy ? crowd : null
 
   return (
     <main>
@@ -210,6 +223,10 @@ export function App() {
       </div>
       <p className="visually-hidden" role="status" aria-label="View verdict">
         {current && announceReport(current.report)}
+      </p>
+      {/* Separate, so that changing the occupancy does not read the whole verdict again. */}
+      <p className="visually-hidden" role="status" aria-label="People in seats">
+        {currentCrowd && describeCrowd(currentCrowd).join(' ')}
       </p>
       <aside className="sidebar" ref={sidebarRef}>
         <header>
@@ -242,12 +259,15 @@ export function App() {
             neighbors={neighbors}
             sight={current}
             shareUrl={shareUrl}
+            occupancy={occupancy}
+            crowd={currentCrowd}
             look={look}
             framing={framing}
             fovRange={SEAT_FOV_RANGE}
             titleRef={titleRef}
             onLookChange={(change) => setLook((before) => ({ ...before, ...change }))}
             onFramingChange={setFraming}
+            onOccupancyChange={setOccupancy}
             onStep={setSelectedId}
             onExit={exitSeat}
           />

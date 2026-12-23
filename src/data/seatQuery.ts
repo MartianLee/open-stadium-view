@@ -79,7 +79,10 @@ async function inspect(seatIds: string[]): Promise<QueryResult> {
     }
     data.push({
       ...inspectSeat(spec, seat, createObstacleMeshes(spec.obstacles)),
-      address: formatViewState({ stadiumId, seatId, conditions: DEFAULT_CONDITIONS }, stadiums),
+      address: formatViewState(
+        { stadiumId, seatId, conditions: DEFAULT_CONDITIONS, occupancy: 'empty' },
+        stadiums,
+      ),
     })
   }
   const text = data.map(({ address, ...report }) =>

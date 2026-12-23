@@ -1,4 +1,6 @@
 import type { Ref } from 'react'
+import type { OccupancyId } from '../domain/crowd'
+import type { CrowdReport } from '../domain/crowdReport'
 import type { neighborSeats } from '../domain/neighborSeats'
 import type { Framing, ScreenView } from '../domain/scoreboard'
 import {
@@ -12,6 +14,7 @@ import {
 import type { TargetId } from '../domain/targets'
 import type { Seat } from '../domain/types'
 import { CopyText } from './CopyText'
+import { CrowdPicker } from './CrowdPicker'
 import { ScoreboardSample } from './ScoreboardSample'
 
 /** Where the camera points and how wide it sees. fov is null until the user changes the seat's own value. */
@@ -26,12 +29,15 @@ interface SeatPanelProps {
   neighbors: ReturnType<typeof neighborSeats>
   sight: { report: SeatReport; screen: ScreenView | null } | null // null when the 3D view failed
   shareUrl: string
+  occupancy: OccupancyId
+  crowd: CrowdReport | null // null when the seats are empty
   look: Look
   framing: Framing
   fovRange: { min: number; max: number }
   titleRef: Ref<HTMLHeadingElement>
   onLookChange: (change: Partial<Look>) => void
   onFramingChange: (framing: Framing) => void
+  onOccupancyChange: (occupancy: OccupancyId) => void
   onStep: (id: string) => void
   onExit: () => void
 }
@@ -43,12 +49,15 @@ export function SeatPanel({
   neighbors,
   sight,
   shareUrl,
+  occupancy,
+  crowd,
   look,
   framing,
   fovRange,
   titleRef,
   onLookChange,
   onFramingChange,
+  onOccupancyChange,
   onStep,
   onExit,
 }: SeatPanelProps) {
@@ -114,6 +123,8 @@ export function SeatPanel({
             />
           </label>
 
+          <CrowdPicker occupancy={occupancy} crowd={crowd} onChange={onOccupancyChange} />
+
           {sight.screen && (
             <ScoreboardSample
               screen={sight.screen}
@@ -125,7 +136,7 @@ export function SeatPanel({
           <CopyText
             key={shareUrl}
             name="Copy result"
-            text={formatReport(sight.report, shareUrl)}
+            text={formatReport(sight.report, shareUrl, crowd)}
             success="Copied the verdict, its limits and the address of this view."
             rows={8}
           />

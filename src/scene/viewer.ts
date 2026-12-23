@@ -7,12 +7,14 @@ import {
   WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import type { OccupancyId } from '../domain/crowd'
 import type { Conditions } from '../domain/environment'
 import { getTargets, type TargetId } from '../domain/targets'
 import { type Framing, viewScreen } from '../domain/scoreboard'
 import type { Seat, StadiumSpec } from '../domain/types'
 import { createCameraRig, fitOverview, OVERVIEW_FOV } from './camera'
 import { createClickTracker } from './clickTracker'
+import { createCrowd } from './crowd'
 import { createStadium } from './createStadium'
 import { createEnvironment } from './environment'
 import { inspectSeat } from './inspectSeat'
@@ -38,6 +40,9 @@ export function createViewer(
 
   const stadium = createStadium(spec, seats)
   scene.add(stadium.group)
+  // Not part of the stadium group, so people never hide or replace a seat when picking.
+  const crowd = createCrowd(spec, seats)
+  scene.add(crowd.group)
   const targets = getTargets(spec)
   const scoreboard = createScoreboard(renderer, spec)
   scene.add(scoreboard.group)
@@ -124,6 +129,7 @@ export function createViewer(
     exitSeat() {
       setHangingOpacity(OVERVIEW_HANGING_OPACITY)
       environment.setSeatView(false)
+      crowd.hide()
       rig.exitSeat()
       redraw()
     },
@@ -134,6 +140,11 @@ export function createViewer(
     setEnvironment(conditions: Conditions) {
       environment.set(conditions)
       redraw()
+    },
+    /** Fills the seats around the viewer. Returns what the people hide, or null when the seats are empty. */
+    showCrowd(seat: Seat, occupancy: OccupancyId) {
+      redraw()
+      return crowd.show(seat, occupancy)
     },
     lookAt(targetId: TargetId) {
       const target = targets.find(({ id }) => id === targetId)
@@ -167,6 +178,7 @@ export function createViewer(
         object.geometry.dispose()
         for (const material of [object.material].flat()) material.dispose()
       })
+      crowd.dispose()
       scoreboard.dispose()
       renderer.dispose()
       // Release the WebGL context right away so repeated remounts do not pile them up.
