@@ -8,17 +8,18 @@ import {
   Vector2,
 } from 'three'
 import { planPoint, sampleTurns } from '../domain/plan'
-import type { TierSpec } from '../domain/types'
+import type { PlanSpec, TierSpec } from '../domain/types'
 
 const SEGMENTS_PER_TURN = 256
 const SLAB_THICKNESS = 0.4
+const MAX_BEND = 0.1 // Radians per segment. Back rows 60 m from a corner's center then stay within 0.1 m of the curve.
 
 /** Builds a stand by sweeping a profile that steps up once per row along the plan curve. */
 export function createStand(tier: TierSpec): Mesh {
   const profile = createProfile(tier)
   const { from, to } = tier.arc
   const count = Math.max(1, Math.ceil((to - from) * SEGMENTS_PER_TURN))
-  const turns = sampleTurns(tier.plan, from, to, count)
+  const turns = roundCorners(tier.plan, sampleTurns(tier.plan, from, to, count))
 
   const positions: number[] = []
   for (const turn of turns) {
@@ -58,6 +59,18 @@ export function createStand(tier: TierSpec): Mesh {
   )
   mesh.name = `stand-${tier.id}`
   return mesh
+}
+
+/** Adds samples in tight corners, where even steps along the first row bend too much for the back rows. */
+function roundCorners(plan: PlanSpec, turns: number[]) {
+  if (plan.kind !== 'roundedRect') return turns
+  return turns.flatMap((turn, i) => {
+    if (i === 0) return [turn]
+    const before = turns[i - 1]
+    const bend = planPoint(plan, turn, 0).yaw - planPoint(plan, before, 0).yaw
+    const steps = Math.max(1, Math.ceil(Math.abs(Math.atan2(Math.sin(bend), Math.cos(bend))) / MAX_BEND))
+    return Array.from({ length: steps }, (_, step) => before + ((turn - before) * (step + 1)) / steps)
+  })
 }
 
 /** A closed profile. x is the distance outward from the first row's eye position and y is height. */

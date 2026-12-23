@@ -1,8 +1,10 @@
+import type { TierSpec } from '../src/domain/types'
 import { Matrix4, Raycaster, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { oval } from '../src/data/oval'
 import { generateSeats } from '../src/domain/generateSeats'
 import { createStadium } from '../src/scene/createStadium'
+import { createStand } from '../src/scene/stands'
 
 const seats = generateSeats(oval)
 const { group, seatMesh, standMeshes } = createStadium(oval, seats)
@@ -33,4 +35,31 @@ describe('stepped stands', () => {
       }
     })
   })
+})
+
+it('a deep stand around a tight corner stays round, so its back rows do not leave the seats floating', () => {
+  const tier: TierSpec = {
+    id: 'corner',
+    plan: { kind: 'roundedRect', halfX: 58, halfZ: 42, cornerRadius: 5 },
+    arc: { from: 0, to: 0.5 },
+    sections: ['A'],
+    sectionFill: 0.9,
+    seating: { kind: 'pitch', pitch: 0.5 },
+    rows: 60,
+    rowDepth: 0.8,
+    baseHeight: 1,
+    rise: 0.5,
+    eyeHeight: 1.2,
+    underside: 'ground',
+  }
+  const position = createStand(tier).geometry.getAttribute('position')
+  const profile = 60 * 2 + 2
+  // Compare the middle of each edge along the last row with the true curve around the corner's center.
+  const errors: number[] = []
+  for (let i = 60 * 2 - 1; i + profile < position.count; i += profile) {
+    const [x, z] = [position.getX(i) + position.getX(i + profile), position.getZ(i) + position.getZ(i + profile)]
+    if (x / 2 > 53 && z / 2 > 37) errors.push(5 + 59.5 * 0.8 - Math.hypot(x / 2 - 53, z / 2 - 37))
+  }
+  expect(errors.length).toBeGreaterThan(0)
+  expect(Math.max(...errors)).toBeLessThan(0.1)
 })

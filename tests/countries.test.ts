@@ -11,6 +11,7 @@ describe('venues by country', () => {
       'Australia',
       'Germany',
       'South Korea',
+      'United Kingdom',
       'United States',
     ])
   })

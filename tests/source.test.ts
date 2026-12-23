@@ -48,7 +48,9 @@ describe('localStadium', () => {
       }
       // The goal names and north must agree for the evening sun to be in the west.
       // Jamsil's goal names are not directions. Its center field faces south-southwest, read from a satellite image.
-      const expected = id === 'jamsil-baseball' ? 0.806 : spec.goalLabels.plusX.startsWith('North') ? 0.25 : 0.5
+      // Anfield's pitch points 40° east of north, read from OpenStreetMap.
+      const measured: Record<string, number> = { 'jamsil-baseball': 0.806, anfield: 0.36 }
+      const expected = measured[id] ?? (spec.goalLabels.plusX.startsWith('North') ? 0.25 : 0.5)
       expect(spec.northTurn, id).toBe(expected)
     }
   })
