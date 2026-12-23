@@ -5,6 +5,8 @@ import {
   type InstancedMesh,
   Light,
   type LineSegments,
+  type Mesh,
+  type MeshLambertMaterial,
   PerspectiveCamera,
   Scene,
   SpotLight,
@@ -14,6 +16,7 @@ import { describe, expect, it } from 'vitest'
 import { allianzArena } from '../src/data/allianzArena'
 import { arthurAshe } from '../src/data/arthurAshe'
 import { bellCentre } from '../src/data/bellCentre'
+import { centreCourt } from '../src/data/centreCourt'
 import { chaseCenter } from '../src/data/chaseCenter'
 import { daeguImBankPark } from '../src/data/daeguImBankPark'
 import { gocheok } from '../src/data/gocheok'
@@ -181,6 +184,16 @@ describe('player figures', () => {
     })
     expect(new Set(colors).size).toBe(2)
     expect(colors.filter((color) => color === colors[0])).toHaveLength(count / 2)
+  })
+
+  it('a grass tennis court is green, and a hard court is blue', () => {
+    const courtColor = (spec: typeof centreCourt) => {
+      const pitch = createStadium(spec, []).group.getObjectByName('pitch')!
+      const { r, g, b } = ((pitch.children[0] as Mesh).material as MeshLambertMaterial).color
+      return Math.max(r, g, b) === g ? 'green' : Math.max(r, g, b) === b ? 'blue' : 'red'
+    }
+    expect(courtColor(centreCourt)).toBe('green')
+    expect(courtColor(arthurAshe)).toBe('blue')
   })
 
   it('seats behind a player can still be picked', () => {

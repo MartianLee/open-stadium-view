@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { localStadium } from '../src/data/localStadium'
 
-const INDOOR = ['chase-center', 'kspo-dome', 'gocheok-sky-dome', 'bell-centre', 'ryogoku-kokugikan']
+const INDOOR = ['chase-center', 'kspo-dome', 'gocheok-sky-dome', 'bell-centre', 'ryogoku-kokugikan', 'madison-square-garden']
 
 describe('localStadium', () => {
   it('loading oval returns the seed and 1408 seats', async () => {
@@ -52,7 +52,20 @@ describe('localStadium', () => {
       // Jamsil's goal names are not directions. Its center field faces south-southwest, read from a satellite image.
       // Anfield's pitch points 40° east of north, read from OpenStreetMap.
       // Principality Stadium's pitch points 26° west of north, also from OpenStreetMap.
-      const measured: Record<string, number> = { 'jamsil-baseball': 0.806, anfield: 0.36, 'principality-stadium': 0.178 }
+      // The others were read from OpenStreetMap too. Each venue's own test gives the direction in words.
+      const measured: Record<string, number> = {
+        'jamsil-baseball': 0.806,
+        anfield: 0.36,
+        'principality-stadium': 0.178,
+        maracana: 0.336,
+        bernabeu: 0.261,
+        'estadio-azteca': 0.267,
+        'fnb-stadium': 0.247,
+        'stade-de-france': 0.219,
+        'dodger-stadium': 0.322,
+        'centre-court': 0.175,
+        'eden-gardens': 0.25,
+      }
       const expected = measured[id] ?? (spec.goalLabels.plusX.startsWith('North') ? 0.25 : 0.5)
       expect(spec.northTurn, id).toBe(expected)
     }

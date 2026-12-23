@@ -211,9 +211,9 @@ const RUN_OFF = { length: 36.58, width: 18.29 } // 120 × 60 ft including the co
 
 function createTennisCourt(spec: StadiumSpec) {
   const line = 0.05
-  const { surface, addShape, addLine } = createSurface(spec, 0x2f6db5, line)
+  const { surface, addShape, addLine } = createSurface(spec, spec.grassCourt ? 0x3b9448 : 0x2f6db5, line)
   const runOff = addShape(
-    new PlaneGeometry(RUN_OFF.length, RUN_OFF.width), 0, 0, new MeshLambertMaterial({ color: 0x3f7d57 }),
+    new PlaneGeometry(RUN_OFF.length, RUN_OFF.width), 0, 0, new MeshLambertMaterial({ color: spec.grassCourt ? 0x35863f : 0x3f7d57 }),
   )
   runOff.position.z = -0.02
   for (const side of [-1, 1]) {

@@ -9,11 +9,16 @@ describe('venues by country', () => {
     expect(groupByCountry(venues).map(({ country }) => country)).toEqual([
       'Fictional',
       'Australia',
+      'Brazil',
       'Canada',
+      'France',
       'Germany',
       'India',
       'Japan',
+      'Mexico',
+      'South Africa',
       'South Korea',
+      'Spain',
       'United Kingdom',
       'United States',
     ])

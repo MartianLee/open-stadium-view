@@ -3,19 +3,29 @@ import type { StadiumSource, StadiumSpec } from '../domain/types'
 import { allianzArena } from './allianzArena'
 import { anfield } from './anfield'
 import { arthurAshe } from './arthurAshe'
+import { azteca } from './azteca'
 import { bellCentre } from './bellCentre'
+import { bernabeu } from './bernabeu'
+import { centreCourt } from './centreCourt'
 import { chaseCenter } from './chaseCenter'
 import { daeguImBankPark } from './daeguImBankPark'
+import { dodgerStadium } from './dodgerStadium'
+import { edenGardens } from './edenGardens'
+import { fnbStadium } from './fnbStadium'
 import { gocheok } from './gocheok'
 import { jamsilBaseball } from './jamsilBaseball'
 import { kokugikan } from './kokugikan'
 import { kspoDome } from './kspoDome'
+import { lambeauField } from './lambeauField'
+import { madisonSquareGarden } from './madisonSquareGarden'
+import { maracana } from './maracana'
 import { mcg } from './mcg'
 import { michiganStadium } from './michiganStadium'
 import { narendraModi } from './narendraModi'
 import { oval } from './oval'
 import { principality } from './principality'
 import { seoulWorldCup } from './seoulWorldCup'
+import { stadeDeFrance } from './stadeDeFrance'
 import { tottenhamHotspur } from './tottenhamHotspur'
 import { wembley } from './wembley'
 
@@ -32,13 +42,23 @@ const specs = new Map<string, StadiumSpec>(
     wembley,
     anfield,
     principality,
+    centreCourt,
+    bernabeu,
+    stadeDeFrance,
     chaseCenter,
+    madisonSquareGarden,
     arthurAshe,
     michiganStadium,
+    lambeauField,
+    dodgerStadium,
     mcg,
     narendraModi,
+    edenGardens,
     bellCentre,
     kokugikan,
+    maracana,
+    azteca,
+    fnbStadium,
   ].map((spec) => [spec.id, spec]),
 )
 
