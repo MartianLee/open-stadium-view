@@ -16,7 +16,7 @@ The largest cricket stadium in the world, rebuilt in 2020. The two levels and th
 |---|---|---|---|---|
 | Capacity | 110,000 | Confirmed | 1, 3 | Engineers, and the architects according to source 1. The model uses this figure |
 | Extended capacity | 132,000 | Confirmed | 1, 2 | See below |
-| General admission per level | About 50,000 | Confirmed | 2 | Two levels |
+| Levels | 2 | Confirmed | 2 | The pavilion differs |
 | Width of the seating | 55 | Confirmed | 1 |  |
 | Reach of the roof | 30 | Confirmed | 1 |  |
 | Field | 150.2 × 149.7 | Calculated | 4 | 160 × 140 in source 1 |

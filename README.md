@@ -26,14 +26,15 @@ Open the address shown in the terminal (`http://localhost:5173` by default) in a
 1. Choose a country, then a venue in that country. Choosing a country opens its first venue. The made-up stadium is under "Fictional".
 2. In the overview, drag to rotate, scroll to zoom, then click a seat. You can also pick a section, row and seat in the form and press "View from seat". "Choose section on map" lets you pick a section on a map seen from above, which you can zoom.
    In a seat, "Previous seat" and "Next seat" move along the row, and "Copy link" copies the address of the view.
+   "Seats taken by people" fills the other seats: empty, 30%, 50%, 80% or full. It shows which key points a person in front hides and how much of the field people hide.
 3. Check the verdict from the seat. You can look at the center or the target at either end (such as a goal, hoop or home plate) and set the field of view from 35° to 90°.
-4. Change "Time" and "Weather" to compare the same seat by day, in the evening and at night, and in clear, cloudy, rainy and foggy weather. Chase Center and KSPO Dome are indoors, so they always use game lighting.
+4. Change "Time" and "Weather" to compare the same seat by day, in the evening and at night, and in clear, cloudy, rainy and foggy weather. Bell Centre, Chase Center, Gocheok Sky Dome, KSPO Dome and Ryōgoku Kokugikan are indoors, so they always use game lighting.
 5. At Chase Center, "Look at scoreboard" turns to the center scoreboard so you can compare the player on the screen with players on the court. Choose a full-body or close-up framing.
 6. "Back to overview" returns to the overview you left.
 
 ## Links and AI
 
-- Choosing a seat changes the address. Opening that address shows the same venue, seat, time and weather. Player placement and look direction are not included.
+- Choosing a seat changes the address. Opening that address shows the same venue, seat, time, weather and share of taken seats. Player placement and look direction are not included.
 - "Copy result" copies the verdict, distances, limits, research document and address as text. You can paste results for several seats into the AI you use and ask it to compare them. The app does not send anything anywhere. GitHub Pages hosts the demo, so GitHub receives normal page requests, including the address you open.
 - You can look up verdicts without a browser. The command uses the same code as the app.
 
@@ -51,15 +52,20 @@ node scripts/seat.mjs oval-A-1-6 oval-E-1-6
 | Seoul World Cup Stadium | [Research document](docs/venues/seoul-world-cup.md) |
 | Daegu iM Bank Park | [Research document](docs/venues/daegu-im-bank-park.md) |
 | Jamsil Baseball Stadium (baseball) | [Research document](docs/venues/jamsil-baseball.md) |
+| Gocheok Sky Dome (baseball) | [Research document](docs/venues/gocheok-sky-dome.md) |
 | KSPO Dome, the Olympic Gymnastics Arena (handball) | [Research document](docs/venues/kspo-dome.md) |
 | Allianz Arena | [Research document](docs/venues/allianz-arena.md) |
 | Tottenham Hotspur Stadium | [Research document](docs/venues/tottenham-hotspur.md) |
 | Wembley Stadium | [Research document](docs/venues/wembley.md) |
 | Anfield | [Research document](docs/venues/anfield.md) |
+| Principality Stadium (rugby) | [Research document](docs/venues/principality-stadium.md) |
 | Chase Center (basketball) | [Research document](docs/venues/chase-center.md) |
 | Arthur Ashe Stadium (tennis) | [Research document](docs/venues/arthur-ashe.md) |
 | Michigan Stadium (American football) | [Research document](docs/venues/michigan-stadium.md) |
 | Melbourne Cricket Ground (cricket) | [Research document](docs/venues/mcg.md) |
+| Narendra Modi Stadium (cricket) | [Research document](docs/venues/narendra-modi-stadium.md) |
+| Bell Centre (ice hockey) | [Research document](docs/venues/bell-centre.md) |
+| Ryōgoku Kokugikan (sumo) | [Research document](docs/venues/ryogoku-kokugikan.md) |
 
 - The research documents mark each value as confirmed, calculated or estimated and list the sources. Many values that decide the view, such as row counts, stand angles and step heights, are estimates.
 - Section names come from the models and differ from those on real tickets.
@@ -77,18 +83,21 @@ Choose "Fictional Oval Stadium" and pick these seats in the form to see three re
 
 ## Limits of the verdicts
 
-- The check covers only straight lines from the eye to three points: the center of the field and one target at each end (the middle of the goal in football, the center of the rim in basketball, the middle of the baseline in tennis, the crossbar in American football, the wicket in cricket, home plate and center field in baseball). "No obstruction" can appear even when something else is hidden.
-- The Seoul World Cup Stadium, Daegu iM Bank Park, Jamsil Baseball Stadium, KSPO Dome, Tottenham Hotspur Stadium, Wembley Stadium, Anfield, Arthur Ashe Stadium and Melbourne Cricket Ground models have no obstacles, because we could not confirm both the size and the position of any. For the auxiliary scoreboard in Daegu, only the size and rough area are confirmed. These venues therefore show "No obstacles to check" instead of "No obstruction".
-- Only the rails, pillars and scoreboards in a model count as obstacles. Allianz Arena, Chase Center and Michigan Stadium include only scoreboards whose size is backed by a source, and their positions are partly estimated. "No obstruction" does not mean that nothing blocks the view in the real venue. People in front, seats and stand structures are not checked.
-- On 2026-12-22, eight venues were compared by eye with public photos: Allianz Arena, Anfield, Arthur Ashe Stadium, Daegu iM Bank Park, Jamsil Baseball Stadium, KSPO Dome, Tottenham Hotspur Stadium and Wembley Stadium. The layout of the stands matches, after Arthur Ashe Stadium and Daegu iM Bank Park were corrected. Roofs and scoreboards are mostly missing, and few photos of KSPO Dome were available. The research documents list the differences.
+- The check covers only straight lines from the eye to three points: the center of the field and one target at each end (the middle of the goal in football, the center of the rim in basketball, the middle of the baseline in tennis, the crossbar in American football and rugby, the goal in handball and ice hockey, the edge of the ring in sumo, the wicket in cricket, home plate and center field in baseball). "No obstruction" can appear even when something else is hidden.
+- The Seoul World Cup Stadium, Daegu iM Bank Park, Jamsil Baseball Stadium, Gocheok Sky Dome, KSPO Dome, Tottenham Hotspur Stadium, Wembley Stadium, Anfield, Principality Stadium, Arthur Ashe Stadium, Melbourne Cricket Ground, Narendra Modi Stadium and Ryōgoku Kokugikan models have no obstacles, because we could not confirm both the size and the position of any. For the auxiliary scoreboard in Daegu, only the size and rough area are confirmed. These venues therefore show "No obstacles to check" instead of "No obstruction".
+- Only the rails, pillars and scoreboards in a model count as obstacles. Allianz Arena, Bell Centre, Chase Center and Michigan Stadium include only scoreboards whose size is backed by a source, and their positions are partly estimated. "No obstruction" does not mean that nothing blocks the view in the real venue. The verdict does not check people in front, seats or stand structures.
+- The people in the seats are made up. Their size is an assumed average, everyone sits upright and still, and who sits where follows from the seat IDs, not from real sales. What they hide is reported apart from the verdict and never changes it.
+- On 2026-12-22, 13 venues were compared by eye with public photos: every real venue except Chase Center, Melbourne Cricket Ground, Michigan Stadium and Seoul World Cup Stadium. The layout of the stands matches, after Arthur Ashe Stadium and Daegu iM Bank Park were corrected. Roofs and scoreboards are mostly missing, and few photos of KSPO Dome were available. The research documents list the differences.
 - The players on the field are figures for judging distance and size. Their 1.8 m height is an assumption, and their positions are random each time a venue is opened. A player in front of a point does not change the verdict.
 - Time and weather are only for comparing brightness and contrast. The sun's height, fog density and plan positions of lights are assumptions or estimates, and shadows and roofs are not drawn. Poor visibility in fog does not change the verdict.
-- At night, match lighting is matched to each venue's average illuminance. Sky light and materials add to it, so on-screen brightness is not exactly proportional. Seoul uses a published measurement, Allianz Arena a published main-camera value, Daegu the K League minimum, and Michigan Stadium the manufacturer's figure. No figure was found for Arthur Ashe Stadium, the Melbourne Cricket Ground or Jamsil Baseball Stadium, so they borrow Michigan's. None was found for the three stadiums in the United Kingdom either, so they use the UEFA minimum for the top stadium category.
+- At night, match lighting is matched to each venue's average illuminance. Sky light and materials add to it, so on-screen brightness is not exactly proportional. Seoul uses a published measurement, Allianz Arena a published main-camera value, Daegu the K League minimum, and Michigan Stadium the manufacturer's figure. No figure was found for Arthur Ashe Stadium, the Melbourne Cricket Ground, Narendra Modi Stadium or Jamsil Baseball Stadium, so they borrow Michigan's. None was found for the four stadiums in the United Kingdom either, so they use the UEFA minimum for the top stadium category.
 - KSPO Dome is shown with a handball court, not a concert stage. Its brightness is an estimate.
+- Gocheok Sky Dome uses the 3,000 lux the city published for the infield. The brightness of its stands and all brightness values of Bell Centre and Ryōgoku Kokugikan are estimates.
+- Narendra Modi Stadium has 110,000 seats in the model, the figure of its engineers. The often quoted 132,000 is its extended capacity.
 - Chase Center is indoors, so the court and seating are lit separately from the ceiling. Public documents confirm this method and the height of the ceiling grid. That the lights hang at that height, and the brightness of the two zones, are estimates.
-- Players on the scoreboard are still images of the same figure. The share of the screen they fill (80% for a full body, 90% for an upper body) is an assumption, and the scoreboard's height and depth are estimates, so the angles and ratios shown are estimates too. The screens are not part of the verdict. The real scoreboard has inner screens for courtside seats. They are not in the model, so only the outer screens are compared.
+- Players on the scoreboard are still images of the same figure. The share of the screen they fill (80% for a full body, 90% for an upper body) is an assumption, and the scoreboard's height and depth are estimates, so the angles and ratios shown are estimates too. The screens are not part of the verdict. The real scoreboard at Chase Center has inner screens for courtside seats. They are not in the model, so only the outer screens are compared.
 - The current look direction and field of view do not affect the verdict.
-- Every seat in a real venue currently gets the same verdict: "No obstruction" at Allianz Arena, Chase Center and Michigan Stadium, and "No obstacles to check" at the others. Verdicts cannot rank seats. The Chase Center result depends on an estimated scoreboard bottom height of 12 m. At 10 m, 574 upper seats would be blocked.
+- Every seat in a real venue currently gets the same verdict: "No obstruction" at Allianz Arena, Bell Centre, Chase Center and Michigan Stadium, and "No obstacles to check" at the others. Verdicts cannot rank seats. The Chase Center result depends on an estimated scoreboard bottom height of 12 m. At 10 m, 574 upper seats would be blocked.
 - In the Fictional Oval Stadium, obstacles stand only in front of section A, so just 22 of 1,408 seats are obstructed.
 - Every result is an estimate from a simplified model and does not guarantee the view from a real seat.
 

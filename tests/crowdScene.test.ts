@@ -1,5 +1,6 @@
 import { type InstancedMesh, Matrix4, Mesh, Raycaster, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
+import { kokugikan } from '../src/data/kokugikan'
 import { michiganStadium } from '../src/data/michiganStadium'
 import { oval } from '../src/data/oval'
 import type { OccupancyId } from '../src/domain/crowd'
@@ -147,6 +148,17 @@ describe('what people hide', () => {
       expect(Math.abs(shown.fieldHidden - hidden), list[index].id).toBeLessThan(0.03)
     }
   })
+})
+
+it('measures the hidden share on the raised ring in a sumo hall, not on the ground below it', () => {
+  const list = generateSeats(kokugikan)
+  const crowd = createCrowd(kokugikan, list)
+  const ring = sampleField(kokugikan, 600).map(([x, z]): Vec3 => [x, 0.55, z])
+  const box = list.filter(({ section, row }) => section.startsWith('Box') && row > 4)
+  for (const seat of [box[0], box[900], box[3000]]) {
+    const shown = crowd.show(seat, 'full')!
+    expect(shown.fieldHidden, seat.id).toBe(crowd.hides(seat, ring).filter(Boolean).length / ring.length)
+  }
 })
 
 // The tightest rows on chairs, and people sitting on the floor as in a sumo arena.

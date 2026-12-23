@@ -1,7 +1,7 @@
 import { Group } from 'three'
 import { OCCUPANCIES, type OccupancyId } from '../domain/crowd'
 import type { CrowdReport } from '../domain/crowdReport'
-import { sampleField } from '../domain/field'
+import { fieldHeight, sampleField } from '../domain/field'
 import { getTargets } from '../domain/targets'
 import type { Seat, StadiumSpec, Vec3 } from '../domain/types'
 import { createPeople } from './people'
@@ -14,7 +14,8 @@ export function createCrowd(spec: StadiumSpec, seats: Seat[]) {
   group.name = 'crowd'
   group.visible = false
   const targets = getTargets(spec)
-  const fieldPoints = sampleField(spec, FIELD_SAMPLES).map(([x, z]): Vec3 => [x, 0, z])
+  const height = fieldHeight(spec)
+  const fieldPoints = sampleField(spec, FIELD_SAMPLES).map(([x, z]): Vec3 => [x, height, z])
   let crowds: Array<ReturnType<typeof createPeople>> = []
 
   const build = () => {

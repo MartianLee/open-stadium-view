@@ -52,7 +52,7 @@ export function ScoreboardSample({ screen, framing, onFramingChange }: Scoreboar
       </p>
       <p className="hint">
         This assumes {share}. Players look smaller in wide shots of the whole game. The height and
-        depth of the scoreboard are also estimates. The real scoreboard has inner screens for the lowest
+        depth of the scoreboard are also estimates. Some real scoreboards have inner screens for the lowest
         seats that are not in the model, so only the outer screens are compared.
       </p>
     </details>
