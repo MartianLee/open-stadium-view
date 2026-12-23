@@ -13,7 +13,7 @@ interface ScoreboardSampleProps {
   onFramingChange: (framing: Framing) => void
 }
 
-/** Compares how large a player on the scoreboard looks from this seat with a player on the court. */
+/** Compares how large a player on the scoreboard looks from this seat with a player on the field. */
 export function ScoreboardSample({ screen, framing, onFramingChange }: ScoreboardSampleProps) {
   const { part, share } = FRAMING_LABEL[framing]
   const { height, angle, courtAngle } = screen.sizes[framing]
@@ -43,16 +43,16 @@ export function ScoreboardSample({ screen, framing, onFramingChange }: Scoreboar
           <dd>{angle.toFixed(1)}°</dd>
         </div>
         <div>
-          <dt>{part} at center court</dt>
+          <dt>{part} at the center</dt>
           <dd>{courtAngle.toFixed(1)}°</dd>
         </div>
       </dl>
       <p>
-        Looks <strong>{(angle / courtAngle).toFixed(1)}×</strong> the size of a player at center court.
+        Looks <strong>{(angle / courtAngle).toFixed(1)}×</strong> the size of a player at the center.
       </p>
       <p className="hint">
         This assumes {share}. Players look smaller in wide shots of the whole game. The height and
-        depth of the scoreboard are also estimates. The real scoreboard has inner screens for courtside
+        depth of the scoreboard are also estimates. The real scoreboard has inner screens for the lowest
         seats that are not in the model, so only the outer screens are compared.
       </p>
     </details>

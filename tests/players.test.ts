@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { localStadium } from '../src/data/localStadium'
-import { insideField } from '../src/domain/field'
+import { fieldHeight, insideField } from '../src/domain/field'
 import { placePlayers } from '../src/domain/players'
 
 const TEAMS = {
@@ -11,6 +11,9 @@ const TEAMS = {
   cricket: [11, 2], // Fielders and batters
   baseball: [9, 1], // Fielders and the batter
   handball: [7, 7],
+  rugby: [15, 15],
+  iceHockey: [6, 6],
+  sumo: [1, 1],
 }
 
 const venues = await Promise.all(
@@ -19,7 +22,8 @@ const venues = await Promise.all(
 
 describe.each(venues)('$name player placement', (spec) => {
   const basketball = spec.sport === 'basketball'
-  const layouts = Array.from({ length: 50 }, (_, seed) => placePlayers(spec, seed))
+  // Two wrestlers per layout are too few to judge the spread from 50 layouts.
+  const layouts = Array.from({ length: spec.sport === 'sumo' ? 250 : 50 }, (_, seed) => placePlayers(spec, seed))
 
   it('both teams have the right number of players for the sport', () => {
     for (const players of layouts) {
@@ -32,7 +36,7 @@ describe.each(venues)('$name player placement', (spec) => {
     const maxX = spec.field.length / 2 - (basketball ? 2.5 : 0.5)
     const maxZ = spec.field.width / 2 - 0.5
     for (const { position: [x, y, z] } of layouts.flat()) {
-      expect(y).toBe(0)
+      expect(y).toBe(fieldHeight(spec))
       expect(Math.abs(x)).toBeLessThanOrEqual(maxX)
       expect(Math.abs(z)).toBeLessThanOrEqual(maxZ)
       expect(insideField(spec, x, z)).toBe(true)

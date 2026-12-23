@@ -1,9 +1,10 @@
 import {
   BoxGeometry,
-  type BufferGeometry,
+  BufferGeometry,
   CircleGeometry,
   CylinderGeometry,
   DoubleSide,
+  Float32BufferAttribute,
   Group,
   Mesh,
   MeshBasicMaterial,
@@ -16,8 +17,8 @@ import {
   TorusGeometry,
   Vector2,
 } from 'three'
-import { fieldOutline } from '../domain/field'
-import { CROSSBAR_HEIGHT, GOAL_HEIGHT, HANDBALL_GOAL, HOOP, WICKET } from '../domain/targets'
+import { fieldHeight, fieldOutline } from '../domain/field'
+import { CROSSBAR_HEIGHT, GOAL_HEIGHT, HANDBALL_GOAL, HOOP, RINK_GOAL, RUGBY, WICKET } from '../domain/targets'
 import type { Diamond, StadiumSpec } from '../domain/types'
 
 /** Creates the surface and goals for the sport. Goals are returned separately because they can hide seats. */
@@ -40,6 +41,18 @@ export function createField(spec: StadiumSpec): { surface: Group; goals: Group[]
       return { surface: createCricketField(spec), goals: [createWicket('goal-east', 1), createWicket('goal-west', -1)] }
     case 'baseball':
       return { surface: createBallpark(spec), goals: [createFence(spec)] }
+    case 'rugby':
+      return { surface: createRugbyPitch(spec), goals: [createRugbyPosts('goal-east', 1), createRugbyPosts('goal-west', -1)] }
+    case 'iceHockey': {
+      const line = x - RINK_GOAL.inset
+      const goal = { ...RINK_GOAL, post: 0.06 }
+      return {
+        surface: createRink(spec),
+        goals: [createGoal('goal-east', line, goal), createGoal('goal-west', -line, goal), createBoards(spec)],
+      }
+    }
+    case 'sumo':
+      return { surface: createSumoRing(spec), goals: [] }
   }
 }
 
@@ -315,7 +328,7 @@ function createHandballCourt(spec: StadiumSpec) {
 const BALLPARK = { base: 27.432, pitcher: 18.44, infield: 28.956, mound: 2.743, homeCircle: 3.962 }
 // The grass edge, the width of dirt outside the foul lines and the warning track are estimates.
 const DIRT = { grassInset: 2, foulSide: 1.5, track: 4.5 }
-const FENCE = { height: 2.6, poleAngle: Math.PI / 4, poleHeight: 15 } // The pole height is an estimate.
+const FENCE = { poleAngle: Math.PI / 4, poleHeight: 15 } // The pole height is an estimate.
 
 function createBallpark(spec: StadiumSpec) {
   const { field, diamond } = spec
@@ -377,15 +390,16 @@ function polePosition(radius: number, { homeX }: Diamond) {
 /** The outfield fence and foul poles. Drawn, but not part of the view check. */
 function createFence({ field, diamond }: StadiumSpec) {
   const radius = field.length / 2
+  const { fenceHeight } = diamond!
   const pole = polePosition(radius, diamond!)
   const start = Math.atan2(pole.x, pole.z)
   const fence = new Group()
   fence.name = 'fence'
   const wall = new Mesh(
-    new CylinderGeometry(radius, radius, FENCE.height, 96, 1, true, start, Math.PI - 2 * start),
+    new CylinderGeometry(radius, radius, fenceHeight, 96, 1, true, start, Math.PI - 2 * start),
     new MeshLambertMaterial({ color: 0x24406e, side: DoubleSide }),
   )
-  wall.position.y = FENCE.height / 2
+  wall.position.y = fenceHeight / 2
   fence.add(wall)
   for (const side of [-1, 1]) {
     const mesh = new Mesh(
@@ -396,4 +410,119 @@ function createFence({ field, diamond }: StadiumSpec) {
     fence.add(mesh)
   }
   return fence
+}
+
+function createRugbyPitch(spec: StadiumSpec) {
+  const line = 0.12
+  const { surface, addShape, addLine, addHalfwayLine } = createSurface(spec, 0x2f8f46, line)
+  addHalfwayLine()
+  const inGoal = spec.field.length / 2 - RUGBY.tryLine
+  for (const side of [-1, 1]) {
+    addShape(
+      new PlaneGeometry(inGoal, spec.field.width),
+      side * (RUGBY.tryLine + inGoal / 2), 0, patchMaterial(0x287a3c),
+    )
+    // Try line and 22 m line are solid. The 10 m line is dashed in reality.
+    for (const distance of [RUGBY.tryLine, RUGBY.tryLine - 22, 10]) addLine(line, spec.field.width, side * distance, 0)
+  }
+  return surface
+}
+
+// Laws of Rugby: posts 5.6 m apart. Their height varies by stadium; 16 m is an estimate.
+const RUGBY_POSTS = { width: 5.6, height: 16, tube: 0.15 }
+
+function createRugbyPosts(name: string, side: 1 | -1) {
+  const goal = new Group()
+  goal.name = name
+  goal.position.x = side * RUGBY.tryLine
+  const { width, height, tube } = RUGBY_POSTS
+  const material = new MeshLambertMaterial({ color: 0xf5f5f5 })
+  for (const end of [-1, 1]) {
+    const post = new Mesh(new BoxGeometry(tube, height, tube), material)
+    post.position.set(0, height / 2, (end * (width + tube)) / 2)
+    goal.add(post)
+  }
+  const bar = new Mesh(new BoxGeometry(tube, tube, width), material)
+  bar.position.y = RUGBY.crossbar - tube / 2
+  goal.add(bar)
+  return goal
+}
+
+// NHL rules: blue lines 50 ft apart and 1 ft wide, circles 30 ft across, end spots 20 ft from the goal line and 22 ft off center.
+const RINK = { blueLine: 7.62, wide: 0.3048, circle: 4.572, spot: 0.3048, endSpotX: 6.096, endSpotY: 6.7056, boards: 1.0668 }
+
+function createRink(spec: StadiumSpec) {
+  const surface = new Group()
+  surface.name = 'pitch'
+  surface.rotation.x = -Math.PI / 2
+  const red = patchMaterial(0xc8283c, 2)
+  const blue = patchMaterial(0x2456a8, 2)
+  const add = (geometry: BufferGeometry, material: Material, x = 0, y = 0) => {
+    const mesh = new Mesh(geometry, material)
+    mesh.position.set(x, y, 0)
+    surface.add(mesh)
+  }
+  const outline = fieldOutline(spec).map((point) => new Vector2(...point))
+  add(new ShapeGeometry(new Shape(outline)), new MeshLambertMaterial({ color: 0xeef4f8 }))
+
+  const { width } = spec.field
+  const goalLine = spec.field.length / 2 - RINK_GOAL.inset
+  // The goal line ends where the rounded corner begins to cut it off.
+  const edge = Math.max(...fieldOutline(spec).filter(([x]) => x >= goalLine).map(([, y]) => y))
+  add(new PlaneGeometry(RINK.wide, width), red)
+  add(new RingGeometry(RINK.circle - 0.05, RINK.circle, 64), blue)
+  for (const side of [-1, 1]) {
+    add(new PlaneGeometry(RINK.wide, width), blue, side * RINK.blueLine)
+    add(new PlaneGeometry(0.05, edge * 2), red, side * goalLine)
+    for (const end of [-1, 1]) {
+      const [x, y] = [side * (goalLine - RINK.endSpotX), end * RINK.endSpotY]
+      add(new RingGeometry(RINK.circle - 0.05, RINK.circle, 64), red, x, y)
+      add(new CircleGeometry(RINK.spot, 24), red, x, y)
+    }
+  }
+  return surface
+}
+
+/** The boards around the ice, without the glass above them. Drawn, but not part of the view check. */
+function createBoards(spec: StadiumSpec) {
+  const points = fieldOutline(spec)
+  const positions = points.flatMap(([x, z], index) => {
+    const [nextX, nextZ] = points[(index + 1) % points.length]
+    const [a, b, c, d] = [[x, 0, z], [nextX, 0, nextZ], [nextX, RINK.boards, nextZ], [x, RINK.boards, z]]
+    return [a, b, c, a, c, d].flat()
+  })
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
+  geometry.computeVertexNormals()
+  const boards = new Group()
+  boards.name = 'boards'
+  boards.add(new Mesh(geometry, new MeshLambertMaterial({ color: 0xf4f4f4, side: DoubleSide })))
+  return boards
+}
+
+// The clay platform is 6.7 m wide. The starting lines are 90 × 6 cm and 70 cm apart. The straw is drawn flat; its width is an estimate.
+const DOHYO = { platform: 6.7, straw: 0.15, line: { length: 0.9, width: 0.06, gap: 0.7 } }
+
+function createSumoRing(spec: StadiumSpec) {
+  const height = fieldHeight(spec)
+  const radius = spec.field.length / 2
+  const ring = new Group()
+  ring.name = 'pitch'
+  const platform = new Mesh(
+    new BoxGeometry(DOHYO.platform, height, DOHYO.platform),
+    new MeshLambertMaterial({ color: 0xb58f62 }),
+  )
+  platform.position.y = height / 2
+  ring.add(platform)
+  const add = (geometry: BufferGeometry, color: number, x = 0) => {
+    const mesh = new Mesh(geometry, patchMaterial(color, 2))
+    mesh.rotation.x = -Math.PI / 2
+    mesh.position.set(x, height, 0)
+    ring.add(mesh)
+  }
+  // The straw bales belong to the ring, so its outer edge is the edge of the field.
+  add(new RingGeometry(radius - DOHYO.straw, radius, 64), 0xe3cf9a)
+  const { length, width, gap } = DOHYO.line
+  for (const side of [-1, 1]) add(new PlaneGeometry(width, length), 0xffffff, (side * (gap + width)) / 2)
+  return ring
 }

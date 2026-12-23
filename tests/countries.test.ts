@@ -9,7 +9,10 @@ describe('venues by country', () => {
     expect(groupByCountry(venues).map(({ country }) => country)).toEqual([
       'Fictional',
       'Australia',
+      'Canada',
       'Germany',
+      'India',
+      'Japan',
       'South Korea',
       'United Kingdom',
       'United States',
@@ -25,6 +28,7 @@ describe('venues by country', () => {
       'seoul-world-cup',
       'daegu-im-bank-park',
       'jamsil-baseball',
+      'gocheok-sky-dome',
       'kspo-dome',
     ])
   })

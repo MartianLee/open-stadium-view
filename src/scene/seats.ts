@@ -3,6 +3,7 @@ import { seatSpacing } from '../domain/plan'
 import type { Seat, StadiumSpec } from '../domain/types'
 
 const SEAT_HEIGHT = 0.8
+const BELOW_EYE = 0.4 // Keeps the seat below the eye where people sit on the floor
 const MAX_WIDTH = 0.8
 const MAX_DEPTH = 0.55
 
@@ -22,7 +23,7 @@ export function createSeatMesh(spec: StadiumSpec, seats: Seat[]) {
       const depth = Math.min(MAX_DEPTH, tier.rowDepth * 0.65)
       return tier.sections.map((section) => [
         section,
-        { width, depth, eyeHeight: tier.eyeHeight },
+        { width, depth, height: Math.min(SEAT_HEIGHT, tier.eyeHeight - BELOW_EYE), eyeHeight: tier.eyeHeight },
       ] as const)
     }),
   )
@@ -32,9 +33,9 @@ export function createSeatMesh(spec: StadiumSpec, seats: Seat[]) {
     const shape = bySection.get(seat.section)
     if (!shape) throw new Error(`No level contains section ${seat.section}.`)
     const [x, eyeY, z] = seat.position
-    placement.position.set(x, eyeY - shape.eyeHeight + SEAT_HEIGHT / 2, z)
+    placement.position.set(x, eyeY - shape.eyeHeight + shape.height / 2, z)
     placement.rotation.y = seat.yaw
-    placement.scale.set(shape.width, SEAT_HEIGHT, shape.depth)
+    placement.scale.set(shape.width, shape.height, shape.depth)
     placement.updateMatrix()
     mesh.setMatrixAt(index, placement.matrix)
   })

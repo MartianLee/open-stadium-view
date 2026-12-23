@@ -47,7 +47,7 @@ export const jamsilBaseball: StadiumSpec = {
   research: 'docs/venues/jamsil-baseball.md',
   sport: 'baseball',
   field: { length: RADIUS * 2, width: RADIUS * 2 },
-  diamond: { homeX: HOME_X, foulWidth: FOUL_WIDTH },
+  diamond: { homeX: HOME_X, foulWidth: FOUL_WIDTH, fenceHeight: 2.6 },
   goalLabels: { plusX: 'Center field', minusX: 'Home plate' },
   northTurn: 0.806, // Estimated from a satellite image: center field at about 200° from north
   lighting: {

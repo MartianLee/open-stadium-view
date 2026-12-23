@@ -1,3 +1,4 @@
+import { fieldHeight } from './field'
 import type { StadiumSpec, Vec3 } from './types'
 
 export const GOAL_HEIGHT = 2.44
@@ -8,6 +9,10 @@ export const CROSSBAR_HEIGHT = 3.048 // 10 ft
 export const WICKET = { distance: 10.0584, height: 0.7112 }
 
 export const HANDBALL_GOAL = { width: 3, height: 2 }
+// Laws of Rugby: at most 100 m between the try lines, where the posts stand, and a crossbar 3 m high.
+export const RUGBY = { tryLine: 50, crossbar: 3 }
+// NHL rules: the goal line is 11 ft from the end boards and the goal is 6 × 4 ft.
+export const RINK_GOAL = { inset: 3.3528, width: 1.8288, height: 1.2192 }
 // About where a center fielder stands, measured from home plate. Estimated.
 const CENTER_FIELD = 100
 
@@ -46,6 +51,12 @@ function endTarget({ sport, field }: StadiumSpec): [x: number, y: number] {
       return [WICKET.distance, WICKET.height / 2]
     case 'handball':
       return [end, HANDBALL_GOAL.height / 2]
+    case 'rugby':
+      return [RUGBY.tryLine, RUGBY.crossbar]
+    case 'iceHockey':
+      return [end - RINK_GOAL.inset, RINK_GOAL.height / 2]
+    case 'sumo':
+      return [end, fieldHeight({ sport })] // The straw edge of the ring
     case 'baseball':
       throw new Error('Baseball venues need a diamond')
   }
@@ -55,7 +66,7 @@ function endTarget({ sport, field }: StadiumSpec): [x: number, y: number] {
 export function getTargets(spec: StadiumSpec): Target[] {
   const [plusX, minusX] = endTargets(spec)
   return [
-    { id: 'center', label: 'Center', position: [0, 0, 0] },
+    { id: 'center', label: 'Center', position: [0, fieldHeight(spec), 0] },
     { id: 'goal-east', label: spec.goalLabels.plusX, position: plusX },
     { id: 'goal-west', label: spec.goalLabels.minusX, position: minusX },
   ]

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { localStadium } from '../src/data/localStadium'
 
+const INDOOR = ['chase-center', 'kspo-dome', 'gocheok-sky-dome', 'bell-centre', 'ryogoku-kokugikan']
+
 describe('localStadium', () => {
   it('loading oval returns the seed and 1408 seats', async () => {
     const { spec, seats } = await localStadium.load('oval')
@@ -35,7 +37,7 @@ describe('localStadium', () => {
         expect(weight, id).toBeGreaterThan(0)
       }
       expect(note, id).not.toBe('')
-      expect(indoor !== null, id).toBe(['chase-center', 'kspo-dome'].includes(id))
+      expect(indoor !== null, id).toBe(INDOOR.includes(id))
       if (indoor) {
         // The seating zone is darker than the court, and every light hangs from the ceiling grid.
         expect(indoor.seatingLux).toBeGreaterThan(0)
@@ -49,7 +51,8 @@ describe('localStadium', () => {
       // The goal names and north must agree for the evening sun to be in the west.
       // Jamsil's goal names are not directions. Its center field faces south-southwest, read from a satellite image.
       // Anfield's pitch points 40° east of north, read from OpenStreetMap.
-      const measured: Record<string, number> = { 'jamsil-baseball': 0.806, anfield: 0.36 }
+      // Principality Stadium's pitch points 26° west of north, also from OpenStreetMap.
+      const measured: Record<string, number> = { 'jamsil-baseball': 0.806, anfield: 0.36, 'principality-stadium': 0.178 }
       const expected = measured[id] ?? (spec.goalLabels.plusX.startsWith('North') ? 0.25 : 0.5)
       expect(spec.northTurn, id).toBe(expected)
     }

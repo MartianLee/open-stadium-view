@@ -76,6 +76,8 @@ export interface ScreenSpec {
 export interface Diamond {
   homeX: number // X of home plate
   foulWidth: number // Foul ground outside each foul line, up to the stands
+  backstop?: number // Distance from home plate to a straight backstop. Without it the circle of the field ends the foul ground.
+  fenceHeight: number // Outfield fence. Drawn, but not part of the view check.
 }
 
 export interface StadiumSpec {
@@ -84,8 +86,18 @@ export interface StadiumSpec {
   country: string | null // English country name. null for fictional venues
   note: string // Sentence shown in the app about the basis and limits of the model
   research: string | null // Repository path of the research document behind the values. null for fictional venues
-  sport: 'football' | 'basketball' | 'tennis' | 'americanFootball' | 'cricket' | 'baseball' | 'handball'
-  field: { length: number; width: number } // Cricket and baseball fields are ovals with these diameters.
+  sport:
+    | 'football'
+    | 'basketball'
+    | 'tennis'
+    | 'americanFootball'
+    | 'cricket'
+    | 'baseball'
+    | 'handball'
+    | 'rugby'
+    | 'iceHockey'
+    | 'sumo'
+  field: { length: number; width: number } // Cricket, baseball and sumo fields are ovals with these diameters.
   diamond?: Diamond // Baseball only
   goalLabels: { plusX: string; minusX: string } // Names of the two end targets that match real directions
   northTurn: number // turn of north. Sets the direction of the sun.

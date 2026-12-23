@@ -79,6 +79,8 @@ interface ScreenSpec {
 interface Diamond {
   homeX: number // X of home plate
   foulWidth: number // Foul ground outside each foul line, up to the stands
+  backstop?: number // Distance from home plate to a straight backstop
+  fenceHeight: number // Outfield fence. Drawn, but not part of the view check.
 }
 
 interface StadiumSpec {
@@ -87,8 +89,10 @@ interface StadiumSpec {
   country: string | null // English country name. null for fictional venues
   note: string // Sentence shown in the app about the basis and limits of the model
   research: string | null // Repository path of the research document behind the values. null for fictional venues
-  sport: 'football' | 'basketball' | 'tennis' | 'americanFootball' | 'cricket' | 'baseball' | 'handball'
-  field: { length: number; width: number } // Cricket and baseball fields are ovals with these diameters.
+  sport:
+    | 'football' | 'basketball' | 'tennis' | 'americanFootball' | 'cricket' | 'baseball' | 'handball'
+    | 'rugby' | 'iceHockey' | 'sumo'
+  field: { length: number; width: number } // Cricket, baseball and sumo fields are ovals with these diameters.
   diamond?: Diamond // Baseball only
   goalLabels: { plusX: string; minusX: string } // Names of the two end targets that match real directions
   northTurn: number // turn of north. Sets the direction of the sun.
@@ -123,7 +127,7 @@ The local source reads a seed and generates the seats. A future API would return
 - With `pitch` `seating`, a row gets as many seats as fit within its section length × sectionFill at the given pitch. Longer back rows get more seats.
 - `ground` `underside` fills the stand down to the ground. `slab` makes it a floating slab above the level below.
 - The end target depends on the sport. The table under "Selection and camera" lists them.
-- Cricket and baseball fields are ovals with the diameters in `field`. In baseball, home plate is at `diamond.homeX` on the X axis, the line to center field runs along +X, and the field also ends `diamond.foulWidth` outside each foul line. Every other field is a rectangle. `src/domain/field.ts` decides whether a point is on the field and gives its outline. Players, rain, the baseball surface and the section map all use it.
+- Cricket, baseball and sumo fields are ovals with the diameters in `field`. In baseball, home plate is at `diamond.homeX` on the X axis, the line to center field runs along +X, and the field also ends `diamond.foulWidth` outside each foul line and, where `diamond.backstop` is set, that far behind home plate. Every other field is a rectangle, with rounded corners for an ice rink. A sumo ring is raised by 0.55, so its targets and wrestlers are too. `src/domain/field.ts` decides whether a point is on the field and gives its outline. Players, rain, the baseball surface and the section map all use it.
 
 ## Real venue models
 
@@ -169,6 +173,9 @@ Selecting a seat saves the overview camera position and the control target and t
 | American football | Middle of the crossbar | [±length/2, 3.048, 0] |
 | Cricket | Middle of the wicket | [±10.0584, 0.3556, 0] |
 | Handball | Middle of the goal | [±length/2, 1, 0] |
+| Rugby | Middle of the crossbar | [±50, 3, 0] |
+| Ice hockey | Middle of the goal | [±(length/2 − 3.3528), 0.6096, 0] |
+| Sumo | Edge of the ring. The center is raised too | [±length/2, 0.55, 0] |
 | Baseball | Home plate, and center field 100 from it | [homeX, 0, 0], [homeX + 100, 0, 0] |
 
 ## Address and sharing
@@ -186,7 +193,7 @@ The address holds the view state so the same seat can be opened again. It looks 
 
 ## Player figures
 
-These display-only figures help judge distance and size from a seat. The height of 1.80, width of 0.50 and depth of 0.30 are assumptions, and the figures do not represent real people or clubs. The number of players depends on the sport, and they are picked at random from a 1 m grid without overlap. The placement depends on the `sport`, `field` and `diamond` of the `StadiumSpec` and an integer seed, and is not stored in the data contract. The seed is drawn once when the scene is created, so the placement stays the same when the seat, look direction or field of view changes, and changes when the venue is reopened. Players are not obstacles in the view check and do not hide seats from picking.
+These display-only figures help judge distance and size from a seat. The height of 1.80, width of 0.50 and depth of 0.30 are assumptions, and the figures do not represent real people or clubs. The number of players depends on the sport, and they are picked at random from a 1 m grid without overlap (0.5 m on the small sumo ring). The placement depends on the `sport`, `field` and `diamond` of the `StadiumSpec` and an integer seed, and is not stored in the data contract. The seed is drawn once when the scene is created, so the placement stays the same when the seat, look direction or field of view changes, and changes when the venue is reopened. Players are not obstacles in the view check and do not hide seats from picking.
 
 ## Match time and weather
 

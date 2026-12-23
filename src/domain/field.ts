@@ -1,10 +1,20 @@
-import type { StadiumSpec } from './types'
+import type { Diamond, StadiumSpec } from './types'
 
 export type FieldSpec = Pick<StadiumSpec, 'sport' | 'field' | 'diamond'>
 
-/** Cricket and baseball are played on an oval. Every other field is a rectangle. */
-export const isOvalField = ({ sport }: Pick<StadiumSpec, 'sport'>) =>
-  sport === 'cricket' || sport === 'baseball'
+type Sport = Pick<StadiumSpec, 'sport'>
+
+/** Cricket, baseball and sumo are played on an oval. Every other field is a rectangle. */
+export const isOvalField = ({ sport }: Sport) =>
+  sport === 'cricket' || sport === 'baseball' || sport === 'sumo'
+
+/** Corner radius of a rectangular field. NHL rinks have 28 ft corners. */
+export const fieldCorner = ({ sport }: Sport) => (sport === 'iceHockey' ? 8.5344 : 0)
+
+/** Height of the playing surface. A sumo ring is a clay platform, 55 cm high in Tokyo since 2026. */
+export const fieldHeight = ({ sport }: Sport) => (sport === 'sumo' ? 0.55 : 0)
+
+const backstopX = ({ homeX, backstop = Infinity }: Diamond, margin: number) => homeX - backstop + margin
 
 /** Whether a point is on the field, at least margin inside its boundary. */
 export function insideField(spec: FieldSpec, x: number, z: number, margin = 0) {
@@ -13,20 +23,37 @@ export function insideField(spec: FieldSpec, x: number, z: number, margin = 0) {
   if (diamond) {
     const outsideLine = (Math.abs(z) - (x - diamond.homeX)) / Math.SQRT2
     if (outsideLine >= diamond.foulWidth - margin) return false
+    if (x <= backstopX(diamond, margin)) return false
   }
   const halfX = spec.field.length / 2 - margin
   const halfZ = spec.field.width / 2 - margin
-  return isOvalField(spec)
-    ? (x / halfX) ** 2 + (z / halfZ) ** 2 < 1
-    : Math.abs(x) < halfX && Math.abs(z) < halfZ
+  if (isOvalField(spec)) return (x / halfX) ** 2 + (z / halfZ) ** 2 < 1
+  if (Math.abs(x) >= halfX || Math.abs(z) >= halfZ) return false
+  // Distance into the corner square, measured from the center of its arc.
+  const corner = Math.max(0, fieldCorner(spec) - margin)
+  const [dx, dz] = [Math.abs(x) - halfX + corner, Math.abs(z) - halfZ + corner]
+  return dx <= 0 || dz <= 0 || Math.hypot(dx, dz) < corner
 }
 
 const OUTLINE_POINTS = 360
+const CORNER_STEPS = 24
 
 /** The boundary of the same area as insideField, as [x, z] points. Curves become short straight lines. */
 export function fieldOutline(spec: FieldSpec, margin = 0): Array<[number, number]> {
   const halfX = spec.field.length / 2 - margin
   const halfZ = spec.field.width / 2 - margin
+  const corner = Math.max(0, fieldCorner(spec) - margin)
+  if (corner) {
+    return [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([sx, sz], quarter) =>
+      Array.from({ length: CORNER_STEPS + 1 }, (_, step): [number, number] => {
+        const angle = ((quarter + step / CORNER_STEPS) * Math.PI) / 2
+        return [
+          sx * (halfX - corner) + corner * Math.cos(angle),
+          sz * (halfZ - corner) + corner * Math.sin(angle),
+        ]
+      }),
+    )
+  }
   if (!isOvalField(spec)) {
     return [[halfX, halfZ], [-halfX, halfZ], [-halfX, -halfZ], [halfX, -halfZ]]
   }
@@ -38,8 +65,13 @@ export function fieldOutline(spec: FieldSpec, margin = 0): Array<[number, number
     if (ratio < 1) {
       const turn = Math.asin(ratio)
       for (const angle of [Math.PI / 4 + turn, (5 * Math.PI) / 4 - turn]) angles.push(angle, 2 * Math.PI - angle)
-      angles.sort((a, b) => a - b)
     }
+    if (diamond.backstop !== undefined) {
+      const halfBack = (diamond.foulWidth - margin) * Math.SQRT2 - diamond.backstop + margin
+      const angle = Math.atan2(halfBack, backstopX(diamond, margin))
+      if (halfBack > 0) angles.push(angle, 2 * Math.PI - angle)
+    }
+    angles.sort((a, b) => a - b)
   }
   return angles.map((angle) => {
     const [cos, sin] = [Math.cos(angle), Math.sin(angle)]
@@ -49,6 +81,7 @@ export function fieldOutline(spec: FieldSpec, margin = 0): Array<[number, number
       const approach = Math.abs(sin) - cos
       const reach = (diamond.foulWidth - margin) * Math.SQRT2 - diamond.homeX
       if (approach > 0) distance = Math.min(distance, reach / approach)
+      if (cos < 0) distance = Math.min(distance, backstopX(diamond, margin) / cos)
     }
     return [distance * cos, distance * sin]
   })
