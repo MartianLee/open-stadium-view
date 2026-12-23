@@ -2,6 +2,8 @@
 
 A web app that shows the eye-level view from a stadium seat and checks whether obstacles block key points. It includes a fictional stadium and simplified models of real venues built from public information. The real-venue models are not survey drawings, and this project is not affiliated with those venues or their clubs.
 
+**[Open the demo](https://martianlee.github.io/open-stadium-view/)** in a browser that supports WebGL 2.
+
 ## Install and run
 
 You need Node.js 22.12 or later in the 22 line, version 24, or version 26 or later.
@@ -31,7 +33,7 @@ Open the address shown in the terminal (`http://localhost:5173` by default) in a
 ## Links and AI
 
 - Choosing a seat changes the address. Opening that address shows the same venue, seat, time and weather. Player placement and look direction are not included.
-- "Copy result" copies the verdict, distances, limits, research document and address as text. You can paste results for several seats into the AI you use and ask it to compare them. The app does not send anything anywhere.
+- "Copy result" copies the verdict, distances, limits, research document and address as text. You can paste results for several seats into the AI you use and ask it to compare them. The app does not send anything anywhere. GitHub Pages hosts the demo, so GitHub receives normal page requests, including the address you open.
 - You can look up verdicts without a browser. The command uses the same code as the app.
 
 ```bash
@@ -96,6 +98,10 @@ Choose "Fictional Oval Stadium" and pick these seats in the form to see three re
 | [CLAUDE.md](CLAUDE.md) | Working rules for every agent |
 
 `node scripts/next.mjs` shows the next open ticket in the queue. With `--run`, it runs that ticket in your installed Claude Code, which uses your own account's quota.
+
+## Deploy the demo
+
+Every push to `main` runs the tests and the build, then publishes `dist/` to GitHub Pages ([workflow](.github/workflows/pages.yml)). In a fork, first set Settings → Pages → Source to "GitHub Actions".
 
 ## License
 

@@ -92,9 +92,9 @@ export function createEnvironment(scene: Scene, spec: StadiumSpec) {
       seatView = next
       apply()
     },
-    /** Each drop restarts at the top when it reaches the ground. */
+    /** Each drop restarts at the top when it reaches the ground. Returns whether anything moved. */
     fall(seconds: number) {
-      if (!rain.visible) return
+      if (!rain.visible) return false
       const position = rain.geometry.getAttribute('position')
       for (let i = 0; i < RAIN_COUNT; i++) {
         const y = MathUtils.euclideanModulo(starts[i] - seconds * RAIN_SPEED, RAIN_HEIGHT)
@@ -102,6 +102,7 @@ export function createEnvironment(scene: Scene, spec: StadiumSpec) {
         position.setY(i * 2 + 1, y + RAIN_STREAK)
       }
       position.needsUpdate = true
+      return true
     },
     dispose() {
       scene.remove(group)

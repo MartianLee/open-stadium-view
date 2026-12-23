@@ -167,7 +167,7 @@ These settings compare the same seat under different conditions. Time is day, ev
 - Match lights are SpotLights that fall off with distance squared. They fully light the four corners of the field and fade beyond them. A sphere marks each light's position. Shadows are not computed, so roofs and stands do not block the sun.
 - Cloudy, rain and fog mix 35%, 50% and 65% gray into the background. Rain and fog use background-colored fog with density d of 0.004 and 0.01. The contrast left at depth r along the look direction is exp(−(d × r)²), which at 100 m in the center of the view is about 85% in rain and 37% in fog. At the edges of the view, the same distance has less depth, so it looks slightly clearer. These values do not reproduce real meteorological visibility.
 - Fog is on only in the view from a seat. The overview is far away, so fog would make seats impossible to pick.
-- Rain falls only over the field. With the system's reduced-motion setting on, the rain stands still.
+- Rain falls only over the field. With the system's reduced-motion setting on, the rain stands still. Nothing else moves on its own, so the scene is redrawn only when something changes or rain falls.
 - Time and weather do not affect the verdict or seat picking.
 
 ## Scoreboard screens

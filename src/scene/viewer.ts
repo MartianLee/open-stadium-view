@@ -7,8 +7,9 @@ import {
   WebGLRenderer,
 } from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import type { Conditions } from '../domain/environment'
 import { getTargets, type TargetId } from '../domain/targets'
-import { viewScreen } from '../domain/scoreboard'
+import { type Framing, viewScreen } from '../domain/scoreboard'
 import type { Seat, StadiumSpec } from '../domain/types'
 import { createCameraRig, fitOverview, OVERVIEW_FOV } from './camera'
 import { createClickTracker } from './clickTracker'
@@ -66,6 +67,13 @@ export function createViewer(
   controls.minDistance = 5
   const rig = createCameraRig(camera, controls, spec)
 
+  // A still scene is drawn once, not every frame, to save power. Whatever changes the picture must call redraw.
+  let stale = true
+  const redraw = () => {
+    stale = true
+  }
+  controls.addEventListener('change', redraw)
+
   const resize = () => {
     const { clientWidth, clientHeight } = container
     if (!clientWidth || !clientHeight) return
@@ -92,12 +100,18 @@ export function createViewer(
   canvas.addEventListener('pointercancel', clicks.cancel)
 
   // Runs after the restore handler the renderer registered first.
-  canvas.addEventListener('webglcontextrestored', scoreboard.capture)
+  const restore = () => {
+    scoreboard.capture()
+    redraw()
+  }
+  canvas.addEventListener('webglcontextrestored', restore)
 
   // Show still rain to people who prefer reduced motion.
   const still = window.matchMedia('(prefers-reduced-motion: reduce)')
   renderer.setAnimationLoop((time) => {
-    if (!still.matches) environment.fall(time / 1000)
+    const moved = !still.matches && environment.fall(time / 1000)
+    if (!moved && !stale) return
+    stale = false
     renderer.render(scene, camera)
   })
 
@@ -106,23 +120,36 @@ export function createViewer(
       setHangingOpacity(1)
       environment.setSeatView(true)
       rig.enterSeat(seat)
+      redraw()
     },
     exitSeat() {
       setHangingOpacity(OVERVIEW_HANGING_OPACITY)
       environment.setSeatView(false)
       rig.exitSeat()
+      redraw()
     },
-    setFov: rig.setFov,
-    setEnvironment: environment.set,
+    setFov(fov: number) {
+      rig.setFov(fov)
+      redraw()
+    },
+    setEnvironment(conditions: Conditions) {
+      environment.set(conditions)
+      redraw()
+    },
     lookAt(targetId: TargetId) {
       const target = targets.find(({ id }) => id === targetId)
       if (target) rig.lookAt(target.position)
+      redraw()
     },
-    showFraming: scoreboard.show,
+    showFraming(framing: Framing) {
+      scoreboard.show(framing)
+      redraw()
+    },
     viewScreen: (seat: Seat) => viewScreen(spec, seat.position),
     lookAtScreen(seat: Seat) {
       const screen = viewScreen(spec, seat.position)
       if (screen) rig.lookAt(screen.center)
+      redraw()
     },
     inspect: (seat: Seat) => inspectSeat(spec, seat, stadium.obstacleMeshes),
     dispose() {
@@ -133,7 +160,7 @@ export function createViewer(
       canvas.removeEventListener('pointermove', clicks.move)
       canvas.removeEventListener('pointerup', onPointerUp)
       canvas.removeEventListener('pointercancel', clicks.cancel)
-      canvas.removeEventListener('webglcontextrestored', scoreboard.capture)
+      canvas.removeEventListener('webglcontextrestored', restore)
       environment.dispose()
       stadium.group.traverse((object) => {
         if (!(object instanceof Mesh)) return

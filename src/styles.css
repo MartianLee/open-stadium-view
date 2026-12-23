@@ -263,6 +263,10 @@ button[type='submit'] {
   font-size: 0.8125rem;
 }
 
+a {
+  color: #1f5fae;
+}
+
 [role='alert'] {
   color: #a61b1b;
 }

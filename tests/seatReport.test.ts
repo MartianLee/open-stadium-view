@@ -82,7 +82,7 @@ describe('report text', () => {
       if (id === 'oval') expect(spec.research).toBeNull()
       else {
         expect(documents, id).toContain(`../${spec.research}`)
-        expect(text).toContain(spec.research)
+        expect(text).toContain(`Sources: https://github.com/MartianLee/open-stadium-view/blob/main/${spec.research}`)
       }
     }
   })

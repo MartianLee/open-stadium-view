@@ -1,3 +1,4 @@
+import { documentUrl } from './repository'
 import type { TargetId } from './targets'
 
 /** A model without obstacles gives no grounds to say nothing blocks the view, so keep it apart from clear. */
@@ -65,7 +66,7 @@ export function formatReport(report: SeatReport, link?: string): string {
     `Distance: ${targets.map(({ label, distance }) => `${label} ${distance.toFixed(1)} m`).join(', ')}`,
     `Limits: ${limits}`,
     `Model: ${stadium.note}`,
-    ...(stadium.research ? [`Sources: ${stadium.research} in the repository`] : []),
+    ...(stadium.research ? [`Sources: ${documentUrl(stadium.research)}`] : []),
     ...(link ? [`View: ${link}`] : []),
   ].join('\n')
 }

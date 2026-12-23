@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { localStadium } from './data/localStadium'
+import { documentUrl, REPOSITORY_URL } from './domain/repository'
 import type { Framing, ScreenView } from './domain/scoreboard'
 import { sectionMap } from './domain/sectionMap'
 import { announceReport, type SeatReport } from './domain/seatReport'
@@ -164,7 +165,19 @@ export function App() {
             ))}
           </select>
         </label>
-        {stadium && <p className="hint">{stadium.spec.note}</p>}
+        {stadium && (
+          <p className="hint">
+            {stadium.spec.note}
+            {stadium.spec.research && (
+              <>
+                {' '}
+                <a href={documentUrl(stadium.spec.research)} target="_blank" rel="noreferrer">
+                  Sources
+                </a>
+              </>
+            )}
+          </p>
+        )}
         {stadium && !error && (
           <EnvironmentPicker
             conditions={conditions}
@@ -201,6 +214,11 @@ export function App() {
         {!selected && !error && (
           <p className="hint">Drag to rotate, scroll to zoom, then click a seat.</p>
         )}
+        <p className="hint">
+          <a href={REPOSITORY_URL} target="_blank" rel="noreferrer">
+            Source code on GitHub
+          </a>
+        </p>
       </aside>
     </main>
   )

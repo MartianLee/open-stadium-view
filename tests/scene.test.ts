@@ -236,6 +236,8 @@ describe('time and weather', () => {
     for (const conditions of combinations) {
       environment.set(conditions)
       expect(rain.visible).toBe(conditions.weather === 'rain')
+      // The viewer skips drawing when nothing moves.
+      expect(environment.fall(1)).toBe(conditions.weather === 'rain')
     }
     const { min, max } = new Box3().setFromObject(rain)
     expect(Math.max(-min.x, max.x)).toBeLessThanOrEqual(oval.field.length / 2)
