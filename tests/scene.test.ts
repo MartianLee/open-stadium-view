@@ -15,10 +15,13 @@ import { allianzArena } from '../src/data/allianzArena'
 import { arthurAshe } from '../src/data/arthurAshe'
 import { chaseCenter } from '../src/data/chaseCenter'
 import { daeguImBankPark } from '../src/data/daeguImBankPark'
+import { jamsilBaseball } from '../src/data/jamsilBaseball'
 import { kspoDome } from '../src/data/kspoDome'
+import { mcg } from '../src/data/mcg'
 import { oval } from '../src/data/oval'
 import { seoulWorldCup } from '../src/data/seoulWorldCup'
 import { TIMES, WEATHERS } from '../src/domain/environment'
+import { insideField } from '../src/domain/field'
 import { generateSeats } from '../src/domain/generateSeats'
 import { createStadium } from '../src/scene/createStadium'
 import { createEnvironment } from '../src/scene/environment'
@@ -233,9 +236,9 @@ describe('time and weather', () => {
     expect(scene.fog).toBeNull()
   })
 
-  it('rain falls only when it is raining, and only over the field', () => {
+  it.each([oval, mcg, jamsilBaseball])('rain falls at $name only when it is raining, and only over the field', (spec) => {
     const scene = new Scene()
-    const environment = createEnvironment(scene, oval)
+    const environment = createEnvironment(scene, spec)
     const rain = scene.getObjectByName('rain') as LineSegments
     for (const conditions of combinations) {
       environment.set(conditions)
@@ -243,9 +246,11 @@ describe('time and weather', () => {
       // The viewer skips drawing when nothing moves.
       expect(environment.fall(1)).toBe(conditions.weather === 'rain')
     }
-    const { min, max } = new Box3().setFromObject(rain)
-    expect(Math.max(-min.x, max.x)).toBeLessThanOrEqual(oval.field.length / 2)
-    expect(Math.max(-min.z, max.z)).toBeLessThanOrEqual(oval.field.width / 2)
+    const position = rain.geometry.getAttribute('position')
+    const outside = Array.from({ length: position.count }, (_, i) => i).filter(
+      (i) => !insideField(spec, position.getX(i), position.getZ(i), -0.001),
+    )
+    expect(outside).toEqual([])
   })
 
   it('drops always cycle within the same height range', () => {

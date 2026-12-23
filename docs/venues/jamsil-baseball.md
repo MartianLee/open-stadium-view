@@ -24,6 +24,7 @@ The home of the LG Twins and Doosan Bears from the 1980s until 2026. The last ga
 | Building area | 26,331 m² | Confirmed | 2 | |
 | Bases, pitcher's plate | 27.43 (90 ft), 18.44 (60 ft 6 in) | Confirmed | 4 | Rules of the sport |
 | Infield arc, mound, home circle | Radius 28.96, 2.74 and 3.96 | Estimated | | Usual rule-book values, not checked for this stadium |
+| Warning track | 4.5 wide all around | Estimated | | |
 
 ## 3. Model parameters
 

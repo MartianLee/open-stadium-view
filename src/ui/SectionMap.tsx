@@ -31,7 +31,7 @@ interface SectionMapProps {
 export function SectionMap({ map, selected, onPick }: SectionMapProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [pointed, setPointed] = useState<string | null>(null)
-  const { sections, field, ovalField, goalLabels, halfWidth, halfHeight } = map
+  const { sections, field, goalLabels, halfWidth, halfHeight } = map
   const width = halfWidth * 2
   // Each end label gets half of the field.
   const longest = Math.max(goalLabels.plusX.length, goalLabels.minusX.length)
@@ -77,15 +77,7 @@ export function SectionMap({ map, selected, onPick }: SectionMapProps) {
           </button>
         </header>
         <svg viewBox={`${-halfWidth} ${-halfHeight} ${width} ${halfHeight * 2}`}>
-          <rect
-            className="field"
-            x={-field.length / 2}
-            y={-field.width / 2}
-            width={field.length}
-            height={field.width}
-            rx={ovalField ? field.length / 2 : 0}
-            ry={ovalField ? field.width / 2 : 0}
-          />
+          <polygon className="field" points={field.outline.map((point) => point.join()).join(' ')} />
           <g className="goals" fontSize={goalFontSize}>
             <text x={-field.length / 4}>{goalLabels.minusX}</text>
             <text x={field.length / 4}>{goalLabels.plusX}</text>

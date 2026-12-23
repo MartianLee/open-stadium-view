@@ -1,4 +1,4 @@
-// Lengths are in meters and angles in degrees. The origin is the center of the field.
+// Lengths are in meters. fov is in degrees, yaw in radians, and arc and northTurn in turns. The origin is the center of the field.
 // X runs between the two end targets, Y is up, and Z points toward the sideline stands at a right angle to X.
 
 export type Vec3 = [number, number, number]

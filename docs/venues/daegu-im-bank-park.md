@@ -81,7 +81,7 @@ Depth is the horizontal distance back from the front edge of the stand.
 | Last-row floor height | 4.70 | 12.54 | Calculated | First row + (rows − 1) × rise |
 | Last-row eye height | 5.90 | 13.74 | Calculated | Floor + 1.20 |
 
-The seat depth of row r is `start depth + (r − 0.5) × 0.8`. The C-values calculated from this profile are 58 to 98 mm for level 1 and 101 to 151 mm for level 2. The reference point is the pitch line 7 m from the front edge. In this profile the pitch line is visible above the head of the person in front, but these are not the C-values of the real stadium.
+The seat depth of row r is `start depth + (r − 0.5) × 0.8`. The C-values calculated from this profile are 58 to 98 mm for level 1 and 101 to 151 mm for level 2. The reference point is the pitch line 7 m from the front edge. The C-value is how far the sight line passes above the eyes, not the top of the head, of the person in front, so these values do not show that the line clears their head. They are not the C-values of the real stadium.
 
 ### Seats by stand
 

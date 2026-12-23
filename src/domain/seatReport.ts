@@ -49,11 +49,11 @@ export function explainVerdict({ verdict, checkedObstacles, targets }: SeatRepor
   )
 }
 
-/** One line for screen readers. It must be clear from this line alone that the result is an estimate. */
+/** For screen readers. The verdict comes first and the limits last, so it can be interrupted. */
 export function announceReport(report: SeatReport): string {
   const reasons = explainVerdict(report).join(', ').replace(/\.$/, '')
   const verdict = VERDICT_LABEL[report.verdict]
-  return `${seatName(report.seat)}: ${verdict}. ${reasons}. Estimate from a simplified model.`
+  return `${seatName(report.seat)}: ${verdict}. ${reasons}. ${report.limits}`
 }
 
 /** Includes the basis and limits so it can be handed to another person or an AI as is. */

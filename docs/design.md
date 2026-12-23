@@ -2,7 +2,7 @@
 
 ## Data contract
 
-These TypeScript interfaces are the reference for the implementation. All lengths are in meters and angles in degrees. The origin is the center of the field, X runs between the two end targets (goals, hoops, baselines or wickets), Y is up, and Z points toward the sideline stands at a right angle to X.
+These TypeScript interfaces are the reference for the implementation. All lengths are in meters. `fov` is in degrees, `yaw` in radians, and `arc` and `northTurn` in turns (1 is a full circle). The origin is the center of the field, X runs between the two end targets (goals, hoops, baselines or wickets), Y is up, and Z points toward the sideline stands at a right angle to X.
 
 ```ts
 type Vec3 = [number, number, number]
@@ -123,7 +123,7 @@ The local source reads a seed and generates the seats. A future API would return
 - With `pitch` `seating`, a row gets as many seats as fit within its section length × sectionFill at the given pitch. Longer back rows get more seats.
 - `ground` `underside` fills the stand down to the ground. `slab` makes it a floating slab above the level below.
 - The end target depends on the sport. The table under "Selection and camera" lists them.
-- Cricket and baseball fields are ovals with the diameters in `field`. In baseball, home plate is at `diamond.homeX` on the X axis, the line to center field runs along +X, and the field also ends `diamond.foulWidth` outside each foul line. Every other field is a rectangle. `src/domain/field.ts` decides whether a point is on the field.
+- Cricket and baseball fields are ovals with the diameters in `field`. In baseball, home plate is at `diamond.homeX` on the X axis, the line to center field runs along +X, and the field also ends `diamond.foulWidth` outside each foul line. Every other field is a rectangle. `src/domain/field.ts` decides whether a point is on the field and gives its outline. Players, rain, the baseball surface and the section map all use it.
 
 ## Real venue models
 

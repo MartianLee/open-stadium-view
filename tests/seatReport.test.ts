@@ -78,7 +78,7 @@ describe('report text', () => {
         expect(text, id).toContain(part)
       }
       expect(text).toContain('https://example.test/?seat=1')
-      expect(announceReport(report), id).toContain('Estimate')
+      expect(announceReport(report), id).toContain(LIMITS)
       if (id === 'oval') expect(spec.research).toBeNull()
       else {
         expect(documents, id).toContain(`../${spec.research}`)

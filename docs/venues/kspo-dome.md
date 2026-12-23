@@ -46,7 +46,7 @@ The origin is the center of the court and X runs between the goals. The directio
 
 - The seat pitch of 0.5 and eye height of 1.2 are estimated.
 - The model has 13,812 seats, 137 (1.0%) fewer than 13,949. The fill ratios were fitted to the totals, so this match does not support the row counts.
-- **Check against the section**: the stands end at a radius of 58.1, inside the 59.9 of the dome. On the section the seating rises at about 25°, starts about 5 above the floor at a radius of 37, and ends at about 16. The model has 5.4 at 37 and 15.9 in the last row.
+- **Check against the section**: the stands end at a radius of 57.6, inside the 59.9 of the dome. On the section the seating rises at about 25°, starts about 5 above the floor at a radius of 37, and ends at about 16. The model has 5.4 at 37 and 15.9 in the last row.
 - Section names are our own. The official blocks are numbered 1 to 52 and are not equally large.
 
 ### Match lighting

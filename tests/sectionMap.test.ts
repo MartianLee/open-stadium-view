@@ -37,7 +37,16 @@ describe.each(localStadium.list())('$name section map', ({ id }) => {
   it('outlines stay within the map and do not overlap the field', async () => {
     const { spec } = await localStadium.load(id)
     const { sections, halfWidth, halfHeight, field } = sectionMap(spec)
-    expect(field).toEqual(spec.field)
+    expect({ length: field.length, width: field.width }).toEqual(spec.field)
+    // The drawn field must be the same area that players, rain and the shared checks use.
+    const { length, width } = spec.field
+    for (let x = -length / 2 - 2; x <= length / 2 + 2; x += 1.7) {
+      for (let y = -width / 2 - 2; y <= width / 2 + 2; y += 1.7) {
+        // Skip a thin band, because curves are drawn with short straight lines.
+        if (insideField(spec, x, y, 0.1) !== insideField(spec, x, y, -0.1)) continue
+        expect(contains(field.outline, [x, y]), `${x}, ${y}`).toBe(insideField(spec, x, y))
+      }
+    }
     for (const { section, outline } of sections) {
       for (const [x, y] of outline) {
         expect(Math.abs(x), section).toBeLessThanOrEqual(halfWidth)

@@ -1,4 +1,4 @@
-import { isOvalField } from './field'
+import { fieldOutline } from './field'
 import { planPoint, sampleTurns } from './plan'
 import type { StadiumSpec } from './types'
 
@@ -16,8 +16,7 @@ export interface SectionShape {
 /** A plan seen from above. X runs across and Z runs down, so +Z is at the bottom. Units are meters. */
 export interface SectionMap {
   sections: SectionShape[]
-  field: { length: number; width: number }
-  ovalField: boolean
+  field: { length: number; width: number; outline: Point[] }
   goalLabels: { plusX: string; minusX: string }
   halfWidth: number
   halfHeight: number
@@ -65,6 +64,7 @@ export function sectionMap(spec: StadiumSpec): SectionMap {
   })
   const reach = (axis: 0 | 1) =>
     MARGIN + Math.max(...sections.flatMap(({ outline }) => outline.map((p) => Math.abs(p[axis]))))
-  const { field, goalLabels } = spec
-  return { sections, field, ovalField: isOvalField(spec), goalLabels, halfWidth: reach(0), halfHeight: reach(1) }
+  const { goalLabels } = spec
+  const field = { ...spec.field, outline: fieldOutline(spec) }
+  return { sections, field, goalLabels, halfWidth: reach(0), halfHeight: reach(1) }
 }

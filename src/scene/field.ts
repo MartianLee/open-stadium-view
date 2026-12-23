@@ -14,7 +14,9 @@ import {
   Shape,
   ShapeGeometry,
   TorusGeometry,
+  Vector2,
 } from 'three'
+import { fieldOutline } from '../domain/field'
 import { CROSSBAR_HEIGHT, GOAL_HEIGHT, HANDBALL_GOAL, HOOP, WICKET } from '../domain/targets'
 import type { Diamond, StadiumSpec } from '../domain/types'
 
@@ -315,7 +317,8 @@ const BALLPARK = { base: 27.432, pitcher: 18.44, infield: 28.956, mound: 2.743, 
 const DIRT = { grassInset: 2, foulSide: 1.5, track: 4.5 }
 const FENCE = { height: 2.6, poleAngle: Math.PI / 4, poleHeight: 15 } // The pole height is an estimate.
 
-function createBallpark({ field, diamond }: StadiumSpec) {
+function createBallpark(spec: StadiumSpec) {
+  const { field, diamond } = spec
   const { homeX } = diamond!
   const radius = field.length / 2
   const surface = new Group()
@@ -327,10 +330,12 @@ function createBallpark({ field, diamond }: StadiumSpec) {
     mesh.rotation.z = turn
     surface.add(mesh)
   }
-  const dirt = patchMaterial(0xb9804f)
-  const white = patchMaterial(0xffffff, 4)
-  add(new CircleGeometry(radius, 128), new MeshLambertMaterial({ color: 0x3b9448 }))
-  add(new RingGeometry(radius - DIRT.track, radius, 128), dirt)
+  const white = patchMaterial(0xffffff, 5)
+  // The warning track runs all the way around the grass, along the stands as well as the fence.
+  const area = (margin: number) =>
+    new ShapeGeometry(new Shape(fieldOutline(spec, margin).map((point) => new Vector2(...point))))
+  add(area(0), new MeshLambertMaterial({ color: 0xb9804f }))
+  add(area(DIRT.track), patchMaterial(0x3b9448))
 
   // The infield dirt lies inside a circle around the pitcher's plate and a little outside the foul lines.
   const pitcherX = homeX + BALLPARK.pitcher
@@ -342,12 +347,12 @@ function createBallpark({ field, diamond }: StadiumSpec) {
     const y = BALLPARK.infield * Math.sin(angle)
     if (Math.abs(y) <= x - homeX + DIRT.foulSide) outline.lineTo(x, y)
   }
-  add(new ShapeGeometry(outline), dirt)
+  add(new ShapeGeometry(outline), patchMaterial(0xb9804f, 2))
   const middle = homeX + BALLPARK.base * Math.SQRT1_2
   const grass = BALLPARK.base - DIRT.grassInset * 2
-  add(new PlaneGeometry(grass, grass), patchMaterial(0x3b9448, 2), middle, 0, Math.PI / 4)
-  add(new CircleGeometry(BALLPARK.mound, 32), patchMaterial(0xb9804f, 3), pitcherX)
-  add(new CircleGeometry(BALLPARK.homeCircle, 32), patchMaterial(0xb9804f, 3), homeX)
+  add(new PlaneGeometry(grass, grass), patchMaterial(0x3b9448, 3), middle, 0, Math.PI / 4)
+  add(new CircleGeometry(BALLPARK.mound, 32), patchMaterial(0xb9804f, 4), pitcherX)
+  add(new CircleGeometry(BALLPARK.homeCircle, 32), patchMaterial(0xb9804f, 4), homeX)
 
   add(new PlaneGeometry(0.15, 0.61), white, pitcherX)
   add(new PlaneGeometry(0.43, 0.43), white, homeX, 0, Math.PI / 4)
