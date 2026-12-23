@@ -53,15 +53,15 @@ The N and S stands are behind the goals, and the E and W stands are along the to
 
 ### Coordinates and plan
 
-The origin is the center of the pitch. +X points to the N stand, −X to the S stand, +Y up, +Z to the E stand and −Z to the W stand. The bowl is an octagon of 4 straight stands and 4 corners at 45°.
+The origin is the center of the pitch. +X points to the N stand, −X to the S stand, +Y up, +Z to the E stand and −Z to the W stand. The plan is an octagon of 4 straight stands and 4 short corners at 45°. Which stands exist on each level, the number of rows and the corner shape were revised on 2026-12-22 after checking photos (26), so they are estimates.
 
 | Parameter | Value | Status | Basis |
 |---|---|---|---|
 | Pitch | 105 × 68 | Estimated | K League recommended size (11) |
 | Pitch lines to the front edge of the stands | 7.0 on all four sides | Estimated | Applies the reported 7 m equally to all four sides |
-| E/W front edge | z = ±41.0, x = −49 to +49 | Calculated | 34 + 7, section width 9.8 × 10 / 2 |
-| N/S front edge | x = ±59.5, z = −30.5 to +30.5 | Calculated | 52.5 + 7, section width 12.2 × 5 / 2 |
-| Center of the corner stand front | (±54.25, ±35.75), length 14.85 | Calculated | Line joining (49, 41) and (59.5, 30.5) |
+| E/W front edge | z = ±41.0, x = −55.5 to +55.5 | Calculated | 34 + 7, 59.5 − corner of 4 |
+| N/S front edge | x = ±59.5, z = −37 to +37 | Calculated | 52.5 + 7, 41 − corner of 4 |
+| Corner cut at the front edge | 4 | Estimated | Overhead photo (26): the N and S fronts are about 74 long |
 | Direction in which corner stands recede | (±1, ±1)/√2 | Estimated | Simplified to 45° because there is no data on the corner shape |
 | Seat pitch between centers | 0.50 | Estimated | FIFA recommended minimum (23) |
 | Row depth | 0.80 | Estimated | FIFA recommended minimum (23) |
@@ -73,34 +73,35 @@ Depth is the horizontal distance back from the front edge of the stand.
 
 | Parameter | Level 1 | Level 2 | Status | Basis |
 |---|---|---|---|---|
-| Rows | 7 | 11 | Estimated | With 668 seats per row, 12,415 / 668 = 18.6, so 18 rows are split between the levels |
-| Depth start to end | 0 to 5.6 | 7.6 to 16.4 | Calculated | Rows × 0.8; the 2.0 walkway in between is estimated |
-| First-row floor height | 1.50 | 5.50 | Estimated | Level 1 allows a view over the front rail and advertising boards. Level 2 is the last level 1 row at 3.90 + 1.60 |
+| Rows | 9 | 13 | Estimated | Depth of the level 1 stands in an overhead photo (26), then level 2 fitted to 12,415 seats |
+| Depth start to end | 0 to 7.2 | 9.2 to 19.6 | Calculated | Rows × 0.8; the 2.0 walkway in between is estimated |
+| First-row floor height | 1.50 | 6.30 | Estimated | Level 1 allows a view over the front rail and advertising boards. Level 2 is the last level 1 row at 4.70 + 1.60 |
 | Rise per row | 0.40 | 0.52 | Estimated | Reflects reports that it is "steep" |
 | Angle | 26.6° | 33.0° | Calculated | atan(0.40/0.80), atan(0.52/0.80). Within the UK seating limit of 35° (24) |
-| Last-row floor height | 3.90 | 10.70 | Calculated | First row + (rows − 1) × rise |
-| Last-row eye height | 5.10 | 11.90 | Calculated | Floor + 1.20 |
+| Last-row floor height | 4.70 | 12.54 | Calculated | First row + (rows − 1) × rise |
+| Last-row eye height | 5.90 | 13.74 | Calculated | Floor + 1.20 |
 
-The seat depth of row r is `start depth + (r − 0.5) × 0.8`. The C-values calculated from this profile are 66 to 98 mm for level 1 and 106 to 154 mm for level 2. The reference point is the pitch line 7 m from the front edge. In this profile the pitch line is visible above the head of the person in front, but these are not the C-values of the real stadium.
+The seat depth of row r is `start depth + (r − 0.5) × 0.8`. The C-values calculated from this profile are 58 to 98 mm for level 1 and 101 to 151 mm for level 2. The reference point is the pitch line 7 m from the front edge. In this profile the pitch line is visible above the head of the person in front, but these are not the C-values of the real stadium.
 
 ### Seats by stand
 
-| Stand | Sections × seats per row | Section width (with aisle) | Level 1, 7 rows | Level 2, 11 rows | Total | Status |
-|---|---|---|---|---|---|---|
-| E | 10 × 17 | 9.8 | 1,190 | 1,870 | 3,060 | Estimated |
-| W | 10 × 17 | 9.8 | 1,190 | 1,870 | 3,060 | Estimated |
-| N | 5 × 22 | 12.2 | 770 | 1,210 | 1,980 | Estimated |
-| S | 5 × 22 | 12.2 | 770 | 1,210 | 1,980 | Estimated |
-| 4 corners | 1 × 27 each | 14.85 | 756 | 1,188 | 1,944 | Estimated |
-| Total | 668 per row | | 4,676 | 7,348 | **12,024** | Calculated |
+| Stand | Sections | Level 1, 9 rows | Level 2, 13 rows | Total | Status |
+|---|---|---|---|---|---|
+| E | 10 | 1,640 | 2,550 | 4,190 | Estimated |
+| W | 10 | 1,640 | None | 1,640 | Estimated |
+| N | 5 | 1,115 | 1,800 | 2,915 | Estimated |
+| S | 5 | 1,115 | 1,800 | 2,915 | Estimated |
+| NE and SE corners | 1 each | None | 369 each | 738 | Estimated |
+| Total | | 5,510 | 6,888 | **12,398** | Calculated |
 
-- **Difference from the implementation**: The app does not fix the seats per row. It lengthens back rows with a pitch of 0.5 and a fill ratio of 0.813, which gives 12,386 seats, 29 (0.2%) fewer than 12,415.
-- **Compared with capacity**: 391 (3.1%) fewer than 12,415 and 395 (3.2%) fewer than 12,419. The row count was chosen to fit the total, so this match is not evidence for the row count.
-- **E stand**: The model's 3,060 seats fit the reported "3,000 or so". E9 and E10 have 612 seats in the model, more than the roughly 500 before the replacement.
-- **W stand**: The model's 3,060 seats differ greatly from the reported 700. Section 6 gives the reason. To treat 700 as the whole stand, change W to 10 sections × 17 seats × 4 rows (680 seats). The overall total is then 9,644 seats.
+- **Compared with capacity**: 17 (0.1%) fewer than 12,415. The rows get longer toward the back, with a pitch of 0.5 and a fill ratio of 0.82. The row count and the ratio were chosen to fit the total, so this match is not evidence for either.
+- **E stand**: the model has clearly more than the reported "about 3,000". Section 6 covers this conflict.
+- **W stand**: one level in front of the main building, which is left out. The NW and SW corners are open.
 - **The number of N sections** is confirmed. The 10 E sections come from the section name E10, and the W and S stands mirror the E and N stands.
 
 ### Standing area, roof and outer shape
+
+None of this is in the app. The values were worked out for the earlier model, which had 7 and 11 rows and seating in all four corners, and were not updated.
 
 | Parameter | Value | Status | Basis |
 |---|---|---|---|
@@ -109,7 +110,7 @@ The seat depth of row r is `start depth + (r − 0.5) × 0.8`. The C-values calc
 | Top walkway | Depth 16.4 to 19.4, floor height 11.22 | Estimated | Last row + rise of 0.52, width 3.0 |
 | Outer bowl | 157.8 × 120.8 | Estimated | 2 × (59.5 + 19.4), 2 × (41 + 19.4) |
 | Roof extent | Four sides and corners, depth 0 to 19.4 | Estimated | Reflects reports of a four-sided roof covering "almost every seat" |
-| Roof underside height | Front 20, back 17 | Estimated | Set to clear the last-row eye height of 11.9 and the scoreboard top at 19 |
+| Roof underside height | Front 20, back 17 | Estimated | Set to clear the last-row eye height and the scoreboard top at 19 |
 | Highest point of the building | 21 | Estimated | Front roof height + thickness of 1 |
 
 As a check of the outer shape, the model's octagonal ring has an area of about 8,570 m². Dividing the total floor area of 25,472 m² by it gives 2.97, which is consistent with 3 floors above ground. This is only a rough check because the floor area of each level is unknown.
@@ -117,6 +118,8 @@ As a check of the outer shape, the model's octagonal ring has an area of about 8
 The estimates for the roof and the auxiliary scoreboard conflict. The center of the scoreboard is about 17 m behind the corner front, where the roof underside is about 17.4 m high, but the top of the scoreboard is at 19 m. The app builds neither, so the conflict is left as is. Adding them to the model would require changing one of the two.
 
 ### Initial obstacle values
+
+None of these is in the app. They were also worked out for the earlier model.
 
 | ID | Kind | Center [x, y, z] | Size [x, y, z] | Status | Basis |
 |---|---|---|---|---|---|
@@ -159,20 +162,19 @@ The club announced that angle simulations during design reduced blind spots and 
 | Current seats | Table seats were swapped in and added in 2024, after the 50 extra seats in 2023 | No later official total was found. The layout at opening is the basis for the model |
 | Maximum of 15,000 | About 2,600 more than the seat count | Not used. The club's CEO said an extension of about 3,000 seats was kept in mind (5), so it may include that extension, but this was not confirmed |
 | Reference for the 7 m | No article says where it is measured from. Calculating from 117 × 83 m gives 6.0 m and 7.5 m | 7.0 on all four sides. It lies between the two calculated values and the reports agree |
-| W stand 700 / E stand about 3,000 | Used as is, about 8,700 seats remain for the N and S stands and corners. That is too many for the width behind the goals | Only the E stand is used. The 700 in the W stand may be part of the seats for sale rather than all of them, but this was not confirmed |
+| W stand 700 / E stand about 3,000 | Used as is, about 8,700 seats remain for the N and S stands and corners. That is too many for the width behind the goals | Neither is used. Photos (26) show one level of seats in front of the main building in the W, and two levels in the E, N and S. The model has 1,640 seats in the W and 4,190 in the E, so the published numbers may cover only part of the seats |
 | Total floor area | 25,472 / 25,261 m² | 25,472. Two sources from after completion agree |
 
 Not found:
 - Rows and seats by level and stand, angles, step heights and depths, first-row height and seat width
 - Outer length and width, building footprint, building and roof height, roof depth
 - Standing capacity, size and position of the main scoreboard, presence of inner pillars
-- Any source saying whether seating continues around the corners
 
-Sources that could not be opened: the project page of the architects Mooyoung (무영건축), Daegu FC's official stadium page, StadiumDB and Namuwiki. Access was refused or there was no response. Information found only there was not used for values. Asking Mooyoung or the City of Daegu would be the quickest way to settle the row counts and angles.
+Sources that could not be opened: the project page of the architects Mooyoung (무영건축), Daegu FC's official stadium page and Namuwiki. StadiumDB did not open on 2026-12-18 but did on 2026-12-22 (26). Access was refused or there was no response. Information found only there was not used for values. Asking Mooyoung or the City of Daegu would be the quickest way to settle the row counts and angles.
 
 ## 7. Sources
 
-All were accessed on 2026-12-18. Titles of Korean sources are translated, with the original in parentheses.
+All were accessed on 2026-12-18 unless noted. Titles of Korean sources are translated, with the original in parentheses.
 
 | No. | Title | Publisher | URL | Supports |
 |---|---|---|---|---|
@@ -201,19 +203,19 @@ All were accessed on 2026-12-18. Titles of Korean sources are translated, with t
 | 23 | 5.2 Seating and Standing Areas | FIFA | https://publications.fifa.com/fr/football-stadiums-guidelines/technical-guideline/stadium-guidelines/seating-and-standing-areas | Row depth of 800 mm and seat pitch of 500 mm (recommended minimums) |
 | 24 | SG01 Safe standing in seated areas | SGSA | https://sgsa.org.uk/wp-content/uploads/2024/01/SG01-Safe-standing-in-seated-areas-July-2022.pdf | UK limit of 35° for seated stands |
 | 25 | K League competition regulations, Article 10 (lighting) (K리그 대회요강 제10조(조명장치)) | K League | https://www.kleague.com/about/competition.do | Average of at least 1,200 lux on the pitch. A league rule, not a measurement of this stadium. Viewed on 2026-12-18 |
+| 26 | Daegu iM Bank Park, text and photos by Grzegorz Kaliciak | StadiumDB | https://stadiumdb.com/stadiums/kor/daegu_forest_arena | Layout of the stands by level, corner shape. 12,419 seats, safe standing in the south. Viewed on 2026-12-22 |
 
 ## Photo comparison
 
-Compared by eye on 2026-12-22 with a model view from a similar place. The photos were only used as a check. No value in the model comes from them, and they are not stored in this repository.
+First compared on 2026-12-22, when the W stand and one corner did not match. The model was then revised with the photos as a reference and compared again on the same day. Values read from the photos are marked as estimated. The photos are not stored in this repository.
 
-Photos: [1](https://commons.wikimedia.org/wiki/File:Daegu_DGB_Bank_Park_2019.jpg) on Wikimedia Commons, taken in 2019. The stand with the main building and the dugouts is taken to be the W stand, which puts the S stand at the far end.
+Photos: [1](https://commons.wikimedia.org/wiki/File:Daegu_DGB_Bank_Park_2019.jpg) on Wikimedia Commons, taken in 2019, and the aerial photos in source 26, taken in 2022.
 
 | Part | Photo | Model | Match |
 |---|---|---|---|
 | Distance to the pitch | Stands start close to the lines | Same | Yes |
-| S stand | One steep block, sky blue below and navy above, with small gaps for entrances | Two levels with a 2 m walkway all along | Partly |
-| W stand | One low level, with the main building behind it instead of an upper level | Two full levels, the same as the E stand | **No** |
-| Corner between the S and W stands | Open, without seats | Filled with seats on both levels | **No** |
-| Roof | Above all visible stands | Left out | No |
-
-The model therefore has seats in the W stand and in at least one corner that do not exist, and the other stands have too few to make up the same total. This supports the reading in section 6 that the W stand is much smaller than the E stand. The other three corners cannot be judged from this photo.
+| W stand | One level, with the main building behind it | One level, without the building | Yes |
+| NW and SW corners | Open, without seats | Same | Yes |
+| NE and SE corners | Seats on the upper level only | Same | Yes |
+| N and S stands | One steep block, sky blue below and navy above, with small gaps for entrances | Two levels with a 2 m walkway all along | Partly |
+| Roof, main building, scoreboards | Present | Left out | No |

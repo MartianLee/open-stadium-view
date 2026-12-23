@@ -31,20 +31,21 @@ The origin is the center of the court. X runs between the baselines, with +X as 
 
 The plan is an octagon with 45° corners. The first courtside row is at half-widths of X 20 and Z 13 with a corner of 5, all estimated.
 
-| Parameter | Courtside `Court` | Loge `Loge` | Promenade `Prom` | Status |
-|---|---|---|---|---|
-| Sections | 16 | 24 | 32 | Estimated |
-| Rows | 12 | 20 | 18 | Estimated |
-| Row depth | 0.85 | 0.85 | 0.80 | Estimated |
-| Distance from the first courtside row | 0 | 13 | 31 | Estimated |
-| First-row floor height | 1.2 | 9.5 | 20 | Estimated |
-| Rise per row | 0.30 | 0.42 | 0.55 | Estimated |
-| Angle | 19.4 | 26.3 | 34.5 | Calculated |
-| Seat fill ratio | 0.83 | 0.90 | 0.90 | Estimated |
+| Parameter | Courtside `Court` | Suites `SuiteA` | Suites `SuiteB` | Loge `Loge` | Promenade `Prom` | Status |
+|---|---|---|---|---|---|---|
+| Sections | 16 | 45 | 45 | 24 | 32 | Estimated, except that the suites add up to the confirmed 90 |
+| Rows | 18 | 3 | 3 | 14 | 18 | Estimated |
+| Row depth | 0.85 | 0.85 | 0.85 | 0.85 | 0.80 | Estimated |
+| Distance from the first courtside row | 0 | 16.5 | 17.5 | 19.5 | 32.5 | Estimated |
+| First-row floor height | 1.2 | 7.2 | 10.6 | 14 | 20.5 | Estimated |
+| Rise per row | 0.30 | 0.35 | 0.35 | 0.42 | 0.55 | Estimated |
+| Angle | 19.4 | 22.4 | 22.4 | 26.3 | 34.5 | Calculated |
+| Seats | 4,708 | 1,080 | 1,080 | 6,240 | 10,688 | Calculated |
 
-- The seat pitch of 0.5 and eye height of 1.2 are estimated, as in the other models.
-- The model has 23,736 seats, 35 (0.1%) fewer than 23,771. The fill ratios were fitted to the total, so this match does not support the row counts.
-- The two suite levels between the courtside and loge levels are left out. Their seats are part of the confirmed total, so the loge and promenade have slightly more seats than they should.
+- The order of the levels and their rough depth follow photos (see the photo comparison). A photo shows about 17 to 20 courtside rows, 3 rows in each suite ring and 14 loge rows.
+- The seat pitch of 0.5, eye height of 1.2 and seat fill ratio of 0.8 are estimated.
+- The model has 23,796 seats, 25 (0.1%) more than 23,771. The promenade rows and the fill ratio were fitted to the total, so this match does not support them. The photo shows more than 20 promenade rows, but that would give too many seats at this seat pitch.
+- The courtside level has more seats than the roughly 3,000 in a news excerpt (4). That number may cover only part of the level.
 - The section names are our own and differ from those on tickets.
 
 ### Match lighting
@@ -67,7 +68,7 @@ The model has no obstacles, because no public size and position was found for th
 - **Capacity**: search excerpts of 2026 articles give 23,933 seats, about 5,000 of them courtside, after the first stage of the rebuild. The work continues until 2027, so the earlier layout was used.
 - **Not found**: seats and rows by level, angles, heights, overall dimensions, suite dimensions, scoreboard sizes, illuminance.
 
-Ticket sellers' seating charts and photos of the view from seats were not used.
+Ticket sellers' seating charts were not used. Photos were used only for the layout, as described below.
 
 ## 6. Sources
 
@@ -83,14 +84,16 @@ All were accessed on 2026-12-22.
 
 ## Photo comparison
 
-Compared by eye on 2026-12-22 with a model view from a similar place. The photos were only used as a check. No value in the model comes from them, and they are not stored in this repository.
+First compared on 2026-12-22, when the lowest level was too shallow and the suites were missing. The model was then revised with the photos as a reference and compared again on the same day. Values read from the photos are marked as estimated. The photos are not stored in this repository.
 
 Photos: [1](https://commons.wikimedia.org/wiki/File:Arthur_ashe_stadium_interior.jpg), [2](https://commons.wikimedia.org/wiki/File:Arthur_Ashe_Stadium_Retractable_Roof_Open_US_Open_Tennis.jpg) on Wikimedia Commons.
 
 | Part | Photo | Model | Match |
 |---|---|---|---|
 | Plan | Octagon with cut corners | Same | Yes |
-| Order of the levels | Courtside, two suite rings, loge, promenade | Same, but the suites are a blank wall | Partly |
-| Lowest level | Clearly deeper, reaching up to the suites | 12 rows | No, too shallow |
+| Order of the levels | Courtside, two suite rings, loge, promenade | Same | Yes |
+| Lowest level | Reaches up to the suites | Same | Yes |
+| Suites | Two rings divided into rooms | Two rings of open seats without walls | Partly |
 | Step between loge and promenade | Low wall with entrances | Similar low wall without entrances | Partly |
+| Promenade | More than 20 rows | 18 rows | Partly |
 | Roof, video boards | Present in the photo from after 2016 | Left out | No |

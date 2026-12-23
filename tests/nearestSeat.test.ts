@@ -12,8 +12,8 @@ describe('nearestSeat', () => {
   })
 
   it('snaps a row the section lacks to the nearest row', () => {
-    // Move from row 11 on level 2 to level 1, which has only seven rows.
-    expect(nearestSeat(daegu, '1E1', 11, 1)).toMatchObject({ section: '1E1', row: 7, seat: 1 })
+    // Move from row 11 on level 2 to level 1, which has only nine rows.
+    expect(nearestSeat(daegu, '1E1', 11, 1)).toMatchObject({ section: '1E1', row: 9, seat: 1 })
   })
 
   it('snaps a number the row lacks to the nearest number', () => {

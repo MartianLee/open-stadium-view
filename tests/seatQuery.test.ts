@@ -15,10 +15,10 @@ describe('runSeatQuery', () => {
     const { data } = await runSeatQuery(['list', 'daegu-im-bank-park'])
     const sections = data as Array<{ section: string; rows: number; seatsPerRow: number[] }>
     const first = sections.find(({ section }) => section === '1E1')!
-    expect(first.rows).toBe(7)
-    expect(first.seatsPerRow).toHaveLength(7)
+    expect(first.rows).toBe(9)
+    expect(first.seatsPerRow).toHaveLength(9)
     const total = sections.flatMap(({ seatsPerRow }) => seatsPerRow).reduce((a, b) => a + b)
-    expect(total).toBe(12386)
+    expect(total).toBe(12398)
   })
 
   it('compares seats from several venues in the order asked', async () => {
