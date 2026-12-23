@@ -24,7 +24,8 @@ Open the address shown in the terminal (`http://localhost:5173` by default) in a
 ## How to use
 
 1. Choose a country, then a venue in that country. Choosing a country opens its first venue. The made-up stadium is under "Fictional".
-2. In the overview, drag to rotate, scroll to zoom, then click a seat. You can also pick a section, row and seat in the form on the left and press "View from seat". "Choose section on map" lets you pick a section on a map seen from above.
+2. In the overview, drag to rotate, scroll to zoom, then click a seat. You can also pick a section, row and seat in the form and press "View from seat". "Choose section on map" lets you pick a section on a map seen from above, which you can zoom.
+   In a seat, "Previous seat" and "Next seat" move along the row, and "Copy link" copies the address of the view.
 3. Check the verdict from the seat. You can look at the center or the target at either end (such as a goal, hoop or home plate) and set the field of view from 35° to 90°.
 4. Change "Time" and "Weather" to compare the same seat by day, in the evening and at night, and in clear, cloudy, rainy and foggy weather. Chase Center and KSPO Dome are indoors, so they always use game lighting.
 5. At Chase Center, "Look at scoreboard" turns to the center scoreboard so you can compare the player on the screen with players on the court. Choose a full-body or close-up framing.
