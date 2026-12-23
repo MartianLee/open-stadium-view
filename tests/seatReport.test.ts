@@ -4,6 +4,7 @@ import { localStadium } from '../src/data/localStadium'
 import { oval } from '../src/data/oval'
 import { seoulWorldCup } from '../src/data/seoulWorldCup'
 import { generateSeats } from '../src/domain/generateSeats'
+import { CROWD_CAVEAT, type CrowdReport, describeCrowd } from '../src/domain/crowdReport'
 import {
   announceReport,
   describeTargets,
@@ -13,6 +14,7 @@ import {
   VERDICT_LABEL,
   verdictTitle,
 } from '../src/domain/seatReport'
+import { getTargets } from '../src/domain/targets'
 import type { StadiumSpec } from '../src/domain/types'
 import { inspectSeat } from '../src/scene/inspectSeat'
 import { createObstacleMeshes } from '../src/scene/obstacles'
@@ -99,6 +101,50 @@ describe('report text', () => {
     const report = inspect(oval, 'oval-A-2-4')
     expect(announceReport(report)).toContain('East goal: blocked by pillar P1')
     expect(formatReport(report)).toContain('East goal: blocked by pillar P1')
+  })
+})
+
+describe('crowd text', () => {
+  const crowd = (
+    occupancy: CrowdReport['occupancy'],
+    hidden: boolean[],
+    fieldHidden: number,
+  ): CrowdReport => ({
+    seatId: 'oval-A-1-6',
+    occupancy,
+    fieldHidden,
+    targets: getTargets(oval).map(({ id, label }, index) => ({ id, label, hidden: hidden[index] })),
+  })
+
+  it('names the points hidden by people apart from the clear ones', () => {
+    expect(describeCrowd(crowd('80', [false, true, false], 0.123))).toEqual([
+      'With 80% of seats taken: East goal hidden by a person in front; Center and West goal clear of people.',
+      'People hide about 12% of the field.',
+    ])
+    expect(describeCrowd(crowd('full', [true, true, true], 0.995))).toEqual([
+      'With every seat taken: Center, East goal and West goal hidden by a person in front.',
+      'People hide more than 99% of the field.',
+    ])
+    expect(describeCrowd(crowd('30', [false, false, false], 0))).toEqual([
+      'With 30% of seats taken: Center, East goal and West goal clear of people.',
+      'People hide less than 1% of the field.',
+    ])
+  })
+
+  it('is added to the copied text with its caveat and leaves the rest as it was', () => {
+    const report = inspect(oval, 'oval-A-1-6')
+    const link = 'https://example.test/'
+    const without = formatReport(report, link).split('\n')
+    const lines = formatReport(report, link, crowd('80', [true, false, false], 0.2)).split('\n')
+    const added = lines.filter((line) => !without.includes(line))
+    expect(lines.filter((line) => without.includes(line))).toEqual(without)
+    expect(added).toHaveLength(1)
+    expect(added[0]).toContain('Center hidden by a person in front')
+    expect(added[0]).toContain(CROWD_CAVEAT)
+  })
+
+  it('the limits say that the verdict does not consider people', () => {
+    expect(LIMITS).toContain('The verdict does not consider people in front')
   })
 })
 

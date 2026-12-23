@@ -221,6 +221,21 @@ dd {
   grid-column: 1 / -1;
 }
 
+.crowd {
+  display: grid;
+  gap: 4px;
+}
+
+.occupancies {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.occupancies button {
+  padding: 0;
+}
+
 .scoreboard-sample > * + * {
   margin-top: 8px;
 }

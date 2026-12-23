@@ -150,7 +150,7 @@ The seat ID alone decides what the panel shows. There is no separate mode.
 
 | | Overview | View from a seat |
 |---|---|---|
-| Open | Country, venue, "Choose section on map", seat form | "Back to overview", "Copy link", seat name, verdict card, "Previous seat" and "Next seat", look direction, field of view, "Copy result" |
+| Open | Country, venue, "Choose section on map", seat form | "Back to overview", "Copy link", seat name, verdict card, "Previous seat" and "Next seat", look direction, field of view, seats taken by people, "Copy result" |
 | Folded | Lighting and weather, model details and sources | Limits and distances inside the card, scoreboard comparison, "Change seat or venue", lighting and weather, model details and sources |
 
 The seat form is the same element in both views, so values that were not submitted survive folding and going back. When the control that was used disappears, the focus moves to the seat name or, in the overview, to "View from seat".
@@ -182,18 +182,28 @@ Selecting a seat saves the overview camera position and the control target and t
 
 The address holds the view state so the same seat can be opened again. It looks like `?stadium=oval&seat=oval-A-1-6&time=night&weather=rain`.
 
-- `seat` is the seat ID as is. Without `stadium`, the start of the seat ID identifies the venue. `time` is day, evening or night, and `weather` is clear, cloudy, rain or fog. Default values are left out.
-- Changing the venue or seat adds a history entry. Changing only the time or weather edits the current entry.
+- `seat` is the seat ID as is. Without `stadium`, the start of the seat ID identifies the venue. `time` is day, evening or night, and `weather` is clear, cloudy, rain or fog. `crowd` is the share of taken seats: 30, 50, 80 or full. Unknown values of these three fall back to the default. Default values are left out.
+- Changing the venue or seat adds a history entry. Changing only the time, weather or crowd edits the current entry.
 - An unknown seat or venue is reported as not found, not replaced with a similar one.
 - Look direction, field of view, scoreboard framing and the random player placement are left out. None of them affects the verdict.
 - "Copy link" puts only the address of this view on the clipboard. If the clipboard is unavailable, both copy buttons show the text to copy by hand.
-- "Copy result" turns the `SeatReport` into text and puts the verdict, distances, limits, research document and address on the clipboard. Nothing is sent elsewhere.
+- "Copy result" turns the `SeatReport` into text and puts the verdict, distances, limits, what people hide unless the seats are empty, research document and address on the clipboard. Nothing is sent elsewhere.
 
 `scripts/seat.mjs` builds reports from the same data and `inspectSeat` without a browser. It loads the app's TypeScript through Vite and opens no port.
 
 ## Player figures
 
 These display-only figures help judge distance and size from a seat. The height of 1.80, width of 0.50 and depth of 0.30 are assumptions, and the figures do not represent real people or clubs. The number of players depends on the sport, and they are picked at random from a 1 m grid without overlap (0.5 m on the small sumo ring). The placement depends on the `sport`, `field` and `diamond` of the `StadiumSpec` and an integer seed, and is not stored in the data contract. The seed is drawn once when the scene is created, so the placement stays the same when the seat, look direction or field of view changes, and changes when the venue is reopened. Players are not obstacles in the view check and do not hide seats from picking.
+
+## People in the seats
+
+The view from a seat can show people in the other seats: empty (the default), 30%, 50%, 80% or full. They are made-up people of average size, not a prediction. The overview never shows them, and they cannot be picked.
+
+- `src/domain/crowd.ts` decides who sits where from the seat IDs alone. Ten seats side by side always hold exactly 3, 5, 8 or 10 people, and whoever is there at a lower share is also there at every higher one. The viewer's own seat is left empty, so stepping to the next seat moves nobody else.
+- The origin of a figure is the eye position of its seat. The top of the head is 0.12 above the eyes, the head is 0.16 wide and 0.20 deep, the shoulders are 0.44 wide and 0.20 below the eyes, and the body reaches from 0.32 in front of the eyes to 0.22 behind them. All are assumptions. The body ends at the floor, `eyeHeight` below the eyes, so people who sit on the floor have only low, folded legs. A venue with several eye heights gets one set of figures for each.
+- People within 15 of the viewer are detailed figures. Everyone else is two boxes, 24 triangles in all. Nothing is built until people are first shown.
+- `src/scene/crowdSight.ts` tests the line from the eye to each of the three targets against the figures as they are drawn. People far from every line of sight are skipped first by distance and height. The same test on 600 evenly spread points gives the share of the field that people hide, which is shown as an approximate percentage.
+- The result is a `CrowdReport`, separate from the `SeatReport`. It has its own text, status message and line in the copied result, and never changes the verdict. The command line does not include it.
 
 ## Match time and weather
 
@@ -239,4 +249,4 @@ The result is a single `SeatReport` shared by the app, the status message, the c
 | `clear` No obstruction | Obstacles were checked and every target is open. Shows the number of obstacles checked. |
 | `no-obstacles` No obstacles to check | The model has no obstacles. This does not mean nothing blocks the view. |
 
-The verdict card always has "Estimate" in its title. Its short reasons, distances and results come from `src/domain/seatReport.ts`, like the status message and the copied text, and the full limits are in its details. The status message and the copied text give the limits with the verdict. The current look direction and field of view do not affect the verdict. It does not guarantee that players, crowds or real structures leave the view clear.
+The verdict card always has "Estimate" in its title. Its short reasons, distances and results come from `src/domain/seatReport.ts`, like the status message and the copied text, and the full limits are in its details. The status message and the copied text give the limits with the verdict. The current look direction and field of view do not affect the verdict. It does not guarantee that players, crowds or real structures leave the view clear. What people in the seats hide is reported separately, as described under "People in the seats".
