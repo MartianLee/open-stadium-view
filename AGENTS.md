@@ -26,6 +26,7 @@ node scripts/seat.mjs oval-A-1-6 oval-E-1-6 --json
 - `no-obstacles` (No obstacles to check) means the model has no obstacles, so the answer is unknown. Do not reword it as an unobstructed view.
 - If asked where a real venue's values come from, use the document in `stadium.research`, which gives the sources and marks each value as confirmed, calculated or estimated.
 - Every seat in a real venue currently gets the same verdict. Do not call one seat better than another based on the verdict alone.
+- `fieldHidden` is the share of the field, from 0 to 1, that the stands and other parts of the model hide. It is an estimate from 600 points, apart from the verdict. 0 means less than 1% in the model, not a free view in the real venue. It leaves out people in front.
 - This repository has no prices, availability or seat ratings.
 
 ## Checks after a change

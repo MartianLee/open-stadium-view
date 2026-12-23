@@ -1,14 +1,16 @@
-import type { Mesh } from 'three'
 import { LIMITS, type SeatReport } from '../domain/seatReport'
 import { getTargets } from '../domain/targets'
 import type { Seat, StadiumSpec } from '../domain/types'
 import { obstacleName } from './obstacles'
+import { fieldPoints, hiddenByVenue, type VenueMeshes } from './venueSight'
 import { checkVisibility } from './visibility'
 
-/** Checks the three points from the eye, whatever the current look direction and field of view. Shared by the app and the command line. */
-export function inspectSeat(spec: StadiumSpec, seat: Seat, obstacleMeshes: Mesh[]): SeatReport {
+/** Checks the three points and the share of the field from the eye, whatever the current look direction and field of view. Shared by the app and the command line. */
+export function inspectSeat(spec: StadiumSpec, seat: Seat, venue: VenueMeshes): SeatReport {
+  const { obstacleMeshes } = venue
   const targets = getTargets(spec)
   const results = checkVisibility(seat.position, targets, obstacleMeshes)
+  const hidden = hiddenByVenue(seat.position, fieldPoints(spec), venue)
   const blocked = results.some(({ obstacleId }) => obstacleId !== null)
   return {
     stadium: {
@@ -30,6 +32,7 @@ export function inspectSeat(spec: StadiumSpec, seat: Seat, obstacleMeshes: Mesh[
         obstacle: obstacle ? { id: obstacle.id, name: obstacleName(obstacle) } : null,
       }
     }),
+    fieldHidden: hidden.filter(Boolean).length / hidden.length,
     limits: LIMITS,
   }
 }

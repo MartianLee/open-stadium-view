@@ -1,4 +1,5 @@
 import { CROWD_CAVEAT, type CrowdReport, describeCrowd } from './crowdReport'
+import { formatShare } from './formatShare'
 import { documentUrl } from './repository'
 import type { TargetId } from './targets'
 
@@ -22,6 +23,7 @@ export interface SeatReport {
     distance: number // Straight-line distance from the eye to the point (m)
     obstacle: { id: string; name: string } | null
   }>
+  fieldHidden: number // Share of the field area that the model itself hides, from 0 to 1. Not part of the verdict
   limits: string
 }
 
@@ -32,7 +34,7 @@ export const VERDICT_LABEL: Record<Verdict, string> = {
 }
 
 export const LIMITS =
-  'An estimate that checks only three points: the center and two key points of the sport, such as the goals. The verdict does not consider people in front, player figures, stands, fences and boards of the model, structures missing from the model, lighting or weather.'
+  'An estimate that checks only three points: the center and two key points of the sport, such as the goals. The verdict does not consider people in front, player figures, stands, fences and boards of the model, structures missing from the model, lighting or weather. The hidden share of the field counts everything in the model except people.'
 
 export const seatName = ({ section, row, number }: Omit<SeatReport['seat'], 'id'>) =>
   `Section ${section}, Row ${row}, Seat ${number}`
@@ -50,6 +52,10 @@ export function explainVerdict({ verdict, checkedObstacles, targets }: SeatRepor
   )
 }
 
+/** What the model itself hides, stands included. Kept out of the reasons, because the verdict does not count it. */
+export const describeField = ({ fieldHidden }: SeatReport) =>
+  `Stands and other parts of the model hide ${formatShare(fieldHidden)} of the field.`
+
 /** Title of the verdict card. Always says it is an estimate, in case nothing else is read. */
 export const verdictTitle = ({ verdict }: SeatReport) => `Estimate · ${VERDICT_LABEL[verdict]}`
 
@@ -59,6 +65,7 @@ export function summarizeVerdict(report: SeatReport): string[] {
     ...(report.verdict === 'clear'
       ? ['No modeled obstacle blocks the three checked points.']
       : explainVerdict(report)),
+    describeField(report),
     ...(report.stadium.model === 'approximate'
       ? ['Simplified model. The real view may differ.']
       : []),
@@ -81,7 +88,7 @@ export function describeTargets({ verdict, targets }: SeatReport) {
 export function announceReport(report: SeatReport): string {
   const reasons = explainVerdict(report).join(', ').replace(/\.$/, '')
   const verdict = VERDICT_LABEL[report.verdict]
-  return `${seatName(report.seat)}: ${verdict}. ${reasons}. ${report.limits}`
+  return `${seatName(report.seat)}: ${verdict}. ${reasons}. ${describeField(report)} ${report.limits}`
 }
 
 /** Includes the basis and limits so it can be handed to another person or an AI as is. */
@@ -95,6 +102,7 @@ export function formatReport(
     `${stadium.name}, ${seatName(seat)} (${seat.id})`,
     `Verdict: ${VERDICT_LABEL[verdict]}`,
     ...explainVerdict(report).map((reason) => `- ${reason}`),
+    `Field: ${describeField(report)}`,
     `Distance: ${targets.map(({ label, distance }) => `${label} ${distance.toFixed(1)} m`).join(', ')}`,
     `Limits: ${limits}`,
     ...(crowd ? [`People in seats: ${describeCrowd(crowd).join(' ')} ${CROWD_CAVEAT}`] : []),

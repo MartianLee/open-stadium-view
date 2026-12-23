@@ -2,7 +2,7 @@ import { formatReport, type SeatReport } from '../domain/seatReport'
 import { formatViewState } from '../domain/viewState'
 import { DEFAULT_CONDITIONS } from '../domain/environment'
 import { inspectSeat } from '../scene/inspectSeat'
-import { createObstacleMeshes } from '../scene/obstacles'
+import { createStadium } from '../scene/createStadium'
 import { localStadium } from './localStadium'
 
 const USAGE = `Usage
@@ -69,7 +69,7 @@ async function openVenue(stadiumId: string) {
   return {
     spec,
     seats: new Map(seats.map((seat) => [seat.id, seat])),
-    obstacles: createObstacleMeshes(spec.obstacles),
+    meshes: createStadium(spec, seats),
   }
 }
 
@@ -83,7 +83,7 @@ async function inspect(seatIds: string[]): Promise<QueryResult> {
     if (!stadiumId) throw new Error(`No venue matches this seat ID: ${seatId}`)
     const venue = venues.get(stadiumId) ?? (await openVenue(stadiumId))
     venues.set(stadiumId, venue)
-    const { spec, seats, obstacles } = venue
+    const { spec, seats, meshes } = venue
     const seat = seats.get(seatId)
     if (!seat) {
       throw new Error(
@@ -91,7 +91,7 @@ async function inspect(seatIds: string[]): Promise<QueryResult> {
       )
     }
     data.push({
-      ...inspectSeat(spec, seat, obstacles),
+      ...inspectSeat(spec, seat, meshes),
       address: formatViewState(
         { stadiumId, seatId, conditions: DEFAULT_CONDITIONS, occupancy: 'empty' },
         stadiums,

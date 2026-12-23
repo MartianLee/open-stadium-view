@@ -1,4 +1,5 @@
 import { OCCUPANCIES, type OccupancyId } from './crowd'
+import { formatShare } from './formatShare'
 import type { TargetId } from './targets'
 
 /** What the people in the seats hide. Kept apart from SeatReport, whose verdict never counts people. */
@@ -34,10 +35,3 @@ export function describeCrowd({ occupancy, targets, fieldHidden }: CrowdReport):
 
 const joinNames = (names: string[]) =>
   names.length < 2 ? names.join() : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
-
-/** The share comes from sample points, so it never claims all or nothing. */
-function formatShare(share: number) {
-  if (share < 0.01) return 'less than 1%'
-  if (share > 0.99) return 'more than 99%'
-  return `about ${Math.round(share * 100)}%`
-}

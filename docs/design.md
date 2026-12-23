@@ -190,7 +190,7 @@ The address holds the view state so the same seat can be opened again. It looks 
 - An unknown seat or venue is reported as not found, not replaced with a similar one.
 - Look direction, field of view, scoreboard framing and the random player placement are left out. None of them affects the verdict.
 - "Copy link" puts only the address of this view on the clipboard. If the clipboard is unavailable, both copy buttons show the text to copy by hand.
-- "Copy result" turns the `SeatReport` into text and puts the verdict, distances, limits, what people hide unless the seats are empty, research document and address on the clipboard. Nothing is sent elsewhere.
+- "Copy result" turns the `SeatReport` into text and puts the verdict, the hidden share of the field, distances, limits, what people hide unless the seats are empty, research document and address on the clipboard. Nothing is sent elsewhere.
 
 `scripts/seat.mjs` builds reports from the same data and `inspectSeat` without a browser. It loads the app's TypeScript through Vite and opens no port.
 
@@ -243,6 +243,8 @@ A seat's reference face is the one whose outward normal is closest to the direct
 ## View check
 
 When a seat is selected, a Raycaster is cast from the eye in the normalized direction of each of the three targets. near is 0.001 and far is the target distance minus 0.001. The scene's world matrices are updated first, and only obstacle meshes are checked. The ID of the first obstacle hit is recorded for each target.
+
+`fieldHidden` is the share of 600 evenly spread points on the field that a stand, obstacle, outfield fence or rink board hides from the eye (`src/scene/venueSight.ts`). It is not part of the verdict and has its own sentence. A share under 1% is given as "less than 1%", because points can miss something small. Faces of the stands that no line can reach are left out first: those outside the box around the eye and the points seen from above, those above the eye and those below every line. The people in the seats use the same test, so the two shares never count a point twice.
 
 The result is a single `SeatReport` shared by the app, the status message, the copied text and the command line.
 

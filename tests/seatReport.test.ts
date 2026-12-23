@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { bellCentre } from '../src/data/bellCentre'
 import { chaseCenter } from '../src/data/chaseCenter'
 import { localStadium } from '../src/data/localStadium'
 import { oval } from '../src/data/oval'
@@ -7,7 +8,9 @@ import { generateSeats } from '../src/domain/generateSeats'
 import { CROWD_CAVEAT, type CrowdReport, describeCrowd } from '../src/domain/crowdReport'
 import {
   announceReport,
+  describeField,
   describeTargets,
+  explainVerdict,
   formatReport,
   LIMITS,
   summarizeVerdict,
@@ -18,10 +21,13 @@ import { getTargets } from '../src/domain/targets'
 import type { StadiumSpec } from '../src/domain/types'
 import { inspectSeat } from '../src/scene/inspectSeat'
 import { createObstacleMeshes } from '../src/scene/obstacles'
+import { createStadium } from '../src/scene/createStadium'
+import { checkVisibility } from '../src/scene/visibility'
 
 function inspect(spec: StadiumSpec, id: string) {
-  const seat = generateSeats(spec).find((candidate) => candidate.id === id)!
-  return inspectSeat(spec, seat, createObstacleMeshes(spec.obstacles))
+  const seats = generateSeats(spec)
+  const seat = seats.find((candidate) => candidate.id === id)!
+  return inspectSeat(spec, seat, createStadium(spec, seats))
 }
 
 describe('inspectSeat', () => {
@@ -63,8 +69,15 @@ describe('inspectSeat', () => {
       if (id === 'oval') continue
       const { spec, seats } = await localStadium.load(id)
       const meshes = createObstacleMeshes(spec.obstacles)
-      const verdicts = new Set(seats.map((seat) => inspectSeat(spec, seat, meshes).verdict))
-      expect([...verdicts], id).toEqual([spec.obstacles.length ? 'clear' : 'no-obstacles'])
+      const targets = getTargets(spec)
+      // The verdict without the share of the field, which would take too long for every seat.
+      const blocked = seats.filter((seat) =>
+        checkVisibility(seat.position, targets, meshes).some(({ obstacleId }) => obstacleId !== null),
+      )
+      expect(blocked, id).toEqual([])
+      expect(inspectSeat(spec, seats[0], createStadium(spec, seats)).verdict, id).toBe(
+        spec.obstacles.length ? 'clear' : 'no-obstacles',
+      )
     }
   })
 
@@ -77,12 +90,51 @@ describe('inspectSeat', () => {
   })
 })
 
+describe('share of the field that the venue hides', () => {
+  it('differs between seats behind the boards of an ice rink', () => {
+    const low = inspect(bellCentre, 'bell-centre-Red1-1-2')
+    const high = inspect(bellCentre, 'bell-centre-Red1-15-2')
+    expect(low.fieldHidden).toBeGreaterThan(high.fieldHidden)
+    expect(high.fieldHidden).toBeGreaterThan(0)
+    expect(low.verdict).toBe(high.verdict)
+  })
+
+  it('counts stands, obstacles and barriers, each on its own', () => {
+    const seats = generateSeats(oval)
+    const seat = seats.find(({ id }) => id === 'oval-A-1-6')!
+    const { obstacleMeshes, standMeshes } = createStadium(oval, seats)
+    const none = { obstacleMeshes: [], standMeshes: [], barrierMeshes: [] }
+    const share = (part: Partial<typeof none | ReturnType<typeof createStadium>>) =>
+      inspectSeat(oval, seat, { ...none, ...part }).fieldHidden
+    expect(share({})).toBe(0)
+    expect(share({ obstacleMeshes })).toBeGreaterThan(0)
+    expect(share({ barrierMeshes: obstacleMeshes })).toBe(share({ obstacleMeshes }))
+    expect(share({ standMeshes })).toBe(0)
+  })
+
+  it('is given in the card, the copied text and the status message, apart from the verdict', () => {
+    const report = { ...inspect(seoulWorldCup, 'seoul-world-cup-2E4-27-1'), fieldHidden: 0.052 }
+    const sentence = 'Stands and other parts of the model hide about 5% of the field.'
+    expect(describeField(report)).toBe(sentence)
+    expect(summarizeVerdict(report)).toContain(sentence)
+    expect(formatReport(report)).toContain(sentence)
+    expect(announceReport(report)).toContain(sentence)
+    expect(explainVerdict(report)).not.toContain(sentence)
+  })
+
+  it('never says that nothing is hidden', () => {
+    const report = inspect(seoulWorldCup, 'seoul-world-cup-2E4-27-1')
+    expect(report.fieldHidden).toBe(0)
+    expect(describeField(report)).toContain('less than 1%')
+  })
+})
+
 describe('report text', () => {
   it('gives the verdict together with its limits in every venue', async () => {
     const documents = Object.keys(import.meta.glob('../docs/venues/*.md'))
     for (const { id } of localStadium.list()) {
       const { spec, seats } = await localStadium.load(id)
-      const report = inspectSeat(spec, seats[0], createObstacleMeshes(spec.obstacles))
+      const report = inspectSeat(spec, seats[0], createStadium(spec, seats))
       const text = formatReport(report, 'https://example.test/?seat=1')
       for (const part of [spec.name, spec.note, seats[0].id, VERDICT_LABEL[report.verdict], LIMITS]) {
         expect(text, id).toContain(part)
@@ -172,8 +224,8 @@ describe('verdict card', () => {
   })
 
   it('keeps the three meanings apart in the summary', () => {
-    expect(summarizeVerdict(blocked)).toEqual(['Center: blocked by rail R1'])
-    expect(summarizeVerdict(clear)).toEqual(['No modeled obstacle blocks the three checked points.'])
+    expect(summarizeVerdict(blocked)[0]).toBe('Center: blocked by rail R1')
+    expect(summarizeVerdict(clear)[0]).toBe('No modeled obstacle blocks the three checked points.')
     expect(summarizeVerdict(unknown)[0]).toBe(
       'The model has no obstacles, so it cannot tell whether anything blocks the view.',
     )

@@ -31,6 +31,8 @@ describe('runSeatQuery', () => {
     ])
     expect(data).toMatchObject([{}, { address: '?stadium=oval&seat=oval-A-1-6' }, {}])
     expect(text.match(/Limits:/g)).toHaveLength(3)
+    expect(text.match(/of the field\./g)).toHaveLength(3)
+    expect(data).toMatchObject([{ fieldHidden: 0 }, { fieldHidden: expect.any(Number) }, {}])
   })
 
   it.each([

@@ -1,26 +1,23 @@
-import { Group, type Mesh } from 'three'
+import { Group } from 'three'
 import { OCCUPANCIES, type OccupancyId } from '../domain/crowd'
 import type { CrowdReport } from '../domain/crowdReport'
-import { fieldHeight, sampleField } from '../domain/field'
 import { getTargets } from '../domain/targets'
 import type { Seat, StadiumSpec, Vec3 } from '../domain/types'
 import { createPeople } from './people'
-import { hiddenByStands } from './standSight'
-import { findBlocker } from './visibility'
+import { fieldPoints, hiddenByVenue, type VenueMeshes } from './venueSight'
 
-const FIELD_SAMPLES = 600
+const NO_VENUE: VenueMeshes = { standMeshes: [], obstacleMeshes: [], barrierMeshes: [] }
 
 /**
  * People in the seats, for the view from a seat only. Nothing is built until someone is shown.
- * Stands and barriers, such as fences and obstacles, are what hides a point even without people.
+ * What the venue hides even without people is not counted as hidden by them.
  */
-export function createCrowd(spec: StadiumSpec, seats: Seat[], stands: Mesh[] = [], barriers: Mesh[] = []) {
+export function createCrowd(spec: StadiumSpec, seats: Seat[], venue = NO_VENUE) {
   const group = new Group()
   group.name = 'crowd'
   group.visible = false
   const targets = getTargets(spec)
-  const height = fieldHeight(spec)
-  const fieldPoints = sampleField(spec, FIELD_SAMPLES).map(([x, z]): Vec3 => [x, height, z])
+  const samples = fieldPoints(spec)
   let crowds: Array<ReturnType<typeof createPeople>> = []
 
   const build = () => {
@@ -40,11 +37,6 @@ export function createCrowd(spec: StadiumSpec, seats: Seat[], stands: Mesh[] = [
     return points.map((_, index) => results.some((hidden) => hidden[index]))
   }
 
-  const hiddenByVenue = ({ position }: Seat, points: Vec3[]) =>
-    hiddenByStands(position, points, stands).map(
-      (hidden, index) => hidden || findBlocker(position, points[index], barriers) !== null,
-    )
-
   return {
     group,
     hides,
@@ -55,9 +47,13 @@ export function createCrowd(spec: StadiumSpec, seats: Seat[], stands: Mesh[] = [
       if (!crowds.length) build()
       const level = OCCUPANCIES.findIndex(({ id }) => id === occupancy)
       for (const people of crowds) people.show(seat, level)
-      const hidden = hides(seat, [...targets.map(({ position }) => position), ...fieldPoints])
-      const behindPeople = fieldPoints.filter((_, index) => hidden[targets.length + index])
-      const behindVenue = hiddenByVenue(seat, [...targets.map(({ position }) => position), ...behindPeople])
+      const hidden = hides(seat, [...targets.map(({ position }) => position), ...samples])
+      const behindPeople = samples.filter((_, index) => hidden[targets.length + index])
+      const behindVenue = hiddenByVenue(
+        seat.position,
+        [...targets.map(({ position }) => position), ...behindPeople],
+        venue,
+      )
       const onlyPeople = behindPeople.filter((_, index) => !behindVenue[targets.length + index])
       return {
         seatId: seat.id,
@@ -67,7 +63,7 @@ export function createCrowd(spec: StadiumSpec, seats: Seat[], stands: Mesh[] = [
           label,
           hiddenBy: behindVenue[index] ? 'venue' : hidden[index] ? 'people' : null,
         })),
-        fieldHidden: onlyPeople.length / fieldPoints.length,
+        fieldHidden: onlyPeople.length / samples.length,
       }
     },
     hide() {

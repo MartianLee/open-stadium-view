@@ -64,7 +64,7 @@ function buildViewer(
   const stadium = createStadium(spec, seats)
   scene.add(stadium.group)
   // Not part of the stadium group, so people never hide or replace a seat when picking.
-  const crowd = createCrowd(spec, seats, stadium.standMeshes, [...stadium.obstacleMeshes, ...stadium.barrierMeshes])
+  const crowd = createCrowd(spec, seats, stadium)
   scene.add(crowd.group)
   const targets = getTargets(spec)
   const scoreboard = createScoreboard(renderer, spec)
@@ -184,7 +184,7 @@ function buildViewer(
       if (screen) rig.lookAt(screen.center)
       redraw()
     },
-    inspect: (seat: Seat) => inspectSeat(spec, seat, stadium.obstacleMeshes),
+    inspect: (seat: Seat) => inspectSeat(spec, seat, stadium),
     dispose() {
       renderer.setAnimationLoop(null)
       observer.disconnect()

@@ -173,6 +173,7 @@ describe('people and stands together', () => {
   const spec = { ...tottenhamHotspur, tiers: tottenhamHotspur.tiers.map((tier) => ({ ...tier, trim: undefined })) }
   const list = generateSeats(spec)
   const stands = spec.tiers.map((tier) => createStand(tier, spec.tiers))
+  const none = { obstacleMeshes: [], barrierMeshes: [] }
   const high = [seatOf('tottenham-hotspur-1SW1-61-1', list), ...[0.4, 0.8].map((at) => list[Math.floor(list.length * at)])]
 
   it('finds what a stand hides like a test against all of its faces', () => {
@@ -189,14 +190,14 @@ describe('people and stands together', () => {
   it('does not blame people for what a stand hides anyway', () => {
     const [seat] = high
     const alone = createCrowd(spec, list).show(seat, 'full')!.fieldHidden
-    const { fieldHidden } = createCrowd(spec, list, stands).show(seat, 'full')!
+    const { fieldHidden } = createCrowd(spec, list, { ...none, standMeshes: stands }).show(seat, 'full')!
     expect(fieldHidden).toBeGreaterThan(0)
     expect(fieldHidden).toBeLessThan(alone / 2)
   })
 
   it('names the venue and not people when a stand hides a target', () => {
     const seat = seatOf('tottenham-hotspur-1SW1-45-1', list)
-    const [, north] = createCrowd(spec, list, stands).show(seat, 'full')!.targets
+    const [, north] = createCrowd(spec, list, { ...none, standMeshes: stands }).show(seat, 'full')!.targets
     expect(findBlocker(seat.position, [52.5, 1.22, 0], stands)).toBe('stand-4W')
     expect(north).toMatchObject({ id: 'goal-east', hiddenBy: 'venue' })
   })
@@ -208,10 +209,11 @@ it.each([
 ] as const)('does not blame people for the field that the edge of $name hides', (spec, id, name) => {
   const list = generateSeats(spec)
   const seat = seatOf(id, list)
-  const { standMeshes, barrierMeshes } = createStadium(spec, list)
+  const stadium = createStadium(spec, list)
+  const { standMeshes, barrierMeshes } = stadium
   expect(new Set(barrierMeshes.map((mesh) => mesh.name))).toEqual(new Set([name]))
-  const without = createCrowd(spec, list, standMeshes).show(seat, 'full')!.fieldHidden
-  const crowd = createCrowd(spec, list, standMeshes, barrierMeshes)
+  const without = createCrowd(spec, list, { ...stadium, barrierMeshes: [] }).show(seat, 'full')!.fieldHidden
+  const crowd = createCrowd(spec, list, stadium)
   const { fieldHidden } = crowd.show(seat, 'full')!
   const points = sampleField(spec, 600).map(([x, z]): Vec3 => [x, 0, z])
   const people = crowd.hides(seat, points)
