@@ -18,7 +18,7 @@ function outward(plan: PlanSpec, by: number): PlanSpec {
 }
 
 type Profile = Pick<TierSpec, 'rows' | 'baseHeight' | 'rise'> &
-  Partial<Pick<TierSpec, 'rowDepth' | 'sectionFill' | 'seating' | 'arc' | 'underside'>>
+  Partial<Pick<TierSpec, 'rowDepth' | 'sectionFill' | 'seating' | 'arc' | 'underside' | 'eyeHeight'>>
 
 /**
  * One level of a venue, this far behind the front edge of the stands. Section names are our own: a name and

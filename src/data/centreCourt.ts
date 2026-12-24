@@ -13,7 +13,7 @@ export const centreCourt: StadiumSpec = {
   research: 'docs/venues/centre-court.md',
   sport: 'tennis',
   field: { length: 23.77, width: 10.97 }, // Confirmed, doubles court
-  grassCourt: true,
+  courtSurface: 'grass',
   goalLabels: { plusX: 'North baseline', minusX: 'South baseline' },
   northTurn: 0.175, // Calculated: the court points 27° west of north on the map
   lighting: {

@@ -5,9 +5,10 @@ import {
   type InstancedMesh,
   Light,
   type LineSegments,
-  type Mesh,
+  Mesh,
   type MeshLambertMaterial,
   PerspectiveCamera,
+  Raycaster,
   Scene,
   SpotLight,
   Vector3,
@@ -19,12 +20,14 @@ import { bellCentre } from '../src/data/bellCentre'
 import { centreCourt } from '../src/data/centreCourt'
 import { chaseCenter } from '../src/data/chaseCenter'
 import { daeguImBankPark } from '../src/data/daeguImBankPark'
+import { fenwayPark } from '../src/data/fenwayPark'
 import { gocheok } from '../src/data/gocheok'
 import { jamsilBaseball } from '../src/data/jamsilBaseball'
 import { kokugikan } from '../src/data/kokugikan'
 import { kspoDome } from '../src/data/kspoDome'
 import { mcg } from '../src/data/mcg'
 import { oval } from '../src/data/oval'
+import { philippeChatrier } from '../src/data/philippeChatrier'
 import { seoulWorldCup } from '../src/data/seoulWorldCup'
 import { TIMES, WEATHERS } from '../src/domain/environment'
 import { insideField } from '../src/domain/field'
@@ -186,7 +189,7 @@ describe('player figures', () => {
     expect(colors.filter((color) => color === colors[0])).toHaveLength(count / 2)
   })
 
-  it('a grass tennis court is green, and a hard court is blue', () => {
+  it('a grass tennis court is green, a hard court blue and a clay court red', () => {
     const courtColor = (spec: typeof centreCourt) => {
       const pitch = createStadium(spec, []).group.getObjectByName('pitch')!
       const { r, g, b } = ((pitch.children[0] as Mesh).material as MeshLambertMaterial).color
@@ -194,6 +197,27 @@ describe('player figures', () => {
     }
     expect(courtColor(centreCourt)).toBe('green')
     expect(courtColor(arthurAshe)).toBe('blue')
+    expect(courtColor(philippeChatrier)).toBe('red')
+  })
+
+  it('the left-field wall is higher than the rest of the fence, from the left pole on', () => {
+    const { group } = createStadium(fenwayPark, [])
+    group.updateMatrixWorld(true)
+    const { leftWall, fenceHeight } = fenwayPark.diamond!
+    const walls: Mesh[] = []
+    group.traverse((child) => {
+      if (child instanceof Mesh && child.name === 'fence') walls.push(child)
+    })
+    const topAt = (x: number, z: number) =>
+      Math.max(...walls.flatMap((wall) =>
+        [fenceHeight - 0.1, leftWall!.height - 0.1].filter((height) =>
+          new Raycaster(new Vector3(0, height, 0), new Vector3(x, 0, z).normalize()).intersectObject(wall).length,
+        ),
+      ))
+    // Seen from home plate, left field is on the -Z side.
+    expect(topAt(0.6, -1)).toBeCloseTo(leftWall!.height - 0.1)
+    expect(topAt(0.6, 1)).toBeCloseTo(fenceHeight - 0.1)
+    expect(topAt(1, 0)).toBeCloseTo(fenceHeight - 0.1)
   })
 
   it('seats behind a player can still be picked', () => {

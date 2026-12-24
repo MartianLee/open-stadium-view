@@ -84,6 +84,7 @@ interface Diamond {
   foulWidth: number // Foul ground outside each foul line, up to the stands
   backstop?: number // Distance from home plate to a straight backstop
   fenceHeight: number // Outfield fence. Drawn, but not part of the view check.
+  leftWall?: { height: number; length: number } // Higher part of the fence, from the left foul pole along the fence
 }
 
 interface StadiumSpec {
@@ -97,7 +98,7 @@ interface StadiumSpec {
     | 'rugby' | 'iceHockey' | 'sumo'
   field: { length: number; width: number } // Cricket, baseball and sumo fields are ovals with these diameters.
   diamond?: Diamond // Baseball only
-  grassCourt?: boolean // Tennis only. A hard court otherwise.
+  courtSurface?: 'grass' | 'clay' // Tennis only. A hard court otherwise.
   goalLabels: { plusX: string; minusX: string } // Names of the two end targets that match real directions
   northTurn: number // turn of north. Sets the direction of the sun.
   southern?: boolean // In the southern hemisphere the daytime sun is in the north.

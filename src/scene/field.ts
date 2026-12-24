@@ -208,12 +208,18 @@ const patchMaterial = (color: number, layer = 1) =>
 // Rules of Tennis: singles width, distance from the net to the service line, net height at the middle and post offset.
 const TENNIS = { singlesWidth: 8.23, serviceLine: 6.4, net: 0.914, postOffset: 0.914 }
 const RUN_OFF = { length: 36.58, width: 18.29 } // 120 × 60 ft including the court
+const COURT_COLORS = {
+  hard: { court: 0x2f6db5, runOff: 0x3f7d57 },
+  grass: { court: 0x3b9448, runOff: 0x35863f },
+  clay: { court: 0xc4622d, runOff: 0xb85a29 },
+}
 
 function createTennisCourt(spec: StadiumSpec) {
   const line = 0.05
-  const { surface, addShape, addLine } = createSurface(spec, spec.grassCourt ? 0x3b9448 : 0x2f6db5, line)
+  const colors = COURT_COLORS[spec.courtSurface ?? 'hard']
+  const { surface, addShape, addLine } = createSurface(spec, colors.court, line)
   const runOff = addShape(
-    new PlaneGeometry(RUN_OFF.length, RUN_OFF.width), 0, 0, new MeshLambertMaterial({ color: spec.grassCourt ? 0x35863f : 0x3f7d57 }),
+    new PlaneGeometry(RUN_OFF.length, RUN_OFF.width), 0, 0, new MeshLambertMaterial({ color: colors.runOff }),
   )
   runOff.position.z = -0.02
   for (const side of [-1, 1]) {
@@ -390,18 +396,25 @@ function polePosition(radius: number, { homeX }: Diamond) {
 /** The outfield fence and foul poles. Drawn, but not part of the view check. */
 function createFence({ field, diamond }: StadiumSpec) {
   const radius = field.length / 2
-  const { fenceHeight } = diamond!
+  const { fenceHeight, leftWall } = diamond!
   const pole = polePosition(radius, diamond!)
   const start = Math.atan2(pole.x, pole.z)
   const fence = new Group()
   fence.name = 'fence'
-  const wall = new Mesh(
-    new CylinderGeometry(radius, radius, fenceHeight, 96, 1, true, start, Math.PI - 2 * start),
-    new MeshLambertMaterial({ color: 0x24406e, side: DoubleSide }),
-  )
-  wall.name = 'fence'
-  wall.position.y = fenceHeight / 2
-  fence.add(wall)
+  const addWall = (height: number, from: number, to: number, color: number) => {
+    const wall = new Mesh(
+      new CylinderGeometry(radius, radius, height, 96, 1, true, from, to - from),
+      new MeshLambertMaterial({ color, side: DoubleSide }),
+    )
+    wall.name = 'fence'
+    wall.position.y = height / 2
+    fence.add(wall)
+  }
+  // Seen from home plate, left field is on the -Z side, where the angle ends.
+  const end = Math.PI - start
+  const leftStart = end - (leftWall?.length ?? 0) / radius
+  addWall(fenceHeight, start, leftStart, 0x24406e)
+  if (leftWall) addWall(leftWall.height, leftStart, end, 0x2d6a4f)
   for (const side of [-1, 1]) {
     const mesh = new Mesh(
       new BoxGeometry(0.15, FENCE.poleHeight, 0.15),

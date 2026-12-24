@@ -14,6 +14,7 @@ describe('venues by country', () => {
       'France',
       'Germany',
       'India',
+      'Italy',
       'Japan',
       'Mexico',
       'South Africa',

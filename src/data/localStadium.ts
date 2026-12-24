@@ -11,22 +11,32 @@ import { chaseCenter } from './chaseCenter'
 import { daeguImBankPark } from './daeguImBankPark'
 import { dodgerStadium } from './dodgerStadium'
 import { edenGardens } from './edenGardens'
+import { fenwayPark } from './fenwayPark'
 import { fnbStadium } from './fnbStadium'
 import { gocheok } from './gocheok'
 import { jamsilBaseball } from './jamsilBaseball'
 import { kokugikan } from './kokugikan'
+import { koshien } from './koshien'
 import { kspoDome } from './kspoDome'
 import { lambeauField } from './lambeauField'
+import { lanxessArena } from './lanxessArena'
+import { lords } from './lords'
 import { madisonSquareGarden } from './madisonSquareGarden'
 import { maracana } from './maracana'
 import { mcg } from './mcg'
 import { michiganStadium } from './michiganStadium'
 import { narendraModi } from './narendraModi'
 import { oval } from './oval'
+import { philippeChatrier } from './philippeChatrier'
 import { principality } from './principality'
+import { rodLaver } from './rodLaver'
+import { roseBowl } from './roseBowl'
+import { sanSiro } from './sanSiro'
 import { seoulWorldCup } from './seoulWorldCup'
+import { signalIdunaPark } from './signalIdunaPark'
 import { stadeDeFrance } from './stadeDeFrance'
 import { tottenhamHotspur } from './tottenhamHotspur'
+import { twickenham } from './twickenham'
 import { wembley } from './wembley'
 
 const specs = new Map<string, StadiumSpec>(
@@ -59,6 +69,16 @@ const specs = new Map<string, StadiumSpec>(
     maracana,
     azteca,
     fnbStadium,
+    fenwayPark,
+    koshien,
+    lords,
+    twickenham,
+    philippeChatrier,
+    rodLaver,
+    roseBowl,
+    lanxessArena,
+    sanSiro,
+    signalIdunaPark,
   ].map((spec) => [spec.id, spec]),
 )
 
