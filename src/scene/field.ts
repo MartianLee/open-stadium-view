@@ -17,7 +17,7 @@ import {
   TorusGeometry,
   Vector2,
 } from 'three'
-import { fieldCorner, fieldHeight, fieldOutline } from '../domain/field'
+import { fieldCorner, fieldHeight, fieldOutline, foulLineX } from '../domain/field'
 import { CROSSBAR_HEIGHT, GOAL_HEIGHT, HANDBALL_GOAL, HOOP, RINK_GOAL, RUGBY, WICKET } from '../domain/targets'
 import type { Diamond, StadiumSpec } from '../domain/types'
 
@@ -334,12 +334,11 @@ function createHandballCourt(spec: StadiumSpec) {
 const BALLPARK = { base: 27.432, pitcher: 18.44, infield: 28.956, mound: 2.743, homeCircle: 3.962 }
 // The grass edge, the width of dirt outside the foul lines and the warning track are estimates.
 const DIRT = { grassInset: 2, foulSide: 1.5, track: 4.5 }
-const FENCE = { poleAngle: Math.PI / 4, poleHeight: 15 } // The pole height is an estimate.
+const FENCE = { poleHeight: 15 } // The pole height is an estimate.
 
 function createBallpark(spec: StadiumSpec) {
   const { field, diamond } = spec
   const { homeX } = diamond!
-  const radius = field.length / 2
   const surface = new Group()
   surface.name = 'pitch'
   surface.rotation.x = -Math.PI / 2
@@ -376,7 +375,7 @@ function createBallpark(spec: StadiumSpec) {
   add(new PlaneGeometry(0.15, 0.61), white, pitcherX)
   add(new PlaneGeometry(0.43, 0.43), white, homeX, 0, Math.PI / 4)
   const half = BALLPARK.base * Math.SQRT1_2
-  const pole = polePosition(radius, diamond!)
+  const pole = polePosition(field, diamond!)
   const lineLength = Math.hypot(pole.x - homeX, pole.z)
   add(new PlaneGeometry(0.38, 0.38), white, homeX + 2 * half, 0, Math.PI / 4)
   for (const side of [-1, 1]) {
@@ -386,33 +385,33 @@ function createBallpark(spec: StadiumSpec) {
   return surface
 }
 
-/** Where a foul line meets the circular fence, on the +Z side. */
-function polePosition(radius: number, { homeX }: Diamond) {
-  const along = homeX * Math.cos(FENCE.poleAngle)
-  const distance = -along + Math.sqrt(along ** 2 - homeX ** 2 + radius ** 2)
-  return { x: homeX + distance * Math.cos(FENCE.poleAngle), z: distance * Math.sin(FENCE.poleAngle) }
+/** Where a foul line meets the oval fence, on the +Z side. */
+function polePosition(field: StadiumSpec['field'], { homeX }: Diamond) {
+  const [x] = foulLineX(field.length / 2, field.width / 2, -homeX)
+  return { x, z: x - homeX }
 }
 
 /** The outfield fence and foul poles. Drawn, but not part of the view check. */
 function createFence({ field, diamond }: StadiumSpec) {
-  const radius = field.length / 2
+  const [radiusX, radiusZ] = [field.length / 2, field.width / 2]
   const { fenceHeight, leftWall } = diamond!
-  const pole = polePosition(radius, diamond!)
-  const start = Math.atan2(pole.x, pole.z)
+  const pole = polePosition(field, diamond!)
+  const start = Math.atan2(pole.x / radiusX, pole.z / radiusZ)
   const fence = new Group()
   fence.name = 'fence'
   const addWall = (height: number, from: number, to: number, color: number) => {
     const wall = new Mesh(
-      new CylinderGeometry(radius, radius, height, 96, 1, true, from, to - from),
+      new CylinderGeometry(1, 1, height, 96, 1, true, from, to - from),
       new MeshLambertMaterial({ color, side: DoubleSide }),
     )
     wall.name = 'fence'
+    wall.scale.set(radiusX, 1, radiusZ)
     wall.position.y = height / 2
     fence.add(wall)
   }
   // Seen from home plate, left field is on the -Z side, where the angle ends.
   const end = Math.PI - start
-  const leftStart = end - (leftWall?.length ?? 0) / radius
+  const leftStart = end - (leftWall?.length ?? 0) / radiusZ
   addWall(fenceHeight, start, leftStart, 0x24406e)
   if (leftWall) addWall(leftWall.height, leftStart, end, 0x2d6a4f)
   for (const side of [-1, 1]) {

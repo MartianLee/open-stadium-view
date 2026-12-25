@@ -8,6 +8,7 @@ describe('venues by country', () => {
   it('puts the fictional venue first and then the countries in alphabetical order', () => {
     expect(groupByCountry(venues).map(({ country }) => country)).toEqual([
       'Fictional',
+      'Argentina',
       'Australia',
       'Brazil',
       'Canada',
@@ -17,6 +18,7 @@ describe('venues by country', () => {
       'Italy',
       'Japan',
       'Mexico',
+      'New Zealand',
       'South Africa',
       'South Korea',
       'Spain',

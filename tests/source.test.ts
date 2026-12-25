@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { localStadium } from '../src/data/localStadium'
 
-const INDOOR = ['chase-center', 'kspo-dome', 'gocheok-sky-dome', 'bell-centre', 'ryogoku-kokugikan', 'madison-square-garden', 'lanxess-arena']
+const INDOOR = ['chase-center', 'kspo-dome', 'gocheok-sky-dome', 'bell-centre', 'ryogoku-kokugikan', 'madison-square-garden', 'lanxess-arena', 'tokyo-dome', 'crypto-com-arena', 'scotiabank-arena']
 
 describe('localStadium', () => {
   it('loading oval returns the seed and 1408 seats', async () => {
@@ -74,6 +74,13 @@ describe('localStadium', () => {
         'rose-bowl': 0.23,
         'san-siro': 0.309,
         'signal-iduna-park': 0.228,
+        'wrigley-field': 0.364,
+        'eden-park': 0.54,
+        'sydney-cricket-ground': 0.204,
+        'indian-wells': 0.25,
+        'arrowhead-stadium': 0.131,
+        'old-trafford': 0.446,
+        'la-bombonera': 0.176,
       }
       const expected = measured[id] ?? (spec.goalLabels.plusX.startsWith('North') ? 0.25 : 0.5)
       expect(spec.northTurn, id).toBe(expected)

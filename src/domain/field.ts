@@ -35,6 +35,14 @@ export function insideField(spec: FieldSpec, x: number, z: number, margin = 0) {
   return dx <= 0 || dz <= 0 || Math.hypot(dx, dz) < corner
 }
 
+/** X of the points where the line z = x + offset, parallel to a foul line, meets the oval, from +X to -X. */
+export function foulLineX(halfX: number, halfZ: number, offset: number): number[] {
+  const [a, b] = [halfX ** 2, halfZ ** 2]
+  const root = a + b - offset ** 2
+  if (root <= 0) return []
+  return [1, -1].map((side) => (-a * offset + side * halfX * halfZ * Math.sqrt(root)) / (a + b))
+}
+
 const OUTLINE_POINTS = 360
 const CORNER_STEPS = 24
 
@@ -60,11 +68,12 @@ export function fieldOutline(spec: FieldSpec, margin = 0): Array<[number, number
   const { diamond } = spec
   const angles = Array.from({ length: OUTLINE_POINTS }, (_, index) => (2 * Math.PI * index) / OUTLINE_POINTS)
   if (diamond) {
-    // Add the exact corners where the foul ground meets the circle, so they are not cut off.
-    const ratio = ((diamond.foulWidth - margin) * Math.SQRT2 - diamond.homeX) / (halfX * Math.SQRT2)
-    if (ratio < 1) {
-      const turn = Math.asin(ratio)
-      for (const angle of [Math.PI / 4 + turn, (5 * Math.PI) / 4 - turn]) angles.push(angle, 2 * Math.PI - angle)
+    // Add the exact corners where the foul ground meets the oval, so they are not cut off.
+    const reach = (diamond.foulWidth - margin) * Math.SQRT2 - diamond.homeX
+    for (const x of foulLineX(halfX, halfZ, reach)) {
+      if (x + reach <= 0) continue // The line has already met its mirror image.
+      const angle = Math.atan2(x + reach, x)
+      angles.push(angle, 2 * Math.PI - angle)
     }
     if (diamond.backstop !== undefined) {
       const halfBack = (diamond.foulWidth - margin) * Math.SQRT2 - diamond.backstop + margin

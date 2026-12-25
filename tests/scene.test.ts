@@ -21,6 +21,7 @@ import { centreCourt } from '../src/data/centreCourt'
 import { chaseCenter } from '../src/data/chaseCenter'
 import { daeguImBankPark } from '../src/data/daeguImBankPark'
 import { fenwayPark } from '../src/data/fenwayPark'
+import { wrigleyField } from '../src/data/wrigleyField'
 import { gocheok } from '../src/data/gocheok'
 import { jamsilBaseball } from '../src/data/jamsilBaseball'
 import { kokugikan } from '../src/data/kokugikan'
@@ -218,6 +219,30 @@ describe('player figures', () => {
     expect(topAt(0.6, -1)).toBeCloseTo(leftWall!.height - 0.1)
     expect(topAt(0.6, 1)).toBeCloseTo(fenceHeight - 0.1)
     expect(topAt(1, 0)).toBeCloseTo(fenceHeight - 0.1)
+  })
+
+  it('the fence of an oval outfield follows the edge of the field, with the poles on the foul lines', () => {
+    const { group } = createStadium(wrigleyField, [])
+    group.updateMatrixWorld(true)
+    const { homeX, fenceHeight } = wrigleyField.diamond!
+    const [a, b] = [wrigleyField.field.length / 2, wrigleyField.field.width / 2]
+    expect(a).not.toBeCloseTo(b, 0)
+    const parts: Mesh[] = []
+    group.getObjectByName('fence')!.traverse((child) => {
+      if (child instanceof Mesh) parts.push(child)
+    })
+    const poles = parts.filter(({ name }) => name !== 'fence')
+    expect(poles).toHaveLength(2)
+    for (const { position: { x, z } } of poles) {
+      expect(Math.hypot(x / a, z / b)).toBeCloseTo(1)
+      expect(Math.abs(z)).toBeCloseTo(x - homeX)
+    }
+    const walls = parts.filter(({ name }) => name === 'fence')
+    for (const angle of [-0.9, -0.4, 0, 0.4, 0.9]) {
+      const ray = new Raycaster(new Vector3(0, fenceHeight / 2, 0), new Vector3(Math.cos(angle), 0, Math.sin(angle)))
+      const [hit] = ray.intersectObjects(walls)
+      expect(Math.hypot(hit.point.x / a, hit.point.z / b)).toBeCloseTo(1, 2)
+    }
   })
 
   it('seats behind a player can still be picked', () => {

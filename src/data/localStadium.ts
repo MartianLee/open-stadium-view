@@ -2,18 +2,23 @@ import { generateSeats } from '../domain/generateSeats'
 import type { StadiumSource, StadiumSpec } from '../domain/types'
 import { allianzArena } from './allianzArena'
 import { anfield } from './anfield'
+import { arrowhead } from './arrowhead'
 import { arthurAshe } from './arthurAshe'
 import { azteca } from './azteca'
 import { bellCentre } from './bellCentre'
 import { bernabeu } from './bernabeu'
+import { bombonera } from './bombonera'
 import { centreCourt } from './centreCourt'
 import { chaseCenter } from './chaseCenter'
+import { cryptoArena } from './cryptoArena'
 import { daeguImBankPark } from './daeguImBankPark'
 import { dodgerStadium } from './dodgerStadium'
 import { edenGardens } from './edenGardens'
+import { edenPark } from './edenPark'
 import { fenwayPark } from './fenwayPark'
 import { fnbStadium } from './fnbStadium'
 import { gocheok } from './gocheok'
+import { indianWells } from './indianWells'
 import { jamsilBaseball } from './jamsilBaseball'
 import { kokugikan } from './kokugikan'
 import { koshien } from './koshien'
@@ -26,18 +31,23 @@ import { maracana } from './maracana'
 import { mcg } from './mcg'
 import { michiganStadium } from './michiganStadium'
 import { narendraModi } from './narendraModi'
+import { oldTrafford } from './oldTrafford'
 import { oval } from './oval'
 import { philippeChatrier } from './philippeChatrier'
 import { principality } from './principality'
 import { rodLaver } from './rodLaver'
 import { roseBowl } from './roseBowl'
 import { sanSiro } from './sanSiro'
+import { scg } from './scg'
+import { scotiabankArena } from './scotiabankArena'
 import { seoulWorldCup } from './seoulWorldCup'
 import { signalIdunaPark } from './signalIdunaPark'
 import { stadeDeFrance } from './stadeDeFrance'
+import { tokyoDome } from './tokyoDome'
 import { tottenhamHotspur } from './tottenhamHotspur'
 import { twickenham } from './twickenham'
 import { wembley } from './wembley'
+import { wrigleyField } from './wrigleyField'
 
 const specs = new Map<string, StadiumSpec>(
   [
@@ -79,6 +89,16 @@ const specs = new Map<string, StadiumSpec>(
     lanxessArena,
     sanSiro,
     signalIdunaPark,
+    wrigleyField,
+    tokyoDome,
+    edenPark,
+    scg,
+    indianWells,
+    cryptoArena,
+    scotiabankArena,
+    arrowhead,
+    oldTrafford,
+    bombonera,
   ].map((spec) => [spec.id, spec]),
 )
 
